@@ -1,7 +1,7 @@
 <div class="animate-fade-in-up">
     <!-- Profile Incomplete Alert -->
     @if(auth()->user()->pegawai_id === null)
-    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm mb-8 flex items-start justify-between">
+    <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div class="flex items-start">
             <div class="flex-shrink-0">
                 <svg class="h-6 w-6 text-amber-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -15,8 +15,8 @@
                 </div>
             </div>
         </div>
-        <div class="ml-4 flex-shrink-0 flex">
-            <a href="{{ route('profil') }}" class="bg-amber-100 hover:bg-amber-200 text-amber-800 px-4 py-2 rounded-lg text-sm font-bold transition-colors">
+        <div class="sm:ml-4 flex-shrink-0">
+            <a href="{{ route('profil') }}" class="inline-block w-full sm:w-auto text-center bg-amber-100 hover:bg-amber-200 text-amber-800 px-4 py-2 rounded-lg text-sm font-bold transition-colors">
                 Lengkapi Sekarang
             </a>
         </div>
@@ -25,12 +25,12 @@
 
     <!-- Dashboard Header -->
     <div class="mb-8">
-        <h2 class="text-3xl font-black text-slate-800 tracking-tight">Ringkasan Sistem</h2>
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">Ringkasan Sistem</h2>
         <p class="text-slate-500 font-medium mt-1">Pantau statistik dan aktivitas kepegawaian Anda di sini.</p>
     </div>
 
     <!-- Stats Grid -->
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
         
         <!-- Stat Card 1 -->
         <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-6 rounded-3xl shadow-lg shadow-slate-200/40 hover:-translate-y-1 transition-transform">
@@ -78,7 +78,7 @@
     </div>
 
     <!-- Info Banner (Role based) -->
-    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-8 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden mb-8">
+    <div class="bg-gradient-to-r from-indigo-600 to-purple-600 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-indigo-600/20 relative overflow-hidden mb-8">
         <div class="absolute top-0 right-0 -mr-8 -mt-8 w-32 h-32 bg-white/10 rounded-full blur-2xl"></div>
         <div class="relative z-10">
             @role('admin')

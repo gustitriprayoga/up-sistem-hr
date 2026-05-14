@@ -230,7 +230,7 @@
         </header>
 
         <!-- Main Page Content -->
-        <main class="flex-1 overflow-x-hidden overflow-y-auto p-8 relative bg-slate-50/50">
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 relative bg-slate-50/50">
             <!-- Decorative blur bg -->
             <div
                 class="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-200/30 blur-[120px] rounded-full pointer-events-none -z-10">

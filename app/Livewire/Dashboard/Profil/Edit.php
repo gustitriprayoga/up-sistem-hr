@@ -19,11 +19,28 @@ class Edit extends Component
 {
     public $pegawai_id, $nama, $nama_panggilan, $nik, $tempat_lahir, $tanggal_lahir;
     public $jenis_kelamin, $agama_id, $status_perkawinan, $jumlah_tanggungan;
-    public $no_hp, $no_telepon, $email_kampus, $alamat_ktp, $alamat_domisili, $kode_pos;
+    public $no_hp, $no_telepon, $email, $email_kampus, $alamat_ktp, $alamat_domisili, $kode_pos;
+    public $provinsi_id, $provinsi, $kabupaten_id, $kabupaten, $kecamatan_id, $kecamatan, $kelurahan_id, $kelurahan;
     public $nip, $nidn, $npwp, $bpjs_kes, $bpjs_tk;
-    public $jabatan_id, $fakultas_id, $prodi_id, $divisi;
+    public $jabatan_id, $fakultas_id, $prodi_id, $unit_kerja_non_akademik, $divisi;
     public $golongan_id, $status_kepegawaian_id, $tanggal_masuk;
     public $bank_id, $no_rekening, $nama_rekening;
+
+    protected function rules()
+    {
+        return [
+            'nama' => 'required|string|max:150',
+            'nik' => 'nullable|numeric|digits:16',
+            'nip' => 'nullable|string|max:30',
+            'nidn' => 'nullable|string|max:20',
+            'email_kampus' => 'nullable|email|max:100',
+            'email' => 'nullable|email|max:100',
+            'no_hp' => 'nullable|numeric|max_digits:20',
+            'npwp' => 'nullable|string|max:20',
+            'bpjs_kes' => 'nullable|string|max:30',
+            'bpjs_tk' => 'nullable|string|max:30',
+        ];
+    }
 
     public function mount()
     {
@@ -41,10 +58,19 @@ class Edit extends Component
             $this->jumlah_tanggungan = $pegawai->jumlah_tanggungan;
             $this->no_hp = $pegawai->no_hp;
             $this->no_telepon = $pegawai->no_telepon;
+            $this->email = $pegawai->email;
             $this->email_kampus = $pegawai->email_kampus;
             $this->alamat_ktp = $pegawai->alamat_ktp;
             $this->alamat_domisili = $pegawai->alamat_domisili;
             $this->kode_pos = $pegawai->kode_pos;
+            $this->provinsi_id = $pegawai->provinsi_id;
+            $this->provinsi = $pegawai->provinsi;
+            $this->kabupaten_id = $pegawai->kabupaten_id;
+            $this->kabupaten = $pegawai->kabupaten;
+            $this->kecamatan_id = $pegawai->kecamatan_id;
+            $this->kecamatan = $pegawai->kecamatan;
+            $this->kelurahan_id = $pegawai->kelurahan_id;
+            $this->kelurahan = $pegawai->kelurahan;
             $this->nip = $pegawai->nip;
             $this->nidn = $pegawai->nidn;
             $this->npwp = $pegawai->npwp;
@@ -53,6 +79,7 @@ class Edit extends Component
             $this->jabatan_id = $pegawai->jabatan_id;
             $this->fakultas_id = $pegawai->fakultas_id;
             $this->prodi_id = $pegawai->prodi_id;
+            $this->unit_kerja_non_akademik = $pegawai->unit_kerja_non_akademik;
             $this->divisi = $pegawai->divisi;
             $this->golongan_id = $pegawai->golongan_id;
             $this->status_kepegawaian_id = $pegawai->status_kepegawaian_id;
@@ -68,6 +95,8 @@ class Edit extends Component
 
     public function simpanProfil()
     {
+        $this->validate();
+
         $pegawai = Pegawai::updateOrCreate(
             ['id' => $this->pegawai_id],
             [
@@ -82,10 +111,19 @@ class Edit extends Component
                 'jumlah_tanggungan' => $this->jumlah_tanggungan,
                 'no_hp' => $this->no_hp,
                 'no_telepon' => $this->no_telepon,
+                'email' => $this->email,
                 'email_kampus' => $this->email_kampus,
                 'alamat_ktp' => $this->alamat_ktp,
                 'alamat_domisili' => $this->alamat_domisili,
                 'kode_pos' => $this->kode_pos,
+                'provinsi_id' => $this->provinsi_id,
+                'provinsi' => $this->provinsi,
+                'kabupaten_id' => $this->kabupaten_id,
+                'kabupaten' => $this->kabupaten,
+                'kecamatan_id' => $this->kecamatan_id,
+                'kecamatan' => $this->kecamatan,
+                'kelurahan_id' => $this->kelurahan_id,
+                'kelurahan' => $this->kelurahan,
                 'nip' => $this->nip,
                 'nidn' => $this->nidn,
                 'npwp' => $this->npwp,
@@ -94,6 +132,7 @@ class Edit extends Component
                 'jabatan_id' => $this->jabatan_id,
                 'fakultas_id' => $this->fakultas_id,
                 'prodi_id' => $this->prodi_id,
+                'unit_kerja_non_akademik' => $this->unit_kerja_non_akademik,
                 'divisi' => $this->divisi,
                 'golongan_id' => $this->golongan_id,
                 'status_kepegawaian_id' => $this->status_kepegawaian_id,
