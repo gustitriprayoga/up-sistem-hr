@@ -18,6 +18,7 @@ Route::get('/bantuan', BantuanPage::class)->name('bantuan');
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profil', ProfilPage::class)->name('profil');
+    Route::get('/profil/edit', \App\Livewire\Dashboard\Profil\Edit::class)->name('profil.edit');
     
     Route::post('/logout', function(Request $request) {
         Auth::logout();

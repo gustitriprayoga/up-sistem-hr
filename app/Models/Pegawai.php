@@ -17,7 +17,9 @@ class Pegawai extends Model
         'nip', 'nik', 'nidn', 'npwp', 'bpjs_kes', 'bpjs_tk',
         'nama_lengkap', 'nama_panggilan', 'jenis_kelamin', 'tanggal_lahir', 'tempat_lahir',
         'agama_id', 'status_perkawinan', 'jumlah_tanggungan',
-        'alamat_ktp', 'alamat_domisili', 'kode_pos', 'no_telepon', 'no_hp', 'email', 'email_kampus',
+        'alamat_ktp', 'provinsi_id', 'provinsi', 'kabupaten_id', 'kabupaten', 
+        'kecamatan_id', 'kecamatan', 'kelurahan_id', 'kelurahan',
+        'alamat_domisili', 'kode_pos', 'no_telepon', 'no_hp', 'email', 'email_kampus',
         'jabatan_id', 'fakultas_id', 'prodi_id', 'unit_kerja_non_akademik', 'divisi',
         'golongan_id', 'status_kepegawaian_id', 'tanggal_masuk', 'tanggal_pengangkatan',
         'tanggal_pensiun', 'tanggal_keluar', 'alasan_keluar',
@@ -58,5 +60,15 @@ class Pegawai extends Model
     public function statusKepegawaian()
     {
         return $this->belongsTo(StatusKepegawaian::class, 'status_kepegawaian_id');
+    }
+
+    public function riwayatPendidikan()
+    {
+        return $this->hasMany(RiwayatPendidikan::class, 'pegawai_id');
+    }
+
+    public function riwayatJabatan()
+    {
+        return $this->hasMany(RiwayatJabatan::class, 'pegawai_id');
     }
 }

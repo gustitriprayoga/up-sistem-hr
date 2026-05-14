@@ -12,6 +12,11 @@ class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
+        $this->call([
+            MasterDataSeeder::class,
+            RoleSeeder::class,
+        ]);
+        
         $this->command->info('Memulai Sinkronisasi Data Master dari API...');
 
         try {

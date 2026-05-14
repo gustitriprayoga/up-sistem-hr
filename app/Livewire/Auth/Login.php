@@ -47,12 +47,14 @@ class Login extends Component
                 // Pastikan response sukses dan mengandung token/username
                 if (isset($loginData['isSuccess']) && $loginData['isSuccess'] == 200 && isset($loginData['username'])) {
                     
+                    $emailValue = !empty($loginData['email']) ? $loginData['email'] : $loginData['username'] . '@universitaspahlawan.ac.id';
+                    
                     // Buat atau update user berdasarkan data dari API
                     $user = User::updateOrCreate(
                         ['username' => $loginData['username']],
                         [
-                            'name' => $loginData['username'], // Default nama ke username dulu jika tidak ada
-                            'email' => $loginData['email'] ?? $loginData['username'] . '@universitaspahlawan.ac.id',
+                            'name' => $loginData['name'] ?? $loginData['username'], // Gunakan nama jika ada
+                            'email' => $emailValue,
                             'password' => bcrypt($this->password),
                             'aktif' => true
                         ]
