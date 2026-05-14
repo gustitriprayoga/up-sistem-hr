@@ -13,25 +13,114 @@ use App\Models\Golongan;
 use App\Models\StatusKepegawaian;
 use App\Models\Bank;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Http;
 
 #[Layout('layouts.dashboard')]
 class Edit extends Component
 {
+    public $pegawai_id, $nama, $nama_panggilan, $nik, $tempat_lahir, $tanggal_lahir;
+    public $jenis_kelamin, $agama_id, $status_perkawinan, $jumlah_tanggungan;
+    public $no_hp, $no_telepon, $email_kampus, $alamat_ktp, $alamat_domisili, $kode_pos;
+    public $nip, $nidn, $npwp, $bpjs_kes, $bpjs_tk;
+    public $jabatan_id, $fakultas_id, $prodi_id, $divisi;
+    public $golongan_id, $status_kepegawaian_id, $tanggal_masuk;
+    public $bank_id, $no_rekening, $nama_rekening;
+
+    public function mount()
+    {
+        $pegawai = Auth::user()->pegawai;
+        if ($pegawai) {
+            $this->pegawai_id = $pegawai->id;
+            $this->nama = $pegawai->nama_lengkap;
+            $this->nama_panggilan = $pegawai->nama_panggilan;
+            $this->nik = $pegawai->nik;
+            $this->tempat_lahir = $pegawai->tempat_lahir;
+            $this->tanggal_lahir = $pegawai->tanggal_lahir;
+            $this->jenis_kelamin = $pegawai->jenis_kelamin;
+            $this->agama_id = $pegawai->agama_id;
+            $this->status_perkawinan = $pegawai->status_perkawinan;
+            $this->jumlah_tanggungan = $pegawai->jumlah_tanggungan;
+            $this->no_hp = $pegawai->no_hp;
+            $this->no_telepon = $pegawai->no_telepon;
+            $this->email_kampus = $pegawai->email_kampus;
+            $this->alamat_ktp = $pegawai->alamat_ktp;
+            $this->alamat_domisili = $pegawai->alamat_domisili;
+            $this->kode_pos = $pegawai->kode_pos;
+            $this->nip = $pegawai->nip;
+            $this->nidn = $pegawai->nidn;
+            $this->npwp = $pegawai->npwp;
+            $this->bpjs_kes = $pegawai->bpjs_kes;
+            $this->bpjs_tk = $pegawai->bpjs_tk;
+            $this->jabatan_id = $pegawai->jabatan_id;
+            $this->fakultas_id = $pegawai->fakultas_id;
+            $this->prodi_id = $pegawai->prodi_id;
+            $this->divisi = $pegawai->divisi;
+            $this->golongan_id = $pegawai->golongan_id;
+            $this->status_kepegawaian_id = $pegawai->status_kepegawaian_id;
+            $this->tanggal_masuk = $pegawai->tanggal_masuk;
+            $this->bank_id = $pegawai->bank_id;
+            $this->no_rekening = $pegawai->no_rekening;
+            $this->nama_rekening = $pegawai->nama_rekening;
+        } else {
+            $this->nama = Auth::user()->name;
+            $this->email_kampus = Auth::user()->email;
+        }
+    }
+
+    public function simpanProfil()
+    {
+        $pegawai = Pegawai::updateOrCreate(
+            ['id' => $this->pegawai_id],
+            [
+                'nama_lengkap' => $this->nama,
+                'nama_panggilan' => $this->nama_panggilan,
+                'nik' => $this->nik,
+                'tempat_lahir' => $this->tempat_lahir,
+                'tanggal_lahir' => $this->tanggal_lahir,
+                'jenis_kelamin' => $this->jenis_kelamin,
+                'agama_id' => $this->agama_id,
+                'status_perkawinan' => $this->status_perkawinan,
+                'jumlah_tanggungan' => $this->jumlah_tanggungan,
+                'no_hp' => $this->no_hp,
+                'no_telepon' => $this->no_telepon,
+                'email_kampus' => $this->email_kampus,
+                'alamat_ktp' => $this->alamat_ktp,
+                'alamat_domisili' => $this->alamat_domisili,
+                'kode_pos' => $this->kode_pos,
+                'nip' => $this->nip,
+                'nidn' => $this->nidn,
+                'npwp' => $this->npwp,
+                'bpjs_kes' => $this->bpjs_kes,
+                'bpjs_tk' => $this->bpjs_tk,
+                'jabatan_id' => $this->jabatan_id,
+                'fakultas_id' => $this->fakultas_id,
+                'prodi_id' => $this->prodi_id,
+                'divisi' => $this->divisi,
+                'golongan_id' => $this->golongan_id,
+                'status_kepegawaian_id' => $this->status_kepegawaian_id,
+                'tanggal_masuk' => $this->tanggal_masuk,
+                'bank_id' => $this->bank_id,
+                'no_rekening' => $this->no_rekening,
+                'nama_rekening' => $this->nama_rekening,
+            ]
+        );
+
+        if (!Auth::user()->pegawai_id) {
+            Auth::user()->update(['pegawai_id' => $pegawai->id]);
+        }
+
+        $this->dispatch('alert', ['type' => 'success', 'message' => 'Profil berhasil diperbarui']);
+    }
+
     public function render()
     {
-        $user = Auth::user();
-        $pegawai = $user->pegawai;
-
         return view('livewire.dashboard.profil.edit.index', [
-            'pegawai' => $pegawai,
             'agamas' => Agama::all(),
             'fakultases' => Fakultas::where('aktif', true)->orderBy('nama')->get(),
-            'prodis' => $pegawai && $pegawai->fakultas_id ? Prodi::where('fakultas_id', $pegawai->fakultas_id)->where('aktif', true)->orderBy('nama')->get() : collect(),
-            'jabatans' => Jabatan::where('aktif', true)->orderBy('nama')->get(),
-            'golongans' => Golongan::orderBy('kode')->get(),
-            'status_pegawais' => StatusKepegawaian::orderBy('nama')->get(),
-            'banks' => Bank::orderBy('nama')->get(),
+            'prodis' => $this->fakultas_id ? Prodi::where('fakultas_id', $this->fakultas_id)->orderBy('nama')->get() : collect(),
+            'jabatans' => Jabatan::all(),
+            'golongans' => Golongan::all(),
+            'status_pegawais' => StatusKepegawaian::all(),
+            'banks' => Bank::all(),
         ]);
     }
 }
