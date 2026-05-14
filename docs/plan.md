@@ -1,0 +1,66 @@
+# Rencana Pengembangan Sistem HR Universitas Pahlawan
+
+Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari seluruh fitur yang direncanakan untuk dibangun pada Sistem HR Universitas Pahlawan.
+
+## 1. Fondasi Sistem & Keamanan
+- [x] Instalasi Framework (Laravel 11/13 & Livewire 3).
+- [x] Konfigurasi Database (MySQL) & Migrasi Awal.
+- [x] Manajemen Akses Berbasis Peran (Spatie Permission: Admin, Dosen, Pegawai).
+- [x] Sinkronisasi Autentikasi dengan API Sains Kampus.
+- [x] Penanganan Sesi Pengguna & Logika Middleware.
+
+## 2. Antarmuka Pengguna (UI/UX)
+- [x] Desain Landing Page (HomePage) dengan *Glassmorphism* & Animasi.
+- [x] Halaman Tentang (About).
+- [x] Halaman Pusat Bantuan (FAQ & Kontak).
+- [x] Halaman Login (Responsive & Terintegrasi API).
+- [x] Layout Dashboard Dinamis (Sidebar responsif sesuai hak akses pengguna).
+- [x] Navigasi Pintar (Profil Dropdown & Mobile Menu).
+
+## 3. Arsitektur Database (Master & Transaksional)
+- [x] Migrasi Master Data Dasar (Agama, Golongan, Jabatan, Bank, dll).
+- [x] Migrasi Master Fakultas & Program Studi (dengan relasi hirarki & jenjang).
+- [x] Skrip Seeder Sinkronisasi Data Master dari API Universitas Pahlawan.
+- [x] Migrasi Modul Pegawai (Data Pribadi, Riwayat Jabatan, Pendidikan, Keluarga).
+- [x] Migrasi Modul Presensi & Jadwal.
+- [x] Migrasi Modul Cuti & Izin.
+- [x] Migrasi Modul Penggajian.
+- [x] Migrasi Modul Kinerja (SKP) & Pelatihan.
+- [x] Migrasi Modul Dokumen & Sanksi.
+
+## 4. Modul Administrasi (Khusus Admin)
+- [ ] **Manajemen Pegawai**
+  - [ ] Menampilkan daftar pegawai (Datatable dengan pencarian & filter).
+  - [ ] Detail profil pegawai lengkap.
+  - [ ] Tambah / Edit data pegawai secara manual.
+- [ ] **Master Data**
+  - [ ] Manajemen Fakultas & Prodi (CRUD).
+  - [ ] Manajemen Jabatan & Golongan (CRUD).
+  - [ ] Manajemen Hari Libur Nasional & Kampus.
+- [ ] **Laporan Kinerja & Kehadiran**
+  - [ ] Dashboard rekapitulasi kehadiran seluruh pegawai.
+  - [ ] Verifikasi pengajuan cuti.
+  - [ ] Proses *payroll* / penggajian bulanan.
+
+## 5. Modul Personal (Pegawai & Dosen)
+- [ ] **Presensi & Jadwal**
+  - [ ] Rekam absensi (Hadir/Pulang) berbasis lokasi/waktu.
+  - [ ] Tampilan riwayat absensi bulanan.
+- [ ] **Manajemen Cuti**
+  - [ ] Form pengajuan cuti & izin.
+  - [ ] Sisa kuota cuti tahunan.
+  - [ ] Status pelacakan persetujuan cuti.
+- [ ] **Finansial**
+  - [ ] Riwayat Slip Gaji per bulan (Download PDF).
+- [ ] **Profil & Kinerja**
+  - [ ] Lihat dan *update* profil mandiri.
+  - [ ] Pengisian Sasaran Kinerja Pegawai (SKP).
+  - [ ] Riwayat pelatihan & sertifikasi.
+
+## 6. Modul Akademik (Khusus Dosen)
+- [ ] **Jadwal Mengajar**
+  - [ ] Tampilan jadwal kuliah per semester.
+  - [ ] (Opsional) Sinkronisasi jadwal dari API Akademik.
+
+---
+*Dokumen ini akan terus diperbarui seiring berjalannya pengembangan aplikasi.*
