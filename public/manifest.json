@@ -1,0 +1,16 @@
+{
+    "name": "HR Universitas Pahlawan",
+    "short_name": "HR-UP",
+    "background_color": "#6777ef",
+    "display": "standalone",
+    "description": "Sistem Hr Universitas Pahlawan.",
+    "theme_color": "#6777ef",
+    "start_url": "/",
+    "icons": [
+        {
+            "src": "logo.png",
+            "sizes": "512x512",
+            "type": "image/png"
+        }
+    ]
+}
