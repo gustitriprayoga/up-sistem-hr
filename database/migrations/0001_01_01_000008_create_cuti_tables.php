@@ -21,7 +21,7 @@ return new class extends Migration
 
         Schema::create('kuota_cuti', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->uuid('jenis_cuti_id');
             $table->integer('tahun');
             $table->integer('kuota');
@@ -29,15 +29,15 @@ return new class extends Migration
             $table->integer('sisa')->storedAs('kuota - terpakai');
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
             $table->foreign('jenis_cuti_id')->references('id')->on('jenis_cuti');
-            $table->unique(['pegawai_id', 'jenis_cuti_id', 'tahun']);
+            $table->unique(['user_detail_id', 'jenis_cuti_id', 'tahun']);
         });
 
         Schema::create('pengajuan_cuti', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('no_pengajuan', 50)->unique();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->uuid('jenis_cuti_id');
             $table->date('tanggal_mulai');
             $table->date('tanggal_selesai');
@@ -51,9 +51,9 @@ return new class extends Migration
             $table->text('catatan_atasan')->nullable();
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
             $table->foreign('jenis_cuti_id')->references('id')->on('jenis_cuti');
-            $table->foreign('pejabat_pengganti_id')->references('id')->on('pegawai')->nullOnDelete();
+            $table->foreign('pejabat_pengganti_id')->references('id')->on('user_details')->nullOnDelete();
         });
     }
 

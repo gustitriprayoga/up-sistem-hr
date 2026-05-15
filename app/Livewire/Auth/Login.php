@@ -5,7 +5,9 @@ namespace App\Livewire\Auth;
 use Livewire\Component;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Log;
 use App\Models\User;
+use App\Services\SainsApiService;
 use Spatie\Permission\Models\Role;
 
 class Login extends Component
@@ -24,74 +26,168 @@ class Login extends Component
         $this->validate();
 
         try {
-            // Coba login secara lokal terlebih dahulu
+            // ─────────────────────────────────────────────────────────────────
+            // JALUR 1: User sudah ada di DB lokal
+            // ─────────────────────────────────────────────────────────────────
             $localUser = User::where('username', $this->username)->first();
-            if ($localUser && Auth::attempt(['username' => $this->username, 'password' => $this->password], $this->remember)) {
+
+            if ($localUser && Auth::attempt(
+                ['username' => $this->username, 'password' => $this->password],
+                $this->remember
+            )) {
                 if ($localUser->roles()->count() === 0) {
                     Auth::logout();
                     session()->flash('error', 'Akun Anda tidak memiliki hak akses (Role) yang terdaftar di Sistem HR.');
                     return;
                 }
+
+                // FIX BUG #1: Tetap sync nama dari API meski login lokal berhasil,
+                // agar nama yang tersimpan di DB selalu up-to-date dari Sains API.
+                $this->syncNamaFromApi($localUser, app(SainsApiService::class));
+
                 return redirect()->intended(route('dashboard'));
             }
 
-            // Jika gagal di lokal, coba sinkronisasi dari API Sains
-            $loginResponse = Http::withoutVerifying()->post('https://sains.universitaspahlawan.ac.id/api/login', [
-                'username' => $this->username,
-                'password' => $this->password,
-            ]);
+            // ─────────────────────────────────────────────────────────────────
+            // JALUR 2: Fallback — autentikasi lewat API Sains
+            // ─────────────────────────────────────────────────────────────────
+            $loginResponse = Http::withoutVerifying()->post(
+                'http://sains.universitaspahlawan.ac.id/api/login',
+                [
+                    'username' => $this->username,
+                    'password' => $this->password,
+                ]
+            );
 
-            if ($loginResponse->successful()) {
-                $loginData = $loginResponse->json();
-                
-                // Pastikan response sukses dan mengandung token/username
-                if (isset($loginData['isSuccess']) && $loginData['isSuccess'] == 200 && isset($loginData['username'])) {
-                    
-                    $emailValue = !empty($loginData['email']) ? $loginData['email'] : $loginData['username'] . '@universitaspahlawan.ac.id';
-                    
-                    // Buat atau update user berdasarkan data dari API
-                    $user = User::updateOrCreate(
-                        ['username' => $loginData['username']],
-                        [
-                            'name' => $loginData['name'] ?? $loginData['username'], // Gunakan nama jika ada
-                            'email' => $emailValue,
-                            'password' => bcrypt($this->password),
-                            'aktif' => true
-                        ]
-                    );
+            // dd($loginResponse);
 
-                    // Coba assign role jika diberikan dari API
-                    if (isset($loginData['role'])) {
-                        $roleName = strtolower($loginData['role']);
-                        // Pastikan role exist di database, jika tidak buatkan
-                        $role = Role::firstOrCreate(['name' => $roleName, 'guard_name' => 'web']);
-                        if (!$user->hasRole($roleName)) {
-                            $user->assignRole($roleName);
-                        }
-                    }
 
-                    // Tambahan: Pastikan untuk username 1855201011
-                    if ($loginData['username'] === '1855201011') {
-                        Role::firstOrCreate(['name' => 'admin', 'guard_name' => 'web']);
-                        Role::firstOrCreate(['name' => 'mahasiswa', 'guard_name' => 'web']);
-                        $user->assignRole(['admin', 'mahasiswa']);
-                    }
+            if (!$loginResponse->successful()) {
+                session()->flash('error', 'Kredensial tidak cocok dengan data kami atau API Universitas Pahlawan.');
+                return;
+            }
 
-                    // Pengecekan Akses Role
-                    if ($user->roles()->count() === 0) {
-                        session()->flash('error', 'Akun Anda tidak memiliki hak akses (Role) yang terdaftar di Sistem HR.');
-                        return; // Hentikan proses login
-                    }
+            $loginData = $loginResponse->json();
 
-                    Auth::login($user, $this->remember);
-                    return redirect()->intended(route('dashboard'));
+            // Log untuk debug login dosen
+            Log::info("Login API Response for {$this->username}:", ['data' => $loginData]);
+
+            if (!isset($loginData['isSuccess']) || $loginData['isSuccess'] != 200 || !isset($loginData['username'])) {
+                session()->flash('error', 'Kredensial tidak cocok dengan data kami atau API Universitas Pahlawan.');
+                return;
+            }
+
+            $username  = $loginData['username'];
+            $apiRole   = isset($loginData['role']) ? strtolower($loginData['role']) : null;
+            $token     = $loginData['token'] ?? null;
+
+            $sainsApiService = app(SainsApiService::class);
+
+            // Jika API Login tidak memberikan role, kita paksa discovery untuk mencari role yang tepat
+            // Ini biasanya terjadi pada akun Dosen atau akun tertentu di API Sains
+            $roleDetailData = $sainsApiService->fetchDetailWithDiscovery($username, $apiRole, $token);
+            
+            // Update apiRole jika ditemukan role yang berbeda melalui discovery
+            if ($roleDetailData && isset($roleDetailData['_discovered_role'])) {
+                $apiRole = $roleDetailData['_discovered_role'];
+            }
+
+            // dd($roleDetailData);
+
+            // FIX BUG #2: Pastikan nama diambil dari key 'nama' hasil API detail.
+            // Fallback bertingkat: nama dari API detail → nama dari response login → username
+            $fullName = $username; // Default awal
+            if (!empty($roleDetailData['nama'])) {
+                $fullName = $roleDetailData['nama'];
+            } elseif (!empty($loginData['name'])) {
+                $fullName = $loginData['name'];
+            }
+
+            $emailValue = !empty($loginData['email'])
+                ? $loginData['email']
+                : $username . '@universitaspahlawan.ac.id';
+
+            // FIX BUG #3: Pisahkan find dan update agar nama SELALU diperbarui,
+            // tidak bergantung pada perilaku updateOrCreate yang hanya mengisi
+            // kolom values saat INSERT pertama kali.
+            $user = User::where('username', $username)->first();
+
+            if ($user) {
+                // User sudah ada — paksa update nama & data lain
+                $user->update([
+                    'name'     => $fullName,
+                    'email'    => $emailValue,
+                    'password' => bcrypt($this->password),
+                    'aktif'    => true,
+                ]);
+            } else {
+                // User baru — buat record
+                $user = User::create([
+                    'username' => $username,
+                    'name'     => $fullName,
+                    'email'    => $emailValue,
+                    'password' => bcrypt($this->password),
+                    'aktif'    => true,
+                ]);
+            }
+
+            // Assign roles secara lokal
+            if ($username === '1855201011') {
+                Role::firstOrCreate(['name' => 'admin',      'guard_name' => 'web']);
+                Role::firstOrCreate(['name' => 'mahasiswa',  'guard_name' => 'web']);
+                $user->syncRoles(['admin', 'mahasiswa']);
+            } elseif ($apiRole) {
+                Role::firstOrCreate(['name' => $apiRole, 'guard_name' => 'web']);
+                if (!$user->hasRole($apiRole)) {
+                    $user->assignRole($apiRole);
                 }
             }
 
-            session()->flash('error', 'Kredensial tidak cocok dengan data kami atau API Universitas Pahlawan.');
+            // Pengecekan Akses Role
+            if ($user->roles()->count() === 0) {
+                session()->flash('error', 'Akun Anda tidak memiliki hak akses (Role) yang terdaftar di Sistem HR.');
+                return;
+            }
 
+            // Sinkronisasi UserDetail dan Tabel Detail Peran
+            try {
+                // Simpan token ke session untuk digunakan sinkronisasi manual nantinya
+                if (!empty($token)) {
+                    session(['sains_api_token' => $token]);
+                }
+                
+                $sainsApiService->syncUserDetail($user, $token);
+            } catch (\Exception $e) {
+                Log::error("Login: Gagal sinkronisasi UserDetail untuk {$user->username}: " . $e->getMessage());
+            }
+
+            Auth::login($user, $this->remember);
+            return redirect()->intended(route('dashboard'));
         } catch (\Exception $e) {
             session()->flash('error', 'Gagal terhubung ke API: ' . $e->getMessage());
+        }
+    }
+
+    /**
+     * Sinkronisasi nama user dari API Sains tanpa mengganggu proses login.
+     * Dipanggil saat user login lewat jalur lokal agar nama selalu terbaru.
+     */
+    protected function syncNamaFromApi(User $user, SainsApiService $sainsApiService): void
+    {
+        try {
+            $initialRole = $user->roles
+                ->whereIn('name', ['dosen', 'pegawai', 'mahasiswa'])
+                ->first()?->name;
+
+            $roleDetailData = $sainsApiService->fetchDetailWithDiscovery($user->username, $initialRole);
+
+            if (!empty($roleDetailData['nama']) && $user->name !== $roleDetailData['nama']) {
+                $user->update(['name' => $roleDetailData['nama']]);
+                Log::info("Login: Nama user {$user->username} diperbarui menjadi '{$roleDetailData['nama']}'");
+            }
+        } catch (\Exception $e) {
+            // Gagal sync nama tidak boleh menghentikan proses login
+            Log::warning("Login: Gagal sync nama untuk {$user->username}: " . $e->getMessage());
         }
     }
 

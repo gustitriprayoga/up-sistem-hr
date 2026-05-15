@@ -1,6 +1,6 @@
 <div class="animate-fade-in-up">
     <!-- Profile Incomplete Alert -->
-    @if(auth()->user()->pegawai_id === null)
+    @if(auth()->user()->user_detail_id === null)
     <div class="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-xl shadow-sm mb-8 flex flex-col sm:flex-row sm:items-start justify-between gap-4">
         <div class="flex items-start">
             <div class="flex-shrink-0">

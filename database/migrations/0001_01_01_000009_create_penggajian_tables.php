@@ -24,7 +24,7 @@ return new class extends Migration
 
         Schema::create('konfigurasi_gaji_pegawai', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->uuid('komponen_gaji_id');
             $table->decimal('nilai', 15, 2)->default(0);
             $table->date('berlaku_mulai');
@@ -32,7 +32,7 @@ return new class extends Migration
             $table->boolean('aktif')->default(true);
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
             $table->foreign('komponen_gaji_id')->references('id')->on('komponen_gaji');
         });
 
@@ -52,7 +52,7 @@ return new class extends Migration
         Schema::create('detail_penggajian', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('penggajian_id');
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->decimal('gaji_pokok', 15, 2)->default(0);
             $table->decimal('total_pendapatan', 15, 2)->default(0);
             $table->decimal('total_potongan', 15, 2)->default(0);
@@ -66,8 +66,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('penggajian_id')->references('id')->on('penggajian')->cascadeOnDelete();
-            $table->foreign('pegawai_id')->references('id')->on('pegawai');
-            $table->unique(['penggajian_id', 'pegawai_id']);
+            $table->foreign('user_detail_id')->references('id')->on('user_details');
+            $table->unique(['penggajian_id', 'user_detail_id']);
         });
 
         Schema::create('item_penggajian', function (Blueprint $table) {

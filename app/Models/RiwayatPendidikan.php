@@ -11,16 +11,15 @@ class RiwayatPendidikan extends Model
     
     protected $table = 'riwayat_pendidikan';
     protected $fillable = [
-        'pegawai_id', 'pendidikan_id', 'nama_institusi', 'jurusan', 
-        'gelar', 'tahun_masuk', 'tahun_lulus', 'ipk', 
+        'user_detail_id', 'pendidikan_id', 'nama_institusi', 'jurusan',
+        'gelar', 'tahun_masuk', 'tahun_lulus', 'ipk',
         'pendidikan_terakhir', 'ijazah_file'
     ];
 
-    public function pegawai()
+    public function userDetail()
     {
-        return $this->belongsTo(Pegawai::class);
+        return $this->belongsTo(UserDetail::class, 'user_detail_id');
     }
-
     public function tingkatPendidikan()
     {
         return $this->belongsTo(Pendidikan::class, 'pendidikan_id');

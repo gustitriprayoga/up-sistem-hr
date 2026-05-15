@@ -20,7 +20,7 @@ return new class extends Migration
 
         Schema::create('penilaian_kinerja', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->uuid('periode_id');
             $table->uuid('penilai_id')->nullable();
             $table->decimal('nilai_skp', 5, 2)->nullable();
@@ -34,10 +34,10 @@ return new class extends Migration
             $table->enum('status', ['draft', 'diajukan', 'dinilai', 'selesai'])->default('draft');
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
             $table->foreign('periode_id')->references('id')->on('periode_penilaian');
-            $table->foreign('penilai_id')->references('id')->on('pegawai')->nullOnDelete();
-            $table->unique(['pegawai_id', 'periode_id']);
+            $table->foreign('penilai_id')->references('id')->on('user_details')->nullOnDelete();
+            $table->unique(['user_detail_id', 'periode_id']);
         });
 
         Schema::create('target_kinerja', function (Blueprint $table) {

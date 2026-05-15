@@ -17,7 +17,7 @@ return new class extends Migration
 
         Schema::create('dokumen_pegawai', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->uuid('jenis_dokumen_id');
             $table->string('no_dokumen', 100)->nullable();
             $table->string('judul', 200);
@@ -28,14 +28,14 @@ return new class extends Migration
             $table->text('keterangan')->nullable();
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
             $table->foreign('jenis_dokumen_id')->references('id')->on('jenis_dokumen');
-            $table->index(['pegawai_id', 'jenis_dokumen_id']);
+            $table->index(['user_detail_id', 'jenis_dokumen_id']);
         });
 
         Schema::create('penghargaan', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->string('jenis', 100);
             $table->string('nama', 200);
             $table->string('pemberi', 150)->nullable();
@@ -44,12 +44,12 @@ return new class extends Migration
             $table->text('keterangan')->nullable();
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
         });
 
         Schema::create('sanksi', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->enum('jenis', [
                 'teguran_lisan', 'teguran_tertulis', 'pernyataan_tidak_puas',
                 'penundaan_kenaikan_gaji', 'penundaan_kenaikan_pangkat',
@@ -63,7 +63,7 @@ return new class extends Migration
             $table->string('file_sk')->nullable();
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
         });
     }
 

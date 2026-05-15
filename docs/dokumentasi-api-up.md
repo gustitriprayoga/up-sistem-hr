@@ -11,8 +11,8 @@ Hasil :
 "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsImp0aSI6IjRmMWcyM2ExMmFhIn0.eyJpc3MiOiJodHRwczpcL1wvc2FpbnMudW5pdmVyc2l0YXNwYWhsYXdhbi5hYy5pZCIsImF1ZCI6Imh0dHBzOlwvXC9zYWlucy51bml2ZXJzaXRhc3BhaGxhd2FuLmFjLmlkIiwianRpIjoiNGYxZzIzYTEyYWEiLCJpYXQiOjE3NzY0NTc3MDksImV4cCI6MTc3NjUwMDkwOSwidWlkIjoyNDE2fQ.pfDW1SMn85cqWeHjqN_J6_cmmUwkbg4vFgEe1wvFE58"
 }
 
-Cari Data Berdasarkan Username Mahasiswa :
-http://sains.universitaspahlawan.ac.id/api/mahasiswa?username=1855201011
+Login Berdasarkan Role Username Mahasiswa :
+http://sains.universitaspahlawan.ac.id/api/mahasiswa?username={username}
 
 Hasil :
 {
@@ -28,8 +28,8 @@ Hasil :
 }
 }
 
-Cari Data Berdasarkan Username Dosen :
-http://sains.universitaspahlawan.ac.id/api/dosen?username=096542174
+Login Berdasarkan Role Username Dosen :
+http://sains.universitaspahlawan.ac.id/api/dosen?username{username}
 Hasil :
 {
 "respon": "true",
@@ -41,8 +41,8 @@ Hasil :
 }
 }
 
-Cari Data Berdasarkan Username Pegawai :
-http://sains.universitaspahlawan.ac.id/api/pegawai?username=101029074
+Login Berdasarkan Role Username Pegawai :
+http://sains.universitaspahlawan.ac.id/api/pegawai?username={username}
 Hasil :
 {
 "respon": "true",
@@ -124,4 +124,4 @@ Cari List Mahasiswa Angkatan :
 http://sains.universitaspahlawan.ac.id/api/listmahasiswa?angkatan=2024&page=2
 
 Cari List Mahasiswa Berdasarkan Nim Dan List :
-http://sains.universitaspahlawan.ac.id/api/listmahasiswa?nim=1855201031
+http://sains.universitaspahlawan.ac.id/api/listmahasiswa?nim={username}

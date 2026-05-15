@@ -21,12 +21,16 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] Migrasi Master Data Dasar (Agama, Golongan, Jabatan, Bank, dll).
 - [x] Migrasi Master Fakultas & Program Studi (dengan relasi hirarki & jenjang).
 - [x] Skrip Seeder Sinkronisasi Data Master dari API Universitas Pahlawan.
-- [x] Migrasi Modul Pegawai (Data Pribadi, Riwayat Jabatan, Pendidikan, Keluarga).
-- [x] Migrasi Modul Presensi & Jadwal.
-- [x] Migrasi Modul Cuti & Izin.
-- [x] Migrasi Modul Penggajian.
-- [x] Migrasi Modul Kinerja (SKP) & Pelatihan.
-- [x] Migrasi Modul Dokumen & Sanksi.
+- [x] Pemisahan Tabel User & Detail Peran secara Individual:
+  - [x] `user_details` (Data Personal Utama).
+  - [x] `detail_dosen` (Atribut Akademik Dosen).
+  - [x] `detail_pegawai` (Atribut Struktural Pegawai).
+  - [x] `detail_mahasiswa` (Atribut Akademik Mahasiswa).
+- [x] Migrasi Modul Presensi & Jadwal (Referensi ke `user_details`).
+- [x] Migrasi Modul Cuti & Izin (Referensi ke `user_details`).
+- [x] Migrasi Modul Penggajian (Referensi ke `user_details`).
+- [x] Migrasi Modul Kinerja (SKP) & Pelatihan (Referensi ke `user_details`).
+- [x] Migrasi Modul Dokumen & Sanksi (Referensi ke `user_details`).
 
 ## 4. Modul Administrasi (Khusus Admin)
 - [ ] **Manajemen Pegawai**
@@ -52,8 +56,9 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
   - [ ] Status pelacakan persetujuan cuti.
 - [ ] **Finansial**
   - [ ] Riwayat Slip Gaji per bulan (Download PDF).
-- [ ] **Profil & Kinerja**
-  - [ ] Lihat dan *update* profil mandiri.
+- [x] **Profil & Kinerja**
+  - [x] Lihat profil mandiri (Informasi umum & detail peran).
+  - [ ] *Update* profil mandiri (Sinkronisasi API & Edit Manual).
   - [ ] Pengisian Sasaran Kinerja Pegawai (SKP).
   - [ ] Riwayat pelatihan & sertifikasi.
 

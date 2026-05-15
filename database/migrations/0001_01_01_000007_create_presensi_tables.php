@@ -21,16 +21,16 @@ return new class extends Migration
 
         Schema::create('jadwal_pegawai', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->uuid('jadwal_kerja_id');
             $table->date('tanggal');
             $table->enum('hari', ['senin','selasa','rabu','kamis','jumat','sabtu','minggu'])->nullable();
             $table->boolean('libur')->default(false);
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
             $table->foreign('jadwal_kerja_id')->references('id')->on('jadwal_kerja');
-            $table->unique(['pegawai_id', 'tanggal']);
+            $table->unique(['user_detail_id', 'tanggal']);
         });
 
         Schema::create('hari_libur', function (Blueprint $table) {
@@ -46,7 +46,7 @@ return new class extends Migration
 
         Schema::create('presensi', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->date('tanggal');
             $table->time('jam_masuk')->nullable();
             $table->time('jam_keluar')->nullable();
@@ -68,14 +68,14 @@ return new class extends Migration
             $table->uuid('diverifikasi_oleh')->nullable();
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
-            $table->unique(['pegawai_id', 'tanggal']);
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
+            $table->unique(['user_detail_id', 'tanggal']);
             $table->index(['tanggal', 'status']);
         });
 
         Schema::create('rekapitulasi_presensi', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->integer('bulan');
             $table->integer('tahun');
             $table->integer('hadir')->default(0);
@@ -90,8 +90,8 @@ return new class extends Migration
             $table->integer('hari_kerja_efektif')->default(0);
             $table->timestamps();
 
-            $table->foreign('pegawai_id')->references('id')->on('pegawai')->cascadeOnDelete();
-            $table->unique(['pegawai_id', 'bulan', 'tahun']);
+            $table->foreign('user_detail_id')->references('id')->on('user_details')->cascadeOnDelete();
+            $table->unique(['user_detail_id', 'bulan', 'tahun']);
         });
     }
 

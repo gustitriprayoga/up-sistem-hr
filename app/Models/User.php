@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Database\Eloquent\Concerns\HasUuids;
 use Spatie\Permission\Traits\HasRoles;
 
-#[Fillable(['name', 'username', 'email', 'password', 'pegawai_id', 'aktif', 'last_login_at', 'last_login_ip'])]
+#[Fillable(['name', 'username', 'email', 'password', 'user_detail_id', 'aktif', 'last_login_at', 'last_login_ip'])]
 #[Hidden(['password', 'remember_token'])]
 class User extends Authenticatable
 {
@@ -32,8 +32,8 @@ class User extends Authenticatable
         ];
     }
 
-    public function pegawai()
+    public function userDetail()
     {
-        return $this->belongsTo(Pegawai::class, 'pegawai_id');
+        return $this->belongsTo(UserDetail::class, 'user_detail_id');
     }
 }

@@ -34,7 +34,7 @@ return new class extends Migration
         Schema::create('peserta_pelatihan', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->uuid('pelatihan_id');
-            $table->uuid('pegawai_id');
+            $table->uuid('user_detail_id');
             $table->enum('status', ['diusulkan', 'disetujui', 'mengikuti', 'lulus', 'tidak_lulus'])->default('diusulkan');
             $table->decimal('nilai', 5, 2)->nullable();
             $table->string('sertifikat_file')->nullable();
@@ -42,8 +42,8 @@ return new class extends Migration
             $table->timestamps();
 
             $table->foreign('pelatihan_id')->references('id')->on('pelatihan')->cascadeOnDelete();
-            $table->foreign('pegawai_id')->references('id')->on('pegawai');
-            $table->unique(['pelatihan_id', 'pegawai_id']);
+            $table->foreign('user_detail_id')->references('id')->on('user_details');
+            $table->unique(['pelatihan_id', 'user_detail_id']);
         });
     }
 

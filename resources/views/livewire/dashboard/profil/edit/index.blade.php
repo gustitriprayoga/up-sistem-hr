@@ -21,11 +21,27 @@
     <form wire:submit.prevent="simpanProfil">
         <!-- Section 1: Data Utama (API) -->
         <div class="mb-8 bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
-            <div class="flex items-center gap-3 mb-6">
-                <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <div class="p-2 bg-indigo-50 text-indigo-600 rounded-lg">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    </div>
+                    <h3 class="text-xl font-bold text-slate-800">Data Utama (Sistem/API)</h3>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800">Data Utama (Sistem/API)</h3>
+                
+                <button type="button" 
+                    wire:click="syncWithApi" 
+                    wire:loading.attr="disabled"
+                    class="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-slate-200 text-slate-700 text-sm font-bold rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm disabled:opacity-50 disabled:cursor-not-allowed group">
+                    <div wire:loading.remove wire:target="syncWithApi" class="group-hover:rotate-180 transition-transform duration-500">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2v6h-6"></path><path d="M3 12a9 9 0 0 1 15-6.7L21 8"></path><path d="M3 22v-6h6"></path><path d="M21 12a9 9 0 0 1-15 6.7L3 16"></path></svg>
+                    </div>
+                    <div wire:loading wire:target="syncWithApi" class="animate-spin">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="2" x2="12" y2="6"></line><line x1="12" y1="18" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="7.76" y2="7.76"></line><line x1="16.24" y1="16.24" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="6" y2="12"></line><line x1="18" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="7.76" y2="16.24"></line><line x1="16.24" y1="7.76" x2="19.07" y2="4.93"></line></svg>
+                    </div>
+                    <span wire:loading.remove wire:target="syncWithApi">Sinkronkan dengan API</span>
+                    <span wire:loading wire:target="syncWithApi">Menyinkronkan...</span>
+                </button>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -34,16 +50,22 @@
                     <input wire:model="nama" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
                     @error('nama') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">NIP</label>
-                    <input wire:model="nip" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
-                    @error('nip') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
-                </div>
+                @if($role == 'dosen')
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">NIDN</label>
                     <input wire:model="nidn" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
-                    @error('nidn') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
+                @elseif($role == 'pegawai')
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">NIP</label>
+                    <input wire:model="nip" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
+                </div>
+                @elseif($role == 'mahasiswa')
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">NIM</label>
+                    <input wire:model="nim" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
+                </div>
+                @endif
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Email Kampus</label>
                     <input wire:model="email_kampus" type="email" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
@@ -146,31 +168,39 @@
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Provinsi</label>
-                    <div class="flex gap-2">
-                        <input wire:model="provinsi_id" type="text" class="w-1/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="ID">
-                        <input wire:model="provinsi" type="text" class="w-2/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="Nama Provinsi">
-                    </div>
+                    <select wire:model.live="provinsi_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                        <option value="">Pilih Provinsi</option>
+                        @foreach($list_provinsi as $p)
+                            <option value="{{ $p['id'] }}">{{ $p['name'] }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Kabupaten/Kota</label>
-                    <div class="flex gap-2">
-                        <input wire:model="kabupaten_id" type="text" class="w-1/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="ID">
-                        <input wire:model="kabupaten" type="text" class="w-2/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="Nama Kabupaten">
-                    </div>
+                    <select wire:model.live="kabupaten_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" {{ empty($list_kabupaten) ? 'disabled' : '' }}>
+                        <option value="">Pilih Kabupaten/Kota</option>
+                        @foreach($list_kabupaten as $k)
+                            <option value="{{ $k['id'] }}">{{ $k['name'] }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Kecamatan</label>
-                    <div class="flex gap-2">
-                        <input wire:model="kecamatan_id" type="text" class="w-1/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="ID">
-                        <input wire:model="kecamatan" type="text" class="w-2/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="Nama Kecamatan">
-                    </div>
+                    <select wire:model.live="kecamatan_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" {{ empty($list_kecamatan) ? 'disabled' : '' }}>
+                        <option value="">Pilih Kecamatan</option>
+                        @foreach($list_kecamatan as $kc)
+                            <option value="{{ $kc['id'] }}">{{ $kc['name'] }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Kelurahan/Desa</label>
-                    <div class="flex gap-2">
-                        <input wire:model="kelurahan_id" type="text" class="w-1/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="ID">
-                        <input wire:model="kelurahan" type="text" class="w-2/3 px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" placeholder="Nama Kelurahan">
-                    </div>
+                    <select wire:model.live="kelurahan_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" {{ empty($list_kelurahan) ? 'disabled' : '' }}>
+                        <option value="">Pilih Kelurahan/Desa</option>
+                        @foreach($list_kelurahan as $kl)
+                            <option value="{{ $kl['id'] }}">{{ $kl['name'] }}</option>
+                        @endforeach
+                    </select>
                 </div>
                 <div>
                     <label class="block text-sm font-bold text-slate-700 mb-2">Kode Pos</label>
@@ -183,73 +213,104 @@
             </div>
         </div>
 
-        <!-- Section 4: Detail Pekerjaan -->
+        <!-- Section 4: Detail Peran ({{ ucfirst($role) }}) -->
         <div class="mb-8 bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
             <div class="flex items-center gap-3 mb-6">
                 <div class="p-2 bg-orange-50 text-orange-600 rounded-lg">
                     <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800">Detail Pekerjaan</h3>
+                <h3 class="text-xl font-bold text-slate-800">Detail {{ ucfirst($role) }}</h3>
             </div>
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan</label>
-                    <select wire:model="jabatan_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                        <option value="">Pilih Jabatan</option>
-                        @foreach($jabatans as $jabatan)
-                            <option value="{{ $jabatan->id }}">{{ $jabatan->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Golongan</label>
-                    <select wire:model="golongan_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                        <option value="">Pilih Golongan</option>
-                        @foreach($golongans as $golongan)
-                            <option value="{{ $golongan->id }}">{{ $golongan->nama }} ({{ $golongan->kode }})</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Fakultas</label>
-                    <select wire:model.live="fakultas_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                        <option value="">Pilih Fakultas</option>
-                        @foreach($fakultases as $fak)
-                            <option value="{{ $fak->id }}">{{ $fak->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Program Studi</label>
-                    <select wire:model="prodi_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" {{ !$fakultas_id ? 'disabled' : '' }}>
-                        <option value="">Pilih Prodi</option>
-                        @foreach($prodis as $prod)
-                            <option value="{{ $prod->id }}">{{ $prod->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Unit Kerja (Non-Akademik)</label>
-                    <input wire:model="unit_kerja_non_akademik" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Divisi / Bagian</label>
-                    <input wire:model="divisi" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Status Kepegawaian</label>
-                    <select wire:model="status_kepegawaian_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                        <option value="">Pilih Status</option>
-                        @foreach($status_pegawais as $status)
-                            <option value="{{ $status->id }}">{{ $status->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Masuk</label>
-                    <input wire:model="tanggal_masuk" type="date" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
-                </div>
+                @if($role == 'dosen')
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Fakultas</label>
+                        <select wire:model.live="fakultas_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                            <option value="">Pilih Fakultas</option>
+                            @foreach($fakultases as $fak)
+                                <option value="{{ $fak->id }}">{{ $fak->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Program Studi</label>
+                        <select wire:model="prodi_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" {{ !$fakultas_id ? 'disabled' : '' }}>
+                            <option value="">Pilih Prodi</option>
+                            @foreach($prodis as $prod)
+                                <option value="{{ $prod->id }}">{{ $prod->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @elseif($role == 'pegawai')
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan Struktural</label>
+                        <select wire:model="jabatan_struktural" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                            <option value="">Pilih Jabatan Struktural</option>
+                            @foreach($jabatans_struktural as $jab)
+                                <option value="{{ $jab->nama }}">{{ $jab->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan Fungsional</label>
+                        <select wire:model="jabatan_fungsional" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                            <option value="">Pilih Jabatan Fungsional</option>
+                            @foreach($jabatans_fungsional as $jab)
+                                <option value="{{ $jab->nama }}">{{ $jab->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Unit Kerja</label>
+                        <select wire:model="unit_kerja" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                            <option value="">Pilih Unit Kerja</option>
+                            @foreach($list_unit_kerja as $unit)
+                                <option value="{{ $unit }}">{{ $unit }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Divisi</label>
+                        <select wire:model="divisi" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                            <option value="">Pilih Divisi</option>
+                            @foreach($list_divisi as $div)
+                                <option value="{{ $div }}">{{ $div }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                @elseif($role == 'mahasiswa')
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Fakultas</label>
+                        <select wire:model.live="fakultas_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                            <option value="">Pilih Fakultas</option>
+                            @foreach($fakultases as $fak)
+                                <option value="{{ $fak->id }}">{{ $fak->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Program Studi</label>
+                        <select wire:model="prodi_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors" {{ !$fakultas_id ? 'disabled' : '' }}>
+                            <option value="">Pilih Prodi</option>
+                            @foreach($prodis as $prod)
+                                <option value="{{ $prod->id }}">{{ $prod->nama }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Semester</label>
+                        <input wire:model="semester" type="number" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">SKS</label>
+                        <input wire:model="sks" type="number" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-700 mb-2">Status</label>
+                        <input wire:model="status_mahasiswa" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                    </div>
+                @endif
             </div>
         </div>
 

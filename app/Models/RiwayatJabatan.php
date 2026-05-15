@@ -11,16 +11,15 @@ class RiwayatJabatan extends Model
     
     protected $table = 'riwayat_jabatan';
     protected $fillable = [
-        'pegawai_id', 'jabatan_id', 'fakultas_id', 'prodi_id', 
-        'unit_kerja_non_akademik', 'tanggal_mulai', 'tanggal_selesai', 
+        'user_detail_id', 'jabatan_id', 'fakultas_id', 'prodi_id',
+        'unit_kerja_non_akademik', 'tanggal_mulai', 'tanggal_selesai',
         'no_sk', 'tanggal_sk', 'file_sk', 'keterangan'
     ];
 
-    public function pegawai()
+    public function userDetail()
     {
-        return $this->belongsTo(Pegawai::class);
+        return $this->belongsTo(UserDetail::class, 'user_detail_id');
     }
-
     public function jabatan()
     {
         return $this->belongsTo(Jabatan::class);

@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->uuid('id')->primary();
-            $table->uuid('pegawai_id')->nullable()->unique();
+            $table->uuid('user_detail_id')->nullable()->unique();
             $table->string('name')->nullable();
             $table->string('username', 50)->unique();
             $table->string('email', 100)->unique();

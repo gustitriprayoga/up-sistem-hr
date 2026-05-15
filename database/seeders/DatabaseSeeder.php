@@ -21,7 +21,7 @@ class DatabaseSeeder extends Seeder
 
         try {
             // Login ke API
-            $loginResponse = Http::withoutVerifying()->post('https://sains.universitaspahlawan.ac.id/api/login', [
+            $loginResponse = Http::withoutVerifying()->post('http://sains.universitaspahlawan.ac.id/api/login', [
                 'username' => '1855201011',
                 'password' => '1855201011',
             ]);
@@ -44,7 +44,7 @@ class DatabaseSeeder extends Seeder
 
             // Fetch Data Fakultas
             $this->command->info('Mengambil data Fakultas...');
-            $fakultasResponse = Http::withoutVerifying()->withToken($token)->get('https://sains.universitaspahlawan.ac.id/api/fakultas');
+            $fakultasResponse = Http::withoutVerifying()->withToken($token)->get('http://sains.universitaspahlawan.ac.id/api/fakultas');
             
             if ($fakultasResponse->successful() && isset($fakultasResponse->json()['data'])) {
                 $fakultasList = $fakultasResponse->json()['data'];
@@ -64,7 +64,7 @@ class DatabaseSeeder extends Seeder
 
             // Fetch Data Program Studi
             $this->command->info('Mengambil data Program Studi...');
-            $prodiResponse = Http::withoutVerifying()->withToken($token)->get('https://sains.universitaspahlawan.ac.id/api/prodi');
+            $prodiResponse = Http::withoutVerifying()->withToken($token)->get('http://sains.universitaspahlawan.ac.id/api/prodi');
 
             $mappingJenjang = [
                 '86122' => 'S2', '46201' => 'S1', '61209' => 'S1', '60206' => 'S1', 

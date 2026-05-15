@@ -1,0 +1,106 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Concerns\HasUuids;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class UserDetail extends Model
+{
+    use HasFactory, HasUuids, SoftDeletes;
+
+    protected $table = 'user_details';
+
+    protected $fillable = [
+        'nama_lengkap',
+        'nama_panggilan',
+        'nik',
+        'tempat_lahir',
+        'tanggal_lahir',
+        'jenis_kelamin',
+        'agama_id',
+        'status_perkawinan',
+        'jumlah_tanggungan',
+        'no_hp',
+        'no_telepon',
+        'email',
+        'email_kampus',
+        'alamat_ktp',
+        'provinsi_id',
+        'provinsi',
+        'kabupaten_id',
+        'kabupaten',
+        'kecamatan_id',
+        'kecamatan',
+        'kelurahan_id',
+        'kelurahan',
+        'alamat_domisili',
+        'kode_pos',
+        'bank_id',
+        'no_rekening',
+        'nama_rekening',
+        'npwp',
+        'bpjs_kes',
+        'bpjs_tk',
+        'foto',
+        'tanda_tangan',
+        'aktif',
+    ];
+
+    public function user()
+    {
+        return $this->hasOne(User::class, 'user_detail_id');
+    }
+
+    public function detailDosen()
+    {
+        return $this->hasOne(DetailDosen::class, 'user_detail_id');
+    }
+
+    public function detailPegawai()
+    {
+        return $this->hasOne(DetailPegawai::class, 'user_detail_id');
+    }
+
+    public function detailMahasiswa()
+    {
+        return $this->hasOne(DetailMahasiswa::class, 'user_detail_id');
+    }
+
+    public function riwayatPendidikan()
+    {
+        return $this->hasMany(RiwayatPendidikan::class, 'user_detail_id');
+    }
+
+    public function riwayatJabatan()
+    {
+        return $this->hasMany(RiwayatJabatan::class, 'user_detail_id');
+    }
+
+    public function riwayatGolongan()
+    {
+        return $this->hasMany(RiwayatGolongan::class, 'user_detail_id');
+    }
+
+    public function keluarga()
+    {
+        return $this->hasMany(KeluargaUser::class, 'user_detail_id');
+    }
+
+    public function kontakDarurat()
+    {
+        return $this->hasMany(KontakDaruratUser::class, 'user_detail_id');
+    }
+
+    public function agama()
+    {
+        return $this->belongsTo(Agama::class, 'agama_id');
+    }
+
+    public function bank()
+    {
+        return $this->belongsTo(Bank::class, 'bank_id');
+    }
+}

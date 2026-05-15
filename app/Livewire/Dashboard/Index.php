@@ -4,7 +4,7 @@ namespace App\Livewire\Dashboard;
 
 use Livewire\Component;
 use Livewire\Attributes\Layout;
-use App\Models\Pegawai;
+use App\Models\UserDetail;
 use App\Models\User;
 use App\Models\Fakultas;
 use App\Models\Prodi;
@@ -19,7 +19,7 @@ class Index extends Component
 
     public function mount()
     {
-        $this->totalPegawai = Pegawai::count();
+        $this->totalPegawai = UserDetail::count();
         $this->totalFakultas = Fakultas::count();
         $this->totalProdi = Prodi::count();
         $this->totalUser = User::count();
