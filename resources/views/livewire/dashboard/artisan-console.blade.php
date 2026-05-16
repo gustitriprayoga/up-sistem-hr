@@ -1,17 +1,6 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>System Kernel - Console</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<div class="bg-[#020617] text-slate-300 min-h-screen flex flex-col p-4 md:p-8 font-mono">
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@300;400;500;600;700&display=swap');
-        body {
-            font-family: 'Fira Code', monospace;
-            background-color: #020617;
-        }
         .terminal-glow {
             box-shadow: 0 0 20px rgba(99, 102, 241, 0.1);
         }
@@ -26,10 +15,8 @@
             border-radius: 10px;
         }
     </style>
-</head>
-<body class="text-slate-300 min-h-screen flex flex-col p-4 md:p-8">
     
-    <div class="max-w-6xl mx-auto w-full flex-1 flex flex-col">
+    <div class="max-w-6xl mx-auto w-full flex-1 flex flex-col" x-data>
         <!-- Kernel Header -->
         <div class="flex items-center justify-between mb-8 border-b border-slate-800 pb-4">
             <div class="flex items-center gap-4">
@@ -47,11 +34,12 @@
                 <div>
                     <h3 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">DB_OPERATIONS</h3>
                     <div class="flex flex-col gap-2">
-                        <button wire:click="runCommand('migrate')" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm group flex justify-between items-center">
+                        <button wire:click="runCommand('migrate')" type="button" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm group flex justify-between items-center">
                             <span>MIGRATE</span>
                             <span class="text-[10px] opacity-0 group-hover:opacity-100 transition-opacity">EXEC</span>
                         </button>
                         <button wire:click="runCommand('migrate:fresh', {'--seed': true})" 
+                            type="button"
                             onclick="confirm('WIPE ALL DATA AND RE-SEED?') || event.stopImmediatePropagation()"
                             class="text-left px-4 py-2 border border-red-900/30 text-red-400 rounded hover:bg-red-900/20 transition-all text-sm group flex justify-between items-center">
                             <span>FRESH_SEED</span>
@@ -63,9 +51,9 @@
                 <div>
                     <h3 class="text-xs font-black text-slate-500 uppercase tracking-widest mb-4">SYS_MAINTENANCE</h3>
                     <div class="flex flex-col gap-2">
-                        <button wire:click="runCommand('optimize')" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm">OPTIMIZE</button>
-                        <button wire:click="runCommand('cache:clear')" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm">CLEAR_CACHE</button>
-                        <button wire:click="runCommand('view:clear')" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm">CLEAR_VIEWS</button>
+                        <button wire:click="runCommand('optimize')" type="button" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm">OPTIMIZE</button>
+                        <button wire:click="runCommand('cache:clear')" type="button" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm">CLEAR_CACHE</button>
+                        <button wire:click="runCommand('view:clear')" type="button" class="text-left px-4 py-2 border border-slate-800 rounded hover:bg-slate-800 hover:text-white transition-all text-sm">CLEAR_VIEWS</button>
                     </div>
                 </div>
 
@@ -74,7 +62,7 @@
                     <div class="relative">
                         <input type="text" wire:model="command" placeholder="artisan command..." 
                             class="w-full bg-slate-900 border border-slate-800 rounded px-4 py-2 text-sm focus:outline-none focus:border-indigo-500 text-indigo-400 placeholder:text-slate-700">
-                        <button wire:click="runCustomCommand" class="absolute right-2 top-2 text-slate-600 hover:text-indigo-400 transition">
+                        <button wire:click="runCustomCommand" type="button" class="absolute right-2 top-2 text-slate-600 hover:text-indigo-400 transition">
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
                         </button>
                     </div>
@@ -98,7 +86,7 @@
                             <div class="w-2.5 h-2.3 rounded-full bg-slate-800"></div>
                         </div>
                         <span class="text-[10px] text-slate-600 font-mono tracking-widest">tty1 — active</span>
-                        <button wire:click="$set('output', 'Terminal reset.')" class="text-[10px] text-slate-700 hover:text-slate-500">RESET</button>
+                        <button wire:click="$set('output', 'Terminal reset.')" type="button" class="text-[10px] text-slate-700 hover:text-slate-500">RESET</button>
                     </div>
                     <div class="flex-1 p-6 overflow-auto custom-scrollbar font-mono text-sm leading-relaxed">
                         <div wire:loading wire:target="runCommand, runCustomCommand" class="text-indigo-500 mb-4 animate-pulse">
@@ -119,24 +107,23 @@
     <script>
         document.addEventListener('livewire:initialized', () => {
              @this.on('alert', (event) => {
-                 // Subtle console logging instead of big popups
                  console.log('%c [SYS_LOG] ' + event[0].message, 'color: #818cf8; font-weight: bold;');
                  
-                 // If failure, maybe a subtle indicator
                  if(event[0].type === 'error') {
-                    Swal.fire({
-                        toast: true,
-                        position: 'top-end',
-                        icon: 'error',
-                        title: 'Execution Error',
-                        background: '#020617',
-                        color: '#f87171',
-                        showConfirmButton: false,
-                        timer: 3000
-                    });
+                    if (typeof Swal !== 'undefined') {
+                        Swal.fire({
+                            toast: true,
+                            position: 'top-end',
+                            icon: 'error',
+                            title: 'Execution Error',
+                            background: '#020617',
+                            color: '#f87171',
+                            showConfirmButton: false,
+                            timer: 3000
+                        });
+                    }
                  }
              });
         });
     </script>
-</body>
-</html>
+</div>

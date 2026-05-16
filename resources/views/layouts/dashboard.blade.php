@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @PwaHead
-    <title>{{ $title ?? 'Dashboard - Sistem HR' }}</title>
+    <title>{{ $title ?? 'Dashboard - SDM UP' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
@@ -26,7 +26,7 @@
             <a href="/dashboard" class="flex items-center gap-3">
                 <img src="{{ asset('images/logo_transparent.png') }}" alt="Logo UP"
                     class="w-10 h-10 object-contain drop-shadow-sm">
-                <span class="font-extrabold text-xl tracking-tight text-slate-800">Sistem HR</span>
+                <span class="font-extrabold text-xl tracking-tight text-slate-800">SDM UP</span>
             </a>
             <!-- Mobile Sidebar Close Button -->
             <button @click="sidebarOpen = false"

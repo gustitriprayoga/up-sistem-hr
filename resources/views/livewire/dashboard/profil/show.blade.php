@@ -666,58 +666,69 @@
         </div>
     @endif
 
-    <!-- File Preview Modal -->
-    <div x-show="showModal" 
-         class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
-         x-transition:enter="transition ease-out duration-300"
-         x-transition:enter-start="opacity-0"
-         x-transition:enter-end="opacity-100"
-         x-transition:leave="transition ease-in duration-200"
-         x-transition:leave-start="opacity-100"
-         x-transition:leave-end="opacity-0"
-         style="display: none;">
-        
-        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
-             @click.away="closeModal()">
+    <!-- File Preview Modal (Teleported to Body to bypass parent transforms) -->
+    <template x-teleport="body">
+        <div x-show="showModal" 
+             class="fixed inset-0 z-[9999] flex items-center justify-center p-0 md:p-10 bg-slate-950/90 backdrop-blur-md"
+             x-transition:enter="transition ease-out duration-300"
+             x-transition:enter-start="opacity-0 scale-95"
+             x-transition:enter-end="opacity-100 scale-100"
+             x-transition:leave="transition ease-in duration-200"
+             x-transition:leave-start="opacity-100 scale-100"
+             x-transition:leave-end="opacity-0 scale-95"
+             style="display: none;">
             
-            <!-- Modal Header -->
-            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                <h3 class="font-black text-slate-800 flex items-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
-                    Pratinjau Berkas
-                </h3>
-                <button @click="closeModal()" class="p-2 hover:bg-slate-200 rounded-full transition text-slate-400 hover:text-slate-600">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
-                </button>
-            </div>
-
-            <!-- Modal Body (Preview) -->
-            <div class="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center">
-                <template x-if="fileType === 'image'">
-                    <img :src="fileUrl" class="max-w-full h-auto rounded-lg shadow-sm">
-                </template>
-                <template x-if="fileType === 'pdf'">
-                    <iframe :src="fileUrl" class="w-full h-[60vh] rounded-lg shadow-sm" frameborder="0"></iframe>
-                </template>
-                <template x-if="fileType === 'other'">
-                    <div class="text-center p-10">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-20 h-20 text-slate-300 mx-auto mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
-                        <p class="text-slate-500 font-bold">Pratinjau tidak tersedia untuk jenis berkas ini.</p>
-                        <p class="text-slate-400 text-sm">Silakan unduh untuk melihat isi berkas.</p>
+            <div class="bg-white rounded-none md:rounded-[2.5rem] shadow-2xl w-full max-w-5xl h-full md:h-auto md:max-h-[90vh] flex flex-col overflow-hidden relative"
+                 @click.away="closeModal()">
+                
+                <!-- Modal Header -->
+                <div class="p-5 md:p-8 border-b border-slate-100 flex justify-between items-center bg-white flex-shrink-0 sticky top-0 z-10">
+                    <div class="flex items-center gap-4">
+                        <div class="p-3 bg-indigo-50 rounded-2xl text-indigo-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline></svg>
+                        </div>
+                        <div>
+                            <h3 class="font-black text-slate-800 text-lg">Pratinjau Berkas</h3>
+                            <p class="text-xs text-slate-400 font-bold uppercase tracking-widest">Document Viewer Core</p>
+                        </div>
                     </div>
-                </template>
-            </div>
+                    <button @click="closeModal()" class="p-3 hover:bg-slate-100 rounded-2xl transition text-slate-400 hover:text-slate-600">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
 
-            <!-- Modal Footer -->
-            <div class="p-6 border-t border-slate-100 bg-white flex flex-col sm:flex-row gap-3">
-                <a :href="fileUrl" download class="flex-1 bg-indigo-600 text-white font-bold py-3 px-6 rounded-2xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition flex items-center justify-center gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
-                    Unduh Berkas Sekarang
-                </a>
-                <button @click="closeModal()" class="sm:w-32 py-3 px-6 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition border border-slate-200">
-                    Tutup
-                </button>
+                <!-- Modal Body (Preview) -->
+                <div class="flex-1 overflow-y-auto bg-slate-50 flex items-center justify-center p-4 md:p-10 min-h-0">
+                    <template x-if="fileType === 'image'">
+                        <div class="w-full h-full flex items-center justify-center">
+                            <img :src="fileUrl" class="max-w-full max-h-full object-contain shadow-2xl rounded-lg">
+                        </div>
+                    </template>
+                    <template x-if="fileType === 'pdf'">
+                        <iframe :src="fileUrl" class="w-full h-full min-h-[60vh] md:min-h-[70vh] rounded-xl shadow-lg border-0 bg-white" frameborder="0"></iframe>
+                    </template>
+                    <template x-if="fileType === 'other'">
+                        <div class="text-center p-20 bg-white rounded-3xl shadow-sm border border-slate-100">
+                            <div class="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-6 text-slate-300">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-12 h-12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                            </div>
+                            <p class="text-slate-800 font-black text-xl mb-2">Pratinjau Terbatas</p>
+                            <p class="text-slate-400 text-sm max-w-xs mx-auto">Kami tidak dapat menampilkan berkas ini secara langsung. Silakan gunakan tombol unduh di bawah.</p>
+                        </div>
+                    </template>
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="p-6 md:p-8 border-t border-slate-100 bg-white flex flex-col sm:flex-row gap-4 flex-shrink-0">
+                    <a :href="fileUrl" download class="flex-1 bg-indigo-600 text-white font-black py-4 px-8 rounded-2xl shadow-xl shadow-indigo-100 hover:bg-indigo-700 transition-all flex items-center justify-center gap-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                        Unduh Berkas Lengkap
+                    </a>
+                    <button @click="closeModal()" class="sm:w-40 py-4 px-8 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition border border-slate-200">
+                        Tutup
+                    </button>
+                </div>
             </div>
         </div>
-    </div>
+    </template>
 </div>

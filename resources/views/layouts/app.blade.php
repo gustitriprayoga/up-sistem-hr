@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     @PwaHead
-    <title>{{ $title ?? 'Sistem HR Universitas Pahlawan' }}</title>
+    <title>{{ $title ?? 'SDM Universitas Pahlawan' }}</title>
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 </head>
 
