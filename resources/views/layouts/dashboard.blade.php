@@ -56,7 +56,7 @@
             @role('admin')
                 <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 mt-8 px-3">Administrasi</div>
 
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -67,7 +67,7 @@
                     Manajemen Pegawai
                 </a>
 
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -78,7 +78,7 @@
                     Master Data
                 </a>
 
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -94,7 +94,7 @@
             @hasanyrole('dosen|pegawai|admin')
                 <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 mt-8 px-3">Personal</div>
 
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -104,7 +104,7 @@
                     Presensi & Jadwal
                 </a>
 
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -115,7 +115,7 @@
                     Pengajuan Cuti
                 </a>
 
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -129,7 +129,7 @@
 
             @role('dosen')
                 <div class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3 mt-8 px-3">Akademik</div>
-                <a href="#"
+                <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-semibold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
@@ -210,7 +210,7 @@
                             class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-indigo-600 font-medium transition-colors">
                             Profil Saya
                         </a>
-                        <a href="#"
+                        <a href="{{ route('coming-soon') }}"
                             class="block px-4 py-2 text-sm text-slate-600 hover:bg-slate-50 hover:text-indigo-600 font-medium transition-colors">
                             Pengaturan
                         </a>

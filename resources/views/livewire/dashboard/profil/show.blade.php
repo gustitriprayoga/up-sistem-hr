@@ -1,6 +1,27 @@
-<div class="animate-fade-in-up pb-20">
+<div class="animate-fade-in-up pb-20" x-data="{ 
+    showModal: false, 
+    fileUrl: '', 
+    fileType: '',
+    openFile(url) {
+        this.fileUrl = url;
+        const ext = url.split('.').pop().toLowerCase();
+        if (['jpg', 'jpeg', 'png', 'webp', 'gif'].includes(ext)) {
+            this.fileType = 'image';
+        } else if (ext === 'pdf') {
+            this.fileType = 'pdf';
+        } else {
+            this.fileType = 'other';
+        }
+        this.showModal = true;
+        document.body.classList.add('overflow-hidden');
+    },
+    closeModal() {
+        this.showModal = false;
+        document.body.classList.remove('overflow-hidden');
+    }
+}">
     <!-- Header -->
-    <div class="mb-8 flex items-center justify-between">
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 text-slate-400 mb-2">
                 <a href="{{ route('profil') }}" class="hover:text-indigo-600 transition">Profil Saya</a>
@@ -9,7 +30,11 @@
             </div>
             <h2 class="text-3xl font-black text-slate-800 tracking-tight">Detail Profil Lengkap</h2>
         </div>
-        <div class="flex gap-3">
+        <div class="flex flex-wrap gap-3">
+            <a href="{{ route('profil') }}" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition flex items-center gap-2 text-sm shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Kembali
+            </a>
             <a href="{{ route('profil.edit') }}" class="px-5 py-2.5 bg-indigo-600 text-white font-bold rounded-xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition flex items-center gap-2 text-sm">
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
                 Edit Data
@@ -39,9 +64,27 @@
                                 <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Nama Lengkap</span>
                                 <p class="text-slate-800 font-bold text-lg">{{ $userDetail->nama_lengkap }}</p>
                             </div>
-                            <div>
-                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">NIK (Nomor Induk Kependudukan)</span>
-                                <p class="text-slate-700 font-medium">{{ $userDetail->nik ?? '-' }}</p>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">NIK</span>
+                                    <p class="text-slate-700 font-medium">{{ $userDetail->nik ?? '-' }}</p>
+                                    @if($userDetail->file_ktp)
+                                        <button type="button" @click="openFile('{{ Storage::url($userDetail->file_ktp) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                            Lihat KTP
+                                        </button>
+                                    @endif
+                                </div>
+                                <div>
+                                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">No. KK</span>
+                                    <p class="text-slate-700 font-medium">{{ $userDetail->no_kk ?? '-' }}</p>
+                                    @if($userDetail->file_kk)
+                                        <button type="button" @click="openFile('{{ Storage::url($userDetail->file_kk) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
+                                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                            Lihat KK
+                                        </button>
+                                    @endif
+                                </div>
                             </div>
                             <div>
                                 <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Status Keanggotaan</span>
@@ -211,20 +254,133 @@
                     <div>
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">NPWP</span>
                         <p class="text-slate-700 font-medium">{{ $userDetail->npwp ?? '-' }}</p>
+                        @if($userDetail->file_npwp)
+                            <button type="button" @click="openFile('{{ Storage::url($userDetail->file_npwp) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                Lihat NPWP
+                            </button>
+                        @endif
                     </div>
                     <div>
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">BPJS Kesehatan</span>
                         <p class="text-slate-700 font-medium">{{ $userDetail->bpjs_kes ?? '-' }}</p>
+                        @if($userDetail->file_bpjs_kes)
+                            <button type="button" @click="openFile('{{ Storage::url($userDetail->file_bpjs_kes) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                Lihat BPJS
+                            </button>
+                        @endif
                     </div>
                     <div>
                         <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">BPJS Ketenagakerjaan</span>
                         <p class="text-slate-700 font-medium">{{ $userDetail->bpjs_tk ?? '-' }}</p>
+                        @if($userDetail->file_bpjs_tk)
+                            <button type="button" @click="openFile('{{ Storage::url($userDetail->file_bpjs_tk) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                Lihat BPJS-TK
+                            </button>
+                        @endif
                     </div>
                 </div>
             </div>
 
-            <!-- 4. Riwayat & Data Tambahan (Tabs Style if needed, but for now lists) -->
+            <!-- 4. Riwayat Karir & Akademik -->
             <div class="grid grid-cols-1 gap-8">
+                <!-- Riwayat Jabatan -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path></svg>
+                            Riwayat Jabatan
+                        </h3>
+                        <a href="{{ route('profil.riwayat', ['tab' => 'jabatan']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola Riwayat</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-50/50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jabatan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Unit Kerja / Fakultas</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Periode</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">No. SK</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Berkas</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                @forelse($userDetail->riwayatJabatan as $jab)
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-6 py-4 font-bold text-slate-700">{{ $jab->jabatan->nama ?? '-' }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ $jab->unit_kerja_non_akademik ?? $jab->fakultas->nama ?? '-' }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($jab->tanggal_mulai)->format('M Y') }} - {{ $jab->tanggal_selesai ? \Carbon\Carbon::parse($jab->tanggal_selesai)->format('M Y') : 'Sekarang' }}</td>
+                                        <td class="px-6 py-4 text-slate-400">{{ $jab->no_sk ?? '-' }}</td>
+                                        <td class="px-6 py-4">
+                                            @if($jab->file_sk)
+                                                <button type="button" @click="openFile('{{ Storage::url($jab->file_sk) }}')" class="text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-xs">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                                    Lihat SK
+                                                </button>
+                                            @else
+                                                <span class="text-slate-300 text-xs italic">Tidak ada</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="px-6 py-10 text-center text-slate-400 italic">Belum ada riwayat jabatan.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Riwayat Golongan -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path></svg>
+                            Riwayat Golongan / Pangkat
+                        </h3>
+                        <a href="{{ route('profil.riwayat', ['tab' => 'golongan']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola Riwayat</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-50/50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Golongan / Ruang</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jenis Kenaikan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">TMT Golongan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">No. SK</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Berkas</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                @forelse($userDetail->riwayatGolongan as $gol)
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-slate-700">{{ $gol->golongan->nama }}</span>
+                                            <span class="text-xs text-slate-400 block">{{ $gol->golongan->ruang }}</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-slate-600 capitalize">{{ $gol->jenis_kenaikan }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($gol->tanggal_mulai)->translatedFormat('d F Y') }}</td>
+                                        <td class="px-6 py-4 text-slate-400">{{ $gol->no_sk ?? '-' }}</td>
+                                        <td class="px-6 py-4">
+                                            @if($gol->file_sk)
+                                                <button type="button" @click="openFile('{{ Storage::url($gol->file_sk) }}')" class="text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-xs">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                                    Lihat SK
+                                                </button>
+                                            @else
+                                                <span class="text-slate-300 text-xs italic">Tidak ada</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="4" class="px-6 py-10 text-center text-slate-400 italic">Belum ada riwayat golongan.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
                 <!-- Riwayat Pendidikan -->
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
                     <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
@@ -232,15 +388,17 @@
                             <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"></path><path d="M6 12v5c3 3 9 3 12 0v-5"></path></svg>
                             Riwayat Pendidikan
                         </h3>
+                        <a href="{{ route('profil.riwayat', ['tab' => 'pendidikan']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola Riwayat</a>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left">
+                        <table class="w-full text-left text-sm">
                             <thead>
                                 <tr class="bg-slate-50/50 border-b border-slate-100">
                                     <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Institusi / Sekolah</th>
                                     <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jenjang / Gelar</th>
                                     <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Tahun Lulus</th>
                                     <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">IPK</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Berkas</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
@@ -255,6 +413,16 @@
                                         </td>
                                         <td class="px-6 py-4 text-slate-600 font-medium">{{ $edu->tahun_lulus ?? '-' }}</td>
                                         <td class="px-6 py-4 text-slate-600 font-medium">{{ $edu->ipk ?? '-' }}</td>
+                                        <td class="px-6 py-4">
+                                            @if($edu->ijazah_file)
+                                                <button type="button" @click="openFile('{{ Storage::url($edu->ijazah_file) }}')" class="text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-xs">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                                    Ijazah
+                                                </button>
+                                            @else
+                                                <span class="text-slate-300 text-xs italic">Tidak ada</span>
+                                            @endif
+                                        </td>
                                     </tr>
                                 @empty
                                     <tr>
@@ -266,45 +434,290 @@
                     </div>
                 </div>
 
-                <!-- Data Keluarga -->
+                <!-- Riwayat Sertifikasi & Pelatihan -->
                 <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
                         <h3 class="font-bold text-slate-800 flex items-center gap-2">
-                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                            Data Keluarga
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                            Sertifikasi & Keahlian
                         </h3>
+                        <a href="{{ route('profil.riwayat', ['tab' => 'sertifikasi']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola</a>
                     </div>
                     <div class="overflow-x-auto">
-                        <table class="w-full text-left">
+                        <table class="w-full text-left text-sm">
                             <thead>
                                 <tr class="bg-slate-50/50 border-b border-slate-100">
-                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Nama Anggota</th>
-                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Hubungan</th>
-                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jenis Kelamin</th>
-                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Pekerjaan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Nama Sertifikasi</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Penerbit</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Berlaku Hingga</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Berkas</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-50">
-                                @forelse($userDetail->keluarga as $fam)
+                                @forelse($userDetail->sertifikasi as $cert)
                                     <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-6 py-4 font-bold text-slate-700">{{ $cert->nama_sertifikasi }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ $cert->penerbit }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ $cert->tanggal_kadaluarsa ? \Carbon\Carbon::parse($cert->tanggal_kadaluarsa)->translatedFormat('d F Y') : 'Seumur Hidup' }}</td>
                                         <td class="px-6 py-4">
-                                            <div class="font-bold text-slate-700">{{ $fam->nama }}</div>
-                                            <div class="text-xs text-slate-400">NIK: {{ $fam->nik ?? '-' }}</div>
+                                            @if($cert->file_sertifikat)
+                                                <button type="button" @click="openFile('{{ Storage::url($cert->file_sertifikat) }}')" class="text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-xs">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                                    Sertifikat
+                                                </button>
+                                            @else
+                                                <span class="text-slate-300 text-xs italic">Tidak ada</span>
+                                            @endif
                                         </td>
-                                        <td class="px-6 py-4 text-slate-600 font-medium capitalize">{{ $fam->hubungan }}</td>
-                                        <td class="px-6 py-4 text-slate-600 font-medium">{{ $fam->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</td>
-                                        <td class="px-6 py-4 text-slate-600 font-medium">{{ $fam->pekerjaan ?? '-' }}</td>
                                     </tr>
                                 @empty
-                                    <tr>
-                                        <td colspan="4" class="px-6 py-10 text-center text-slate-400 italic">Belum ada data keluarga yang tercatat.</td>
-                                    </tr>
+                                    <tr><td colspan="3" class="px-6 py-10 text-center text-slate-400 italic">Belum ada data sertifikasi.</td></tr>
                                 @endforelse
                             </tbody>
                         </table>
                     </div>
                 </div>
+
+                <!-- Pengalaman Organisasi -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                            Pengalaman Organisasi
+                        </h3>
+                        <a href="{{ route('profil.riwayat', ['tab' => 'organisasi']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-50/50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Organisasi</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jabatan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Periode</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                @forelse($userDetail->organisasi as $org)
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-6 py-4 font-bold text-slate-700">{{ $org->nama_organisasi }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ $org->jabatan }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($org->tanggal_mulai)->format('Y') }} - {{ $org->tanggal_selesai ? \Carbon\Carbon::parse($org->tanggal_selesai)->format('Y') : 'Sekarang' }}</td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3" class="px-6 py-10 text-center text-slate-400 italic">Belum ada pengalaman organisasi.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Penghargaan -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="7"></circle><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"></polyline></svg>
+                            Penghargaan & Prestasi
+                        </h3>
+                        <a href="{{ route('profil.riwayat', ['tab' => 'penghargaan']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola</a>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-50/50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Nama Penghargaan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Pemberi</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Tanggal</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Berkas</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                @forelse($userDetail->penghargaan as $award)
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-6 py-4 font-bold text-slate-700">{{ $award->nama }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ $award->pemberi }}</td>
+                                        <td class="px-6 py-4 text-slate-600">{{ \Carbon\Carbon::parse($award->tanggal)->translatedFormat('d F Y') }}</td>
+                                        <td class="px-6 py-4">
+                                            @if($award->file_sk)
+                                                <button type="button" @click="openFile('{{ Storage::url($award->file_sk) }}')" class="text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-xs">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                                    Lampiran
+                                                </button>
+                                            @else
+                                                <span class="text-slate-300 text-xs italic">Tidak ada</span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3" class="px-6 py-10 text-center text-slate-400 italic">Belum ada data penghargaan.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Sanksi (Read-Only for user usually, but shown here) -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                            Sanksi Disiplin
+                        </h3>
+                    </div>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-sm">
+                            <thead>
+                                <tr class="bg-slate-50/50 border-b border-slate-100">
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Jenis Sanksi</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Alasan</th>
+                                    <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Periode</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-50">
+                                @forelse($userDetail->sanksi as $snk)
+                                    <tr class="hover:bg-slate-50/50 transition">
+                                        <td class="px-6 py-4">
+                                            <span class="px-2 py-1 bg-red-50 text-red-700 text-xs font-bold rounded-lg uppercase">{{ str_replace('_', ' ', $snk->jenis) }}</span>
+                                        </td>
+                                        <td class="px-6 py-4 text-slate-600">{{ $snk->alasan }}</td>
+                                        <td class="px-6 py-4 text-slate-600 text-xs">
+                                            {{ \Carbon\Carbon::parse($snk->tanggal_mulai)->translatedFormat('d M Y') }} 
+                                            @if($snk->tanggal_selesai) s/d {{ \Carbon\Carbon::parse($snk->tanggal_selesai)->translatedFormat('d M Y') }} @endif
+                                        </td>
+                                    </tr>
+                                @empty
+                                    <tr><td colspan="3" class="px-6 py-10 text-center text-slate-400 italic">Tidak ada catatan sanksi disiplin.</td></tr>
+                                @endforelse
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- 2 Column Data: Keluarga & Kontak Darurat -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Data Keluarga -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                                Data Keluarga
+                            </h3>
+                            <a href="{{ route('profil.riwayat', ['tab' => 'keluarga']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50/50 border-b border-slate-100">
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Nama Anggota</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Hubungan</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @forelse($userDetail->keluarga as $fam)
+                                        <tr class="hover:bg-slate-50/50 transition">
+                                            <td class="px-6 py-4">
+                                                <div class="font-bold text-slate-700">{{ $fam->nama }}</div>
+                                                <div class="text-xs text-slate-400">{{ $fam->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}</div>
+                                            </td>
+                                            <td class="px-6 py-4 text-slate-600 font-medium capitalize">{{ $fam->hubungan }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="2" class="px-6 py-10 text-center text-slate-400 italic">Belum ada data keluarga.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Kontak Darurat -->
+                    <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                        <div class="bg-slate-50 px-6 py-4 border-b border-slate-100 flex justify-between items-center">
+                            <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.79 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+                                Kontak Darurat
+                            </h3>
+                            <a href="{{ route('profil.riwayat', ['tab' => 'kontak']) }}" class="text-xs font-bold text-indigo-600 hover:text-indigo-700 underline">Kelola</a>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full text-left text-sm">
+                                <thead>
+                                    <tr class="bg-slate-50/50 border-b border-slate-100">
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">Nama / Hubungan</th>
+                                        <th class="px-6 py-4 text-xs font-bold text-slate-400 uppercase tracking-widest">No. HP</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-slate-50">
+                                    @forelse($userDetail->kontakDarurat as $kd)
+                                        <tr class="hover:bg-slate-50/50 transition">
+                                            <td class="px-6 py-4">
+                                                <div class="font-bold text-slate-700">{{ $kd->nama }}</div>
+                                                <div class="text-xs text-slate-400 capitalize">{{ $kd->hubungan }}</div>
+                                            </td>
+                                            <td class="px-6 py-4 text-slate-600 font-bold">{{ $kd->no_hp }}</td>
+                                        </tr>
+                                    @empty
+                                        <tr><td colspan="2" class="px-6 py-10 text-center text-slate-400 italic">Belum ada kontak darurat.</td></tr>
+                                    @endforelse
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     @endif
+
+    <!-- File Preview Modal -->
+    <div x-show="showModal" 
+         class="fixed inset-0 z-[999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm"
+         x-transition:enter="transition ease-out duration-300"
+         x-transition:enter-start="opacity-0"
+         x-transition:enter-end="opacity-100"
+         x-transition:leave="transition ease-in duration-200"
+         x-transition:leave-start="opacity-100"
+         x-transition:leave-end="opacity-0"
+         style="display: none;">
+        
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden"
+             @click.away="closeModal()">
+            
+            <!-- Modal Header -->
+            <div class="p-6 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                <h3 class="font-black text-slate-800 flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg>
+                    Pratinjau Berkas
+                </h3>
+                <button @click="closeModal()" class="p-2 hover:bg-slate-200 rounded-full transition text-slate-400 hover:text-slate-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                </button>
+            </div>
+
+            <!-- Modal Body (Preview) -->
+            <div class="flex-1 overflow-auto bg-slate-100 p-4 flex items-center justify-center">
+                <template x-if="fileType === 'image'">
+                    <img :src="fileUrl" class="max-w-full h-auto rounded-lg shadow-sm">
+                </template>
+                <template x-if="fileType === 'pdf'">
+                    <iframe :src="fileUrl" class="w-full h-[60vh] rounded-lg shadow-sm" frameborder="0"></iframe>
+                </template>
+                <template x-if="fileType === 'other'">
+                    <div class="text-center p-10">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-20 h-20 text-slate-300 mx-auto mb-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                        <p class="text-slate-500 font-bold">Pratinjau tidak tersedia untuk jenis berkas ini.</p>
+                        <p class="text-slate-400 text-sm">Silakan unduh untuk melihat isi berkas.</p>
+                    </div>
+                </template>
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="p-6 border-t border-slate-100 bg-white flex flex-col sm:flex-row gap-3">
+                <a :href="fileUrl" download class="flex-1 bg-indigo-600 text-white font-bold py-3 px-6 rounded-2xl shadow-lg shadow-indigo-200 hover:bg-indigo-700 transition flex items-center justify-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                    Unduh Berkas Sekarang
+                </a>
+                <button @click="closeModal()" class="sm:w-32 py-3 px-6 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition border border-slate-200">
+                    Tutup
+                </button>
+            </div>
+        </div>
+    </div>
 </div>

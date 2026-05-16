@@ -13,9 +13,22 @@
     </script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <div class="mb-8">
-        <h2 class="text-3xl font-black text-slate-800 tracking-tight">Edit Profil Kepegawaian</h2>
-        <p class="text-slate-500 font-medium mt-1">Perbarui informasi profil Anda secara berkala untuk menjaga keakuratan data.</p>
+    <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+            <div class="flex items-center gap-2 text-slate-400 mb-2">
+                <a href="{{ route('profil') }}" class="hover:text-indigo-600 transition">Profil Saya</a>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <span class="text-slate-600 font-bold">Edit Profil</span>
+            </div>
+            <h2 class="text-3xl font-black text-slate-800 tracking-tight">Edit Profil Kepegawaian</h2>
+            <p class="text-slate-500 font-medium mt-1">Perbarui informasi profil Anda secara berkala untuk menjaga keakuratan data.</p>
+        </div>
+        <div>
+            <a href="{{ route('profil') }}" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 transition flex items-center gap-2 text-sm shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg>
+                Kembali ke Profil
+            </a>
+        </div>
     </div>
 
     <form wire:submit.prevent="simpanProfil">
@@ -46,7 +59,10 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Nama Lengkap</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Nama Lengkap
+                        @if(!$nama) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <input wire:model="nama" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 cursor-not-allowed" readonly>
                     @error('nama') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
@@ -90,20 +106,68 @@
                     <input wire:model="nama_panggilan" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">NIK (No. KTP)</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        NIK (No. KTP) <span class="text-red-500">*</span>
+                    </label>
                     <input wire:model="nik" type="text" maxlength="16" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                     @error('nik') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Tempat Lahir</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Nomor Kartu Keluarga (KK) <span class="text-red-500">*</span>
+                    </label>
+                    <input wire:model="no_kk" type="text" maxlength="16" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
+                    @error('no_kk') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <!-- Dokumen KTP & KK -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Unggah Foto/Scan KTP <span class="text-red-500">*</span></label>
+                    <input type="file" wire:model="file_ktp" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100">
+                    <div wire:loading wire:target="file_ktp" class="mt-2 text-[10px] text-indigo-600 animate-pulse font-bold italic">Sedang mengunggah...</div>
+                    @if($existing_file_ktp)
+                        <div class="mt-2 flex items-center gap-2 text-[10px] text-emerald-600 font-bold">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            KTP sudah terunggah. <a href="{{ Storage::url($existing_file_ktp) }}" target="_blank" class="underline text-indigo-600 ml-1">Lihat</a>
+                        </div>
+                    @endif
+                    @error('file_ktp') <span class="text-red-500 text-[10px] mt-1 font-bold">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Unggah Foto/Scan KK <span class="text-red-500">*</span></label>
+                    <input type="file" wire:model="file_kk" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100">
+                    <div wire:loading wire:target="file_kk" class="mt-2 text-[10px] text-indigo-600 animate-pulse font-bold italic">Sedang mengunggah...</div>
+                    @if($existing_file_kk)
+                        <div class="mt-2 flex items-center gap-2 text-[10px] text-emerald-600 font-bold">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            KK sudah terunggah. <a href="{{ Storage::url($existing_file_kk) }}" target="_blank" class="underline text-indigo-600 ml-1">Lihat</a>
+                        </div>
+                    @endif
+                    @error('file_kk') <span class="text-red-500 text-[10px] mt-1 font-bold">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Tempat Lahir
+                    </label>
                     <input wire:model="tempat_lahir" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Tanggal Lahir</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Tanggal Lahir
+                        @if(!$tanggal_lahir) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <input wire:model="tanggal_lahir" type="date" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Jenis Kelamin</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Jenis Kelamin
+                        @if(!$jenis_kelamin) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <select wire:model="jenis_kelamin" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                         <option value="">Pilih Jenis Kelamin</option>
                         <option value="L">Laki-laki</option>
@@ -111,7 +175,10 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Agama</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Agama
+                        @if(!$agama_id) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <select wire:model="agama_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                         <option value="">Pilih Agama</option>
                         @foreach($agamas as $agama)
@@ -123,10 +190,10 @@
                     <label class="block text-sm font-bold text-slate-700 mb-2">Status Perkawinan</label>
                     <select wire:model="status_perkawinan" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                         <option value="">Pilih Status</option>
-                        <option value="Belum Kawin">Belum Kawin</option>
-                        <option value="Kawin">Kawin</option>
-                        <option value="Cerai Hidup">Cerai Hidup</option>
-                        <option value="Cerai Mati">Cerai Mati</option>
+                        <option value="belum_kawin">Belum Kawin</option>
+                        <option value="kawin">Kawin</option>
+                        <option value="cerai_hidup">Cerai Hidup</option>
+                        <option value="cerai_mati">Cerai Mati</option>
                     </select>
                 </div>
                 <div>
@@ -147,7 +214,10 @@
             
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">No. HP (WhatsApp)</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        No. HP (WhatsApp)
+                        @if(!$no_hp) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <input wire:model="no_hp" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                     @error('no_hp') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
@@ -162,7 +232,10 @@
                     @error('email') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
                 <div class="lg:col-span-3 md:col-span-2">
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Alamat Lengkap (Sesuai KTP)</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Alamat Lengkap (Sesuai KTP)
+                        @if(!$alamat_ktp) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <textarea wire:model="alamat_ktp" rows="2" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors"></textarea>
                     @error('alamat_ktp') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
@@ -247,6 +320,7 @@
                         <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan Struktural</label>
                         <select wire:model="jabatan_struktural" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                             <option value="">Pilih Jabatan Struktural</option>
+                            <option value="Tidak Ada">Tidak Ada</option>
                             @foreach($jabatans_struktural as $jab)
                                 <option value="{{ $jab->nama }}">{{ $jab->nama }}</option>
                             @endforeach
@@ -256,6 +330,7 @@
                         <label class="block text-sm font-bold text-slate-700 mb-2">Jabatan Fungsional</label>
                         <select wire:model="jabatan_fungsional" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                             <option value="">Pilih Jabatan Fungsional</option>
+                            <option value="Tidak Ada">Tidak Ada</option>
                             @foreach($jabatans_fungsional as $jab)
                                 <option value="{{ $jab->nama }}">{{ $jab->nama }}</option>
                             @endforeach
@@ -339,8 +414,42 @@
                     <input wire:model="bpjs_tk" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                     @error('bpjs_tk') <span class="text-red-500 text-xs mt-1">{{ $message }}</span> @enderror
                 </div>
+            </div>
+
+            <!-- Dokumen Finansial -->
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-3 gap-6 p-6 bg-slate-50 rounded-2xl border border-slate-100">
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Bank</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Scan NPWP <span class="text-red-500">*</span></label>
+                    <input type="file" wire:model="file_npwp" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100">
+                    @if($existing_file_npwp)
+                        <div class="mt-2 text-[10px] text-emerald-600 font-bold">Terunggah. <a href="{{ Storage::url($existing_file_npwp) }}" target="_blank" class="underline text-indigo-600">Lihat</a></div>
+                    @endif
+                    @error('file_npwp') <span class="text-red-500 text-[10px] mt-1 font-bold">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Scan BPJS Kesehatan <span class="text-red-500">*</span></label>
+                    <input type="file" wire:model="file_bpjs_kes" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100">
+                    @if($existing_file_bpjs_kes)
+                        <div class="mt-2 text-[10px] text-emerald-600 font-bold">Terunggah. <a href="{{ Storage::url($existing_file_bpjs_kes) }}" target="_blank" class="underline text-indigo-600">Lihat</a></div>
+                    @endif
+                    @error('file_bpjs_kes') <span class="text-red-500 text-[10px] mt-1 font-bold">{{ $message }}</span> @enderror
+                </div>
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">Scan BPJS TK <span class="text-red-500">*</span></label>
+                    <input type="file" wire:model="file_bpjs_tk" class="w-full text-sm text-slate-500 file:mr-4 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-bold file:bg-indigo-50 file:text-indigo-600 hover:file:bg-indigo-100">
+                    @if($existing_file_bpjs_tk)
+                        <div class="mt-2 text-[10px] text-emerald-600 font-bold">Terunggah. <a href="{{ Storage::url($existing_file_bpjs_tk) }}" target="_blank" class="underline text-indigo-600">Lihat</a></div>
+                    @endif
+                    @error('file_bpjs_tk') <span class="text-red-500 text-[10px] mt-1 font-bold">{{ $message }}</span> @enderror
+                </div>
+            </div>
+
+            <div class="mt-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Bank
+                        @if(!$bank_id) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <select wire:model="bank_id" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                         <option value="">Pilih Bank</option>
                         @foreach($banks as $bank)
@@ -349,7 +458,10 @@
                     </select>
                 </div>
                 <div>
-                    <label class="block text-sm font-bold text-slate-700 mb-2">Nomor Rekening</label>
+                    <label class="block text-sm font-bold text-slate-700 mb-2">
+                        Nomor Rekening
+                        @if(!$no_rekening) <span class="ml-1 text-[10px] bg-amber-100 text-amber-700 px-1.5 py-0.5 rounded-full uppercase tracking-tighter">Belum Lengkap</span> @endif
+                    </label>
                     <input wire:model="no_rekening" type="text" class="w-full px-4 py-3 rounded-xl bg-slate-50 border border-slate-200 focus:bg-white focus:ring-2 focus:ring-indigo-500 transition-colors">
                 </div>
                 <div>

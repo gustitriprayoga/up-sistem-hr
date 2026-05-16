@@ -41,9 +41,15 @@ class UserDetail extends Model
         'bank_id',
         'no_rekening',
         'nama_rekening',
+        'no_kk',
         'npwp',
         'bpjs_kes',
         'bpjs_tk',
+        'file_ktp',
+        'file_kk',
+        'file_npwp',
+        'file_bpjs_kes',
+        'file_bpjs_tk',
         'foto',
         'tanda_tangan',
         'aktif',
@@ -92,6 +98,26 @@ class UserDetail extends Model
     public function kontakDarurat()
     {
         return $this->hasMany(KontakDaruratUser::class, 'user_detail_id');
+    }
+
+    public function sertifikasi()
+    {
+        return $this->hasMany(RiwayatSertifikasi::class, 'user_detail_id');
+    }
+
+    public function organisasi()
+    {
+        return $this->hasMany(RiwayatOrganisasi::class, 'user_detail_id');
+    }
+
+    public function penghargaan()
+    {
+        return $this->hasMany(Penghargaan::class, 'user_detail_id');
+    }
+
+    public function sanksi()
+    {
+        return $this->hasMany(Sanksi::class, 'user_detail_id');
     }
 
     public function agama()

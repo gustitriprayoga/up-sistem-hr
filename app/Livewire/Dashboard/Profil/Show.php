@@ -12,7 +12,11 @@ class Show extends Component
     public function render()
     {
         $user = Auth::user();
-        $userDetail = $user->userDetail()->with(['agama', 'bank', 'riwayatPendidikan', 'riwayatJabatan', 'keluarga', 'kontakDarurat'])->first();
+        $userDetail = $user->userDetail()->with([
+            'agama', 'bank', 'riwayatPendidikan', 'riwayatJabatan.jabatan', 
+            'riwayatGolongan.golongan', 'keluarga', 'kontakDarurat',
+            'sertifikasi', 'organisasi', 'penghargaan', 'sanksi'
+        ])->first();
         
         $roleDetail = null;
         if ($userDetail) {

@@ -18,16 +18,23 @@ use App\Models\Bank;
 use Illuminate\Support\Facades\Auth;
 use App\Services\SainsApiService;
 use Illuminate\Support\Facades\Log;
+use Livewire\WithFileUploads;
 
 #[Layout('layouts.dashboard')]
 class Edit extends Component
 {
-    public $user_detail_id, $nama, $nama_panggilan, $nik, $tempat_lahir, $tanggal_lahir;
+    use WithFileUploads;
+
+    public $user_detail_id, $nama, $nama_panggilan, $nik, $no_kk, $tempat_lahir, $tanggal_lahir;
     public $jenis_kelamin, $agama_id, $status_perkawinan, $jumlah_tanggungan;
     public $no_hp, $no_telepon, $email, $email_kampus, $alamat_ktp, $alamat_domisili, $kode_pos;
     public $provinsi_id, $provinsi, $kabupaten_id, $kabupaten, $kecamatan_id, $kecamatan, $kelurahan_id, $kelurahan;
     public $npwp, $bpjs_kes, $bpjs_tk;
     public $bank_id, $no_rekening, $nama_rekening;
+
+    // Document Files
+    public $file_ktp, $file_kk, $file_npwp, $file_bpjs_kes, $file_bpjs_tk;
+    public $existing_file_ktp, $existing_file_kk, $existing_file_npwp, $existing_file_bpjs_kes, $existing_file_bpjs_tk;
 
     // Region Data
     public $list_provinsi = [], $list_kabupaten = [], $list_kecamatan = [], $list_kelurahan = [];
@@ -40,13 +47,38 @@ class Edit extends Component
 
     protected function rules()
     {
-        return [
+        $rules = [
             'nama' => 'required|string|max:150',
-            'nik' => 'nullable|max:20',
+            'nik' => 'required|max:20',
+            'no_kk' => 'required|max:20',
             'email_kampus' => 'nullable|max:100',
-            'email' => 'nullable|max:100',
-            'no_hp' => 'nullable|max:20',
+            'email' => 'required|email|max:100',
+            'no_hp' => 'required|max:20',
+            'npwp' => 'nullable|max:20',
+            'bpjs_kes' => 'nullable|max:30',
+            'bpjs_tk' => 'nullable|max:30',
         ];
+
+        // Document validations
+        $documents = [
+            'file_ktp' => $this->existing_file_ktp,
+            'file_kk' => $this->existing_file_kk,
+            'file_npwp' => $this->existing_file_npwp,
+            'file_bpjs_kes' => $this->existing_file_bpjs_kes,
+            'file_bpjs_tk' => $this->existing_file_bpjs_tk,
+        ];
+
+        foreach ($documents as $field => $existing) {
+            if ($existing) {
+                $rules[$field] = 'nullable|file|max:2048|mimes:pdf,jpg,jpeg,png';
+            } else {
+                // If it's NPWP or BPJS, it might only be mandatory if the number is filled?
+                // But the user said "bersifat wajib", so I'll make them mandatory.
+                $rules[$field] = 'required|file|max:2048|mimes:pdf,jpg,jpeg,png';
+            }
+        }
+
+        return $rules;
     }
 
     public function mount()
@@ -63,6 +95,7 @@ class Edit extends Component
             $this->nama = $userDetail->nama_lengkap;
             $this->nama_panggilan = $userDetail->nama_panggilan;
             $this->nik = $userDetail->nik;
+            $this->no_kk = $userDetail->no_kk;
             $this->tempat_lahir = $userDetail->tempat_lahir;
             $this->tanggal_lahir = $userDetail->tanggal_lahir;
             $this->jenis_kelamin = $userDetail->jenis_kelamin;
@@ -90,6 +123,13 @@ class Edit extends Component
             $this->bank_id = $userDetail->bank_id;
             $this->no_rekening = $userDetail->no_rekening;
             $this->nama_rekening = $userDetail->nama_rekening;
+
+            // Existing Files
+            $this->existing_file_ktp = $userDetail->file_ktp;
+            $this->existing_file_kk = $userDetail->file_kk;
+            $this->existing_file_npwp = $userDetail->file_npwp;
+            $this->existing_file_bpjs_kes = $userDetail->file_bpjs_kes;
+            $this->existing_file_bpjs_tk = $userDetail->file_bpjs_tk;
 
             // Load role specific data
             if ($this->role == 'dosen' && $userDetail->detailDosen) {
@@ -248,6 +288,7 @@ class Edit extends Component
                     'nama_lengkap' => $this->nama,
                     'nama_panggilan' => $this->nama_panggilan,
                     'nik' => $this->nik,
+                    'no_kk' => $this->no_kk,
                     'tempat_lahir' => $this->tempat_lahir,
                     'tanggal_lahir' => $this->tanggal_lahir,
                     'jenis_kelamin' => $this->jenis_kelamin,
@@ -275,6 +316,11 @@ class Edit extends Component
                     'bank_id' => $this->bank_id,
                     'no_rekening' => $this->no_rekening,
                     'nama_rekening' => $this->nama_rekening,
+                    'file_ktp' => $this->file_ktp ? $this->file_ktp->store('documents/ktp', 'public') : $this->existing_file_ktp,
+                    'file_kk' => $this->file_kk ? $this->file_kk->store('documents/kk', 'public') : $this->existing_file_kk,
+                    'file_npwp' => $this->file_npwp ? $this->file_npwp->store('documents/npwp', 'public') : $this->existing_file_npwp,
+                    'file_bpjs_kes' => $this->file_bpjs_kes ? $this->file_bpjs_kes->store('documents/bpjs_kes', 'public') : $this->existing_file_bpjs_kes,
+                    'file_bpjs_tk' => $this->file_bpjs_tk ? $this->file_bpjs_tk->store('documents/bpjs_tk', 'public') : $this->existing_file_bpjs_tk,
                 ]
             );
 
