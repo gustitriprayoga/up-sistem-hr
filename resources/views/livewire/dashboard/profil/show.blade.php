@@ -154,7 +154,14 @@
                             </div>
                             <div>
                                 <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Kontak WhatsApp</span>
-                                <p class="text-slate-700 font-medium">{{ $userDetail->no_hp ?? '-' }}</p>
+                                @if($userDetail->no_hp)
+                                    <a href="https://wa.me/{{ str_starts_with(preg_replace('/[^0-9]/', '', $userDetail->no_hp), '0') ? '62' . substr(preg_replace('/[^0-9]/', '', $userDetail->no_hp), 1) : preg_replace('/[^0-9]/', '', $userDetail->no_hp) }}" target="_blank" class="text-emerald-600 font-bold hover:text-emerald-700 transition flex items-center gap-1">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                        {{ $userDetail->no_hp }}
+                                    </a>
+                                @else
+                                    <p class="text-slate-700 font-medium">-</p>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -652,7 +659,12 @@
                                                 <div class="font-bold text-slate-700">{{ $kd->nama }}</div>
                                                 <div class="text-xs text-slate-400 capitalize">{{ $kd->hubungan }}</div>
                                             </td>
-                                            <td class="px-6 py-4 text-slate-600 font-bold">{{ $kd->no_hp }}</td>
+                                            <td class="px-6 py-4 text-slate-600 font-bold flex items-center gap-2">
+                                                {{ $kd->no_hp }}
+                                                <a href="https://wa.me/{{ str_starts_with(preg_replace('/[^0-9]/', '', $kd->no_hp), '0') ? '62' . substr(preg_replace('/[^0-9]/', '', $kd->no_hp), 1) : preg_replace('/[^0-9]/', '', $kd->no_hp) }}" target="_blank" class="text-emerald-600 hover:text-emerald-700 transition" title="Hubungi via WhatsApp">
+                                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                                                </a>
+                                            </td>
                                         </tr>
                                     @empty
                                         <tr><td colspan="2" class="px-6 py-10 text-center text-slate-400 italic">Belum ada kontak darurat.</td></tr>

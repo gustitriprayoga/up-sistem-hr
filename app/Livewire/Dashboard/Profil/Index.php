@@ -5,6 +5,7 @@ namespace App\Livewire\Dashboard\Profil;
 use Livewire\Component;
 use Livewire\Attributes\Layout;
 use Illuminate\Support\Facades\Auth;
+use App\Services\SainsApiService;
 
 #[Layout('layouts.dashboard')]
 class Index extends Component
@@ -24,7 +25,7 @@ class Index extends Component
     public function render()
     {
         $user = Auth::user();
-        $userDetail = $user->userDetail;
+        $userDetail = $user->userDetail()->with(['agama', 'bank'])->first();
         
         $roleDetail = null;
         if ($userDetail) {
@@ -41,9 +42,6 @@ class Index extends Component
             'userDetail' => $userDetail,
             'roleDetail' => $roleDetail,
             'role' => $user->roles->first()?->name,
-            // Temporarily disable these or adjust if needed
-            'riwayatPendidikan' => collect(), 
-            'riwayatJabatan' => collect(),
         ]);
     }
 }

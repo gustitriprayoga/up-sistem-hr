@@ -107,6 +107,18 @@
                                 <span class="font-bold text-slate-700 truncate block max-w-[180px]">{{ $userDetail->email_kampus ?? '-' }}</span>
                             </div>
                         </div>
+
+                        @if($userDetail->no_hp)
+                        <a href="https://wa.me/{{ str_starts_with(preg_replace('/[^0-9]/', '', $userDetail->no_hp), '0') ? '62' . substr(preg_replace('/[^0-9]/', '', $userDetail->no_hp), 1) : preg_replace('/[^0-9]/', '', $userDetail->no_hp) }}" target="_blank" class="flex items-center gap-4 p-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 transition-colors">
+                            <div class="w-10 h-10 rounded-xl bg-white flex items-center justify-center text-emerald-500 shadow-sm">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path></svg>
+                            </div>
+                            <div>
+                                <span class="text-xs font-bold text-emerald-600 uppercase tracking-widest block">WhatsApp</span>
+                                <span class="font-bold text-emerald-700">{{ $userDetail->no_hp }}</span>
+                            </div>
+                        </a>
+                        @endif
                     </div>
 
                     <div class="mt-8">
@@ -126,6 +138,14 @@
                         Informasi Dasar
                     </h4>
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div class="space-y-1">
+                            <span class="text-sm font-bold text-slate-400 uppercase tracking-widest">NIK (KTP)</span>
+                            <p class="text-slate-700 font-medium">{{ $userDetail->nik ?? '-' }}</p>
+                        </div>
+                        <div class="space-y-1">
+                            <span class="text-sm font-bold text-slate-400 uppercase tracking-widest">No. Kartu Keluarga</span>
+                            <p class="text-slate-700 font-medium">{{ $userDetail->no_kk ?? '-' }}</p>
+                        </div>
                         <div class="space-y-1">
                             <span class="text-sm font-bold text-slate-400 uppercase tracking-widest">Tempat, Tanggal Lahir</span>
                             <p class="text-slate-700 font-medium">
