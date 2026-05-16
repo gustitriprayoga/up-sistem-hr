@@ -8,6 +8,7 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] Manajemen Akses Berbasis Peran (Spatie Permission: Admin, Dosen, Pegawai).
 - [x] Sinkronisasi Autentikasi dengan API Sains Kampus.
 - [x] Penanganan Sesi Pengguna & Logika Middleware.
+- [x] **Dashboard Artisan Console (Admin Only):** Eksekusi perintah sistem (migrate, optimize, custom) via UI eksklusif `/artisan`.
 
 ## 2. Antarmuka Pengguna (UI/UX)
 - [x] Desain Landing Page (HomePage) dengan *Glassmorphism* & Animasi.
@@ -16,6 +17,9 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] Halaman Login (Responsive & Terintegrasi API).
 - [x] Layout Dashboard Dinamis (Sidebar responsif sesuai hak akses pengguna).
 - [x] Navigasi Pintar (Profil Dropdown & Mobile Menu).
+- [x] **Audit Navigasi:** Implementasi tombol "Kembali" & Breadcrumb di seluruh halaman fungsional.
+- [x] **Sistem Notifikasi:** Integrasi SweetAlert2 untuk konfirmasi aksi (hapus, simpan, dll).
+- [x] **Halaman Status:** Implementasi halaman "Under Development" & Error Page (401, 403, 404, 500, 503) dengan animasi CSS/SVG standalone.
 
 ## 3. Arsitektur Database (Master & Transaksional)
 - [x] Migrasi Master Data Dasar (Agama, Golongan, Jabatan, Bank, dll).
@@ -58,9 +62,11 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
   - [ ] Riwayat Slip Gaji per bulan (Download PDF).
 - [x] **Profil & Kinerja**
   - [x] Lihat profil mandiri (Informasi umum & detail peran).
-  - [ ] *Update* profil mandiri (Sinkronisasi API & Edit Manual).
+  - [x] *Update* profil mandiri (Lengkap dengan Edit Manual seluruh field database).
+  - [x] **Manajemen Riwayat:** Pengisian data Pendidikan, Jabatan, Golongan, Keluarga, Sertifikasi, dll.
+  - [x] **Digital Dossier:** Upload & Manajemen Berkas Bukti (Ijazah, SK, Sertifikat, KTP, KK, NPWP, BPJS).
+  - [x] **Modal Preview:** Pratinjau berkas (Gambar/PDF) langsung di halaman detail tanpa berpindah tab.
   - [ ] Pengisian Sasaran Kinerja Pegawai (SKP).
-  - [ ] Riwayat pelatihan & sertifikasi.
 
 ## 6. Modul Akademik (Khusus Dosen)
 - [ ] **Jadwal Mengajar**
