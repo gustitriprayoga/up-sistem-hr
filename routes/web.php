@@ -17,6 +17,13 @@ Route::get('/bantuan', BantuanPage::class)->name('bantuan');
 
 Route::get('/coming-soon', \App\Livewire\Dashboard\UnderDevelopment::class)->name('coming-soon');
 
+// Modul Administrasi (Admin Only)
+Route::middleware(['role:admin'])->prefix('admin')->group(function() {
+    Route::get('/pegawai', \App\Livewire\Dashboard\Pegawai\Index::class)->name('admin.pegawai');
+    Route::get('/pegawai/{user}', \App\Livewire\Dashboard\Pegawai\Show::class)->name('admin.pegawai.show');
+    Route::get('/logs', \App\Livewire\Dashboard\ActivityLog\Index::class)->name('admin.logs');
+});
+
 Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', Dashboard::class)->name('dashboard');
     Route::get('/profil', ProfilPage::class)->name('profil');

@@ -37,9 +37,9 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] Migrasi Modul Dokumen & Sanksi (Referensi ke `user_details`).
 
 ## 4. Modul Administrasi (Khusus Admin)
-- [ ] **Manajemen Pegawai**
-  - [ ] Menampilkan daftar pegawai (Datatable dengan pencarian & filter).
-  - [ ] Detail profil pegawai lengkap.
+- [x] **Manajemen Pegawai**
+  - [x] Menampilkan daftar pegawai (Datatable dengan pencarian & filter).
+  - [x] Detail profil pegawai lengkap.
   - [ ] Tambah / Edit data pegawai secara manual.
 - [ ] **Master Data**
   - [ ] Manajemen Fakultas & Prodi (CRUD).

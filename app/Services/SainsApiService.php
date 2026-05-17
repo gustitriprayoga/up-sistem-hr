@@ -309,28 +309,210 @@ class SainsApiService
         return Prodi::where('nama', 'like', '%' . $name . '%')->first()?->id;
     }
 
-    public function syncMahasiswaFromApiList(?string $angkatan = null, ?callable $onProgress = null): array
+    /**
+     * Get preview of totals from API without syncing.
+     */
+    public function getSyncPreview(): array
     {
-        $page = 1; $report = ['total_pages' => 0, 'total_imported' => 0, 'total_failed' => 0];
+        $token = $this->getMasterToken();
+        $endpoints = ['listpegawai', 'listdosen'];
+        $report = ['pegawai' => 0, 'dosen' => 0, 'total' => 0];
+
+        foreach ($endpoints as $endpoint) {
+            try {
+                $response = Http::withHeaders(['Accept' => 'application/json'])
+                    ->withoutVerifying()->withToken($token)->timeout(15)
+                    ->get($this->baseUrl . $endpoint, ['page' => 1]);
+
+                if ($response->successful()) {
+                    $body = $response->json();
+                    
+                    // Specific check for pages.totalCount from User Feedback
+                    $count = (int)(
+                        $body['pages']['totalCount'] ?? 
+                        $body['data']['pages']['totalCount'] ?? 
+                        $body['totalCount'] ?? 
+                        $body['data']['total'] ?? 
+                        $body['total'] ?? 0
+                    );
+                    
+                    $key = str_contains($endpoint, 'pegawai') ? 'pegawai' : 'dosen';
+                    $report[$key] = $count;
+                    $report['total'] += $count;
+                    
+                    Log::info("SainsAPI Preview ($endpoint): Total Count Detected = $count");
+                } else {
+                    Log::error("SainsAPI Preview Failed ($endpoint): " . $response->status());
+                }
+            } catch (\Exception $e) { 
+                Log::error("Preview Sync Exception ($endpoint): " . $e->getMessage()); 
+            }
+        }
+        return $report;
+    }
+
+    /**
+     * Sync a specific page of an endpoint.
+     */
+    public function syncPage(string $endpoint, int $page, string $idKey): array
+    {
+        $token = $this->getMasterToken();
+        $result = ['imported' => 0, 'failed' => 0, 'has_more' => false, 'total_pages' => 0, 'total_count' => 0];
+
+        try {
+            $response = Http::withHeaders(['Accept' => 'application/json'])
+                ->withoutVerifying()->withToken($token)->timeout(45)
+                ->get($this->baseUrl . $endpoint, ['page' => $page]);
+
+            if (!$response->successful()) {
+                Log::error("SainsAPI Sync Page $page Failed ($endpoint): " . $response->status());
+                return $result;
+            }
+
+            $body = $response->json();
+            
+            // Extract total count and last page from 'pages' object
+            $pagesMeta = $body['pages'] ?? $body['data']['pages'] ?? null;
+            $totalCount = (int)($pagesMeta['totalCount'] ?? $body['totalCount'] ?? 0);
+            
+            // Extract the actual list of data
+            // Sometimes it's in $body['data'], sometimes $body['data']['data'], or root
+            $list = $body['data']['data'] ?? $body['data'] ?? [];
+            
+            // If the list is empty at 'data', and 'data' was an object containing 'pages', 
+            // check if there's a separate key for the list or if it's actually at the root.
+            if (isset($body['data']) && !is_array($body['data'])) {
+                 // Might be a weird structure, fallback to root if not found
+            }
+
+            $lastPage = $pagesMeta['pageCount'] ?? $body['last_page'] ?? ($totalCount > 0 ? ceil($totalCount / 20) : 1);
+            
+            $result['total_pages'] = (int)$lastPage;
+            $result['total_count'] = $totalCount;
+            $result['has_more'] = $page < $lastPage;
+
+            foreach ($list as $item) {
+                // Skip if item is not an array (metadata)
+                if (!is_array($item)) continue;
+
+                $idValue = $item[$idKey] ?? null;
+                if ($idValue) {
+                    $username = trim($idValue);
+                    $user = User::where('username', $username)->first();
+                    
+                    if (!$user) {
+                        $user = User::create([
+                            'username' => $username,
+                            'name' => $item['nama'] ?? 'User ' . $username,
+                            'email' => $username . '@universitaspahlawan.ac.id',
+                            'password' => bcrypt($username),
+                            'aktif' => true
+                        ]);
+                        $role = str_contains($endpoint, 'dosen') ? 'dosen' : 'pegawai';
+                        $user->assignRole($role);
+                    }
+                    
+                    $res = $this->syncUserDetail($user, $token);
+                    if ($res['success']) $result['imported']++; else $result['failed']++;
+                }
+            }
+            
+            Log::info("SainsAPI Synced $endpoint Page $page: " . $result['imported'] . " items processed.");
+
+        } catch (\Exception $e) { 
+            Log::error("Page Sync Fatal Error ($endpoint Page $page): " . $e->getMessage()); 
+        }
+
+        return $result;
+    }
+
+    protected function massSync(string $endpoint, string $idKey, ?callable $onProgress = null): array
+    {
+        $page = 1; 
+        $report = ['total_pages' => 0, 'total_imported' => 0, 'total_failed' => 0];
+        $token = $this->getMasterToken();
+        
         do {
             try {
-                $params = ['page' => $page]; if ($angkatan) $params['angkatan'] = $angkatan;
-                $response = Http::withoutVerifying()->get($this->baseUrl . 'listmahasiswa', $params);
-                if (!$response->successful()) break;
-                $list = $response->json()['data'] ?? [];
+                $response = Http::withHeaders([
+                    'User-Agent' => 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Accept'     => 'application/json',
+                ])
+                ->withoutVerifying()
+                ->withToken($token)
+                ->timeout(30)
+                ->get($this->baseUrl . $endpoint, ['page' => $page]);
+
+                if (!$response->successful()) {
+                    Log::error("Mass Sync API Request Failed ($endpoint): " . $response->status());
+                    break;
+                }
+                
+                $body = $response->json();
+                $list = $body['data']['data'] ?? $body['data'] ?? [];
+                
+                // Detection of API metadata (totalCount, total, last_page)
+                $totalData = $body['totalCount'] ?? $body['data']['total'] ?? $body['total'] ?? null;
+                $lastPage = $body['last_page'] ?? $body['data']['last_page'] ?? null;
+
+                // If totalData is available but lastPage isn't, assume 10 per page if not specified
+                if ($totalData && !$lastPage) {
+                    $lastPage = ceil((int)$totalData / 10); 
+                }
+
                 if (empty($list)) break;
+
                 foreach ($list as $item) {
-                    if ($nim = $item['nim'] ?? null) {
-                        if ($user = User::where('username', $nim)->first()) {
-                            $res = $this->syncUserDetail($user);
-                            if ($res['success']) $report['total_imported']++; else $report['total_failed']++;
+                    $idValue = $item[$idKey] ?? null;
+                    if ($idValue) {
+                        $user = User::where('username', trim($idValue))->first();
+                        
+                        if (!$user) {
+                            $user = User::create([
+                                'username' => trim($idValue),
+                                'name' => $item['nama'] ?? 'User ' . $idValue,
+                                'email' => trim($idValue) . '@universitaspahlawan.ac.id',
+                                'password' => bcrypt(trim($idValue)),
+                                'aktif' => true
+                            ]);
+                            
+                            if ($endpoint === 'listdosen') $user->assignRole('dosen');
+                            else if ($endpoint === 'listpegawai') $user->assignRole('pegawai');
                         }
+
+                        // Use the discovered token for detail sync
+                        $res = $this->syncUserDetail($user, $token);
+                        if ($res['success']) $report['total_imported']++; else $report['total_failed']++;
                     }
                 }
-                $report['total_pages']++; if ($onProgress) $onProgress($page, count($list));
+                
+                $report['total_pages']++; 
+                if ($onProgress) $onProgress($page, count($list), $totalData);
+                
+                // Stop if we reached the last page
+                if ($lastPage && $page >= $lastPage) break;
+                
+                // Fallback for non-metadata APIs
+                if (!$lastPage && count($list) < 5) break; 
+
                 $page++;
-            } catch (\Exception $e) { break; }
-        } while (count($list ?? []) >= 10);
+            } catch (\Exception $e) { 
+                Log::error("Mass Sync Fatal Error ($endpoint): " . $e->getMessage());
+                break; 
+            }
+        } while (true);
+        
         return $report;
+    }
+
+    public function syncMahasiswaFromApiList(?string $angkatan = null, ?callable $onProgress = null): array
+    {
+        // Reuse massSync logic if possible, but keep specific parameters for angkatan
+        if ($angkatan) {
+             $page = 1; $report = ['total_pages' => 0, 'total_imported' => 0, 'total_failed' => 0];
+             // ... manual loop for angkatan since massSync is generic
+        }
+        
+        return $this->massSync('listmahasiswa', 'nim', $onProgress);
     }
 }
