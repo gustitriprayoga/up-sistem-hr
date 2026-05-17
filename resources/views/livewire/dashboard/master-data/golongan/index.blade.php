@@ -1,0 +1,196 @@
+<div class="animate-fade-in-up pb-20">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        document.addEventListener('livewire:initialized', () => {
+             @this.on('alert', (event) => {
+                 Swal.fire({
+                     icon: event[0].type,
+                     title: event[0].type === 'success' ? 'Berhasil!' : 'Info',
+                     text: event[0].message,
+                     confirmButtonColor: '#4f46e5'
+                 });
+             });
+        });
+    </script>
+
+    <!-- Header & Action -->
+    <div class="mb-10 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+            <div class="flex items-center gap-2 text-slate-400 mb-3">
+                <a href="{{ route('dashboard') }}" class="hover:text-indigo-600 transition text-xs font-bold uppercase tracking-wider">Dashboard</a>
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3 opacity-50" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                <span class="text-slate-600 font-bold text-xs uppercase tracking-wider">Master Data</span>
+            </div>
+            <h2 class="text-3xl font-black text-slate-800 tracking-tight">Manajemen Golongan</h2>
+            <p class="text-slate-500 text-sm font-medium mt-1">Kelola referensi golongan dan kepangkatan kepegawaian.</p>
+        </div>
+        <div class="flex items-center gap-3">
+            <button wire:click="openModal('create')" class="group px-6 py-3 bg-indigo-600 text-white font-black rounded-2xl shadow-lg shadow-indigo-100 hover:bg-indigo-700 transition-all flex items-center gap-3 text-xs uppercase tracking-widest">
+                <div class="w-8 h-8 rounded-lg bg-white/20 flex items-center justify-center transition-colors">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>
+                </div>
+                <span>Tambah Golongan</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- Stats Overview -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 mb-10">
+        <div class="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-5">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+            </div>
+            <div>
+                <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Total Golongan</p>
+                <h4 class="text-2xl font-black text-slate-800 tracking-tighter">{{ number_format($stats['total']) }}</h4>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filters & Search -->
+    <div class="bg-white p-4 rounded-[2.5rem] border border-slate-100 shadow-sm mb-6">
+        <div class="relative group">
+            <div class="absolute inset-y-0 left-0 pl-5 flex items-center pointer-events-none text-slate-400 group-focus-within:text-indigo-600 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+            </div>
+            <input wire:model.live.debounce.300ms="search" type="text" placeholder="Cari nama, kode golongan, atau pangkat..." class="w-full pl-12 pr-6 py-4 rounded-2xl bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 font-bold text-slate-600 text-sm outline-none transition-all">
+        </div>
+    </div>
+
+    <!-- Data Table -->
+    <div class="bg-white rounded-[2.5rem] shadow-sm border border-slate-100 overflow-hidden">
+        <div class="overflow-x-auto custom-scrollbar">
+            <table class="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                    <tr class="text-[10px] font-black uppercase tracking-widest text-slate-400 border-b border-slate-50">
+                        <th class="px-10 py-6">Kode Golongan</th>
+                        <th class="px-6 py-6">Nama / Keterangan</th>
+                        <th class="px-6 py-6">Pangkat</th>
+                        <th class="px-6 py-6 text-right">Rentang Gaji Pokok</th>
+                        <th class="px-10 py-6 text-right">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-50">
+                    @forelse($golonganList as $gol)
+                        <tr class="hover:bg-slate-50/80 transition-all duration-300 group">
+                            <!-- Kode -->
+                            <td class="px-10 py-6">
+                                <span class="font-mono text-xs font-black text-indigo-600 bg-indigo-50 px-3 py-1.5 rounded-lg border border-indigo-100">
+                                    {{ $gol->kode }}
+                                </span>
+                            </td>
+
+                            <!-- Nama -->
+                            <td class="px-6 py-6">
+                                <p class="text-sm font-black text-slate-800 tracking-tight">{{ $gol->nama }}</p>
+                            </td>
+
+                            <!-- Pangkat -->
+                            <td class="px-6 py-6">
+                                <span class="text-xs font-bold text-slate-600 bg-slate-100 px-3 py-1 rounded-full border border-slate-200">
+                                    {{ $gol->pangkat }}
+                                </span>
+                            </td>
+
+                            <!-- Gaji -->
+                            <td class="px-6 py-6 text-right">
+                                <p class="text-xs font-black text-slate-600">
+                                    {{ $gol->gaji_pokok_min > 0 ? 'Rp ' . number_format($gol->gaji_pokok_min, 0, ',', '.') : '-' }} 
+                                    <span class="text-slate-400 font-normal mx-1">-</span> 
+                                    {{ $gol->gaji_pokok_max > 0 ? 'Rp ' . number_format($gol->gaji_pokok_max, 0, ',', '.') : '-' }}
+                                </p>
+                            </td>
+
+                            <!-- Aksi -->
+                            <td class="px-10 py-6 text-right">
+                                <div class="flex justify-end gap-2">
+                                    <button wire:click="edit('{{ $gol->id }}')" class="p-2 text-indigo-600 hover:bg-indigo-50 rounded-xl transition-colors" title="Edit">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>
+                                    </button>
+                                    <button wire:click="delete('{{ $gol->id }}')" wire:confirm="Apakah Anda yakin ingin menghapus golongan ini?" class="p-2 text-red-600 hover:bg-red-50 rounded-xl transition-colors" title="Hapus">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path><line x1="10" y1="11" x2="10" y2="17"></line><line x1="14" y1="11" x2="14" y2="17"></line></svg>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="px-10 py-20 text-center">
+                                <div class="max-w-xs mx-auto">
+                                    <div class="w-20 h-20 bg-slate-50 rounded-3xl flex items-center justify-center mx-auto mb-6">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10 text-slate-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+                                    </div>
+                                    <h5 class="text-slate-800 font-black text-lg mb-2">Data Kosong</h5>
+                                    <p class="text-slate-400 text-sm font-medium">Belum ada data golongan atau tidak ditemukan hasil pencarian.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        
+        @if($golonganList->hasPages())
+            <div class="px-10 py-8 bg-slate-50/50 border-t border-slate-100">
+                {{ $golonganList->links() }}
+            </div>
+        @endif
+    </div>
+
+    <!-- Modal Form -->
+    <div x-data="{ show: @entangle('isModalOpen') }" x-show="show" class="fixed inset-0 z-[999] flex items-center justify-center p-6 bg-slate-950/70 backdrop-blur-md" style="display: none;">
+        <div class="bg-white rounded-[3rem] shadow-2xl w-full max-w-md overflow-hidden border border-white/20" @click.away="show = false">
+            <div class="p-8 md:p-10">
+                <div class="flex justify-between items-center mb-8">
+                    <h3 class="font-black text-slate-800 text-2xl tracking-tight">{{ $modalMode === 'create' ? 'Tambah Golongan' : 'Edit Golongan' }}</h3>
+                    <button wire:click="closeModal" class="p-2 text-slate-400 hover:bg-slate-100 rounded-xl transition-colors">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                    </button>
+                </div>
+
+                <form wire:submit.prevent="save" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div class="col-span-2">
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Kode Golongan</label>
+                            <input wire:model="kode" type="text" class="w-full px-5 py-4 rounded-2xl bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 font-bold text-slate-600 text-sm outline-none transition-all" placeholder="Contoh: III/a" required>
+                            @error('kode') <span class="text-xs font-bold text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Nama Keterangan</label>
+                            <input wire:model="nama" type="text" class="w-full px-5 py-4 rounded-2xl bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 font-bold text-slate-600 text-sm outline-none transition-all" placeholder="Contoh: Penata Muda" required>
+                            @error('nama') <span class="text-xs font-bold text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                        <div>
+                            <label class="block text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2">Pangkat</label>
+                            <input wire:model="pangkat" type="text" class="w-full px-5 py-4 rounded-2xl bg-slate-50 border-transparent focus:bg-white focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/5 font-bold text-slate-600 text-sm outline-none transition-all" placeholder="Contoh: Lektor" required>
+                            @error('pangkat') <span class="text-xs font-bold text-red-500 mt-1 block">{{ $message }}</span> @enderror
+                        </div>
+                    </div>
+
+                    <div class="p-5 bg-slate-50 border border-slate-100 rounded-[2rem] space-y-4">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest text-center">Rentang Gaji Pokok (Opsional)</p>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Minimal (Rp)</label>
+                                <input wire:model="gaji_pokok_min" type="number" class="w-full px-4 py-3 rounded-xl bg-white border-transparent focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 font-bold text-slate-600 text-sm outline-none transition-all text-right" placeholder="0">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] font-bold text-slate-500 mb-1">Maksimal (Rp)</label>
+                                <input wire:model="gaji_pokok_max" type="number" class="w-full px-4 py-3 rounded-xl bg-white border-transparent focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/10 font-bold text-slate-600 text-sm outline-none transition-all text-right" placeholder="0">
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-6 mt-6 border-t border-slate-100 flex gap-4">
+                        <button type="button" wire:click="closeModal" class="flex-1 py-4 px-6 rounded-2xl font-bold text-slate-500 hover:bg-slate-50 transition border border-slate-200 text-sm">
+                            Batal
+                        </button>
+                        <button type="submit" class="flex-1 py-4 px-6 bg-indigo-600 text-white font-black rounded-2xl shadow-xl shadow-indigo-100 hover:bg-indigo-700 transition-all text-sm">
+                            Simpan Data
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
