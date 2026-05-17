@@ -42,7 +42,7 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] **Manajemen Pegawai**
   - [x] Menampilkan daftar pegawai (Datatable modern dengan statistik real-time).
   - [x] Detail profil pegawai lengkap (Sistem Tab: Pribadi, Akademik, Riwayat, Berkas).
-  - [ ] Tambah / Edit data pegawai secara manual.
+  - [x] Tambah / Edit data pegawai secara manual.
 - [ ] **Sistem & Konfigurasi**
   - [x] **Log Aktivitas:** Monitoring perubahan data oleh pengguna.
   - [x] **Master Data:** Manajemen Fakultas, Prodi, Jabatan, Golongan (CRUD lengkap).

@@ -21,6 +21,7 @@ Route::get('/coming-soon', \App\Livewire\Dashboard\UnderDevelopment::class)->nam
 Route::middleware(['role:admin'])->prefix('admin')->group(function() {
     Route::get('/pegawai', \App\Livewire\Dashboard\Pegawai\Index::class)->name('admin.pegawai');
     Route::get('/pegawai/{user}', \App\Livewire\Dashboard\Pegawai\Show::class)->name('admin.pegawai.show');
+    Route::get('/pegawai/{user}/edit', \App\Livewire\Dashboard\Pegawai\Edit::class)->name('admin.pegawai.edit');
     Route::get('/logs', \App\Livewire\Dashboard\ActivityLog\Index::class)->name('admin.logs');
     
     // Pengaturan Sistem
