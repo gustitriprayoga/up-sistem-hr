@@ -9,6 +9,7 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] Sinkronisasi Autentikasi dengan API Sains Kampus.
 - [x] Penanganan Sesi Pengguna & Logika Middleware.
 - [x] **Dashboard Artisan Console (Admin Only):** Eksekusi perintah sistem (migrate, optimize, custom) via UI eksklusif `/artisan`.
+- [x] **Log Aktivitas Sistem:** Pencatatan otomatis perubahan data (CRUD) menggunakan Spatie Activitylog.
 
 ## 2. Antarmuka Pengguna (UI/UX)
 - [x] Desain Landing Page (HomePage) dengan *Glassmorphism* & Animasi.
@@ -16,6 +17,7 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 - [x] Halaman Pusat Bantuan (FAQ & Kontak).
 - [x] Halaman Login (Responsive & Terintegrasi API).
 - [x] Layout Dashboard Dinamis (Sidebar responsif sesuai hak akses pengguna).
+- [x] **Restrukturisasi Sidebar:** Pemisahan kategori Menu Utama, Kepegawaian, Pengaturan Sistem, Layanan Mandiri, dan Akademik.
 - [x] Navigasi Pintar (Profil Dropdown & Mobile Menu).
 - [x] **Audit Navigasi:** Implementasi tombol "Kembali" & Breadcrumb di seluruh halaman fungsional.
 - [x] **Sistem Notifikasi:** Integrasi SweetAlert2 untuk konfirmasi aksi (hapus, simpan, dll).
@@ -38,13 +40,13 @@ Dokumen ini berfungsi sebagai peta jalan (*roadmap*) dan penanda status dari sel
 
 ## 4. Modul Administrasi (Khusus Admin)
 - [x] **Manajemen Pegawai**
-  - [x] Menampilkan daftar pegawai (Datatable dengan pencarian & filter).
-  - [x] Detail profil pegawai lengkap.
+  - [x] Menampilkan daftar pegawai (Datatable modern dengan statistik real-time).
+  - [x] Detail profil pegawai lengkap (Sistem Tab: Pribadi, Akademik, Riwayat, Berkas).
   - [ ] Tambah / Edit data pegawai secara manual.
-- [ ] **Master Data**
-  - [ ] Manajemen Fakultas & Prodi (CRUD).
-  - [ ] Manajemen Jabatan & Golongan (CRUD).
-  - [ ] Manajemen Hari Libur Nasional & Kampus.
+- [ ] **Sistem & Konfigurasi**
+  - [x] **Log Aktivitas:** Monitoring perubahan data oleh pengguna.
+  - [x] **Master Data:** Manajemen Fakultas, Prodi, Jabatan, Golongan (CRUD lengkap).
+  - [x] **Role & Permission:** Manajemen Peran dan Hak Akses fitur.
 - [ ] **Laporan Kinerja & Kehadiran**
   - [ ] Dashboard rekapitulasi kehadiran seluruh pegawai.
   - [ ] Verifikasi pengajuan cuti.

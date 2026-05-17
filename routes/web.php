@@ -22,6 +22,20 @@ Route::middleware(['role:admin'])->prefix('admin')->group(function() {
     Route::get('/pegawai', \App\Livewire\Dashboard\Pegawai\Index::class)->name('admin.pegawai');
     Route::get('/pegawai/{user}', \App\Livewire\Dashboard\Pegawai\Show::class)->name('admin.pegawai.show');
     Route::get('/logs', \App\Livewire\Dashboard\ActivityLog\Index::class)->name('admin.logs');
+    
+    // Pengaturan Sistem
+    Route::prefix('pengaturan')->name('admin.pengaturan.')->group(function() {
+        Route::get('/role', \App\Livewire\Dashboard\Pengaturan\Role\Index::class)->name('role');
+        Route::get('/hak-akses', \App\Livewire\Dashboard\Pengaturan\HakAkses\Index::class)->name('hak-akses');
+    });
+
+    // Master Data
+    Route::prefix('master')->name('admin.master.')->group(function() {
+        Route::get('/fakultas', \App\Livewire\Dashboard\MasterData\Fakultas\Index::class)->name('fakultas');
+        Route::get('/prodi', \App\Livewire\Dashboard\MasterData\Prodi\Index::class)->name('prodi');
+        Route::get('/jabatan', \App\Livewire\Dashboard\MasterData\Jabatan\Index::class)->name('jabatan');
+        Route::get('/golongan', \App\Livewire\Dashboard\MasterData\Golongan\Index::class)->name('golongan');
+    });
 });
 
 Route::middleware(['auth'])->group(function () {
