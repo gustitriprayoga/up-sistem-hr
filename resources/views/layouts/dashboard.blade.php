@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
@@ -15,14 +15,14 @@
 
     <!-- Mobile Sidebar Overlay -->
     <div x-show="sidebarOpen" class="fixed inset-0 z-20 bg-slate-900/50 backdrop-blur-sm md:hidden"
-        x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0"
-        x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300"
+        x-transition:enter="transition-opacity ease-linear duration-300" x-transition:enter-start="opacity-0"   
+        x-transition:enter-end="opacity-100" x-transition:leave="transition-opacity ease-linear duration-300"   
         x-transition:leave-start="opacity-100" x-transition:leave-end="opacity-0" @click="sidebarOpen = false"></div>
 
     <!-- Sidebar -->
     <aside :class="sidebarOpen ? 'translate-x-0' : '-translate-x-full'"
         class="fixed md:static inset-y-0 left-0 w-72 bg-white border-r border-slate-200 flex flex-col z-30 h-screen transition-transform duration-300 shadow-xl shadow-slate-200/50 md:translate-x-0">
-        <div class="h-20 flex items-center border-b border-slate-100 px-6 justify-between md:justify-start">
+        <div class="h-20 flex items-center border-b border-slate-100 px-6 justify-between md:justify-start">    
             <a href="/dashboard" class="flex items-center gap-3">
                 <img src="{{ asset('images/logo_transparent.png') }}" alt="Logo UP"
                     class="w-10 h-10 object-contain drop-shadow-sm">
@@ -105,15 +105,15 @@
 
                 <a href="{{ route('admin.master.jabatan') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.master.jabatan*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.master.jabatan*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.master.jabatan*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">       
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2-2v10a2 2 0 002 2z"></path>
                     </svg>
                     Master Jabatan
                 </a>
 
                 <a href="{{ route('admin.master.golongan') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.master.golongan*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.master.golongan*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.master.golongan*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">      
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
                     </svg>
                     Master Golongan
@@ -121,7 +121,7 @@
 
                 <a href="{{ route('admin.pengaturan.role') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pengaturan.role*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.role*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.role*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">      
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z"></path>
                     </svg>
                     Manajemen Role
@@ -129,7 +129,7 @@
 
                 <a href="{{ route('admin.pengaturan.hak-akses') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pengaturan.hak-akses*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.hak-akses*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.hak-akses*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path>
                     </svg>
                     Akses Pengguna
@@ -151,9 +151,9 @@
             @hasanyrole('dosen|pegawai|admin')
                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Layanan Mandiri</div>
 
-                <a href="{{ route('coming-soon') }}"
-                    class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
+                <a href="{{ route('presensi') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('presensi*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
@@ -177,7 +177,7 @@
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 0-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z">
+                            d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z">
                         </path>
                     </svg>
                     Slip Gaji
@@ -287,7 +287,7 @@
         </header>
 
         <!-- Main Page Content -->
-        <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 relative bg-slate-50/50">
+        <main class="flex-1 overflow-x-hidden overflow-y-auto p-4 sm:p-6 lg:p-8 relative bg-slate-50/50">       
             <!-- Decorative blur bg -->
             <div
                 class="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-200/30 blur-[120px] rounded-full pointer-events-none -z-10">

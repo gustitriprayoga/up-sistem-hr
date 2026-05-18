@@ -1,0 +1,235 @@
+
+<div class="animate-fade-in-up">
+    <!-- Header -->
+    <div class="mb-8">
+        <h2 class="text-2xl sm:text-3xl font-black text-slate-800 tracking-tight">Presensi Mandiri</h2>
+        <p class="text-slate-500 font-medium mt-1">Lakukan absensi masuk dan pulang hari ini.</p>
+    </div>
+
+    @if($isLibur)
+        <div class="bg-rose-50 border-l-4 border-rose-500 p-4 rounded-r-xl shadow-sm mb-8 flex items-center gap-4">
+            <div class="flex-shrink-0">
+                <svg class="h-6 w-6 text-rose-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+            </div>
+            <div>
+                <h3 class="text-sm font-bold text-rose-800">Hari Libur: {{ $namaLibur }}</h3>
+                <p class="text-sm text-rose-700 font-medium">Anda tidak perlu melakukan presensi hari ini.</p>
+            </div>
+        </div>
+    @endif
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+        <!-- Status Card -->
+        <div class="lg:col-span-2 space-y-8">
+            <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40 relative overflow-hidden">
+                <div class="absolute top-0 right-0 p-8 opacity-5">
+                    <svg class="w-32 h-32" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67z"/></svg>
+                </div>
+
+                <div class="relative z-10">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-6 mb-8">
+                        <div>
+                            <p class="text-slate-500 font-bold text-sm uppercase tracking-wider mb-1">Status Hari Ini</p>
+                            <h3 class="text-2xl font-black text-slate-800">
+                                {{ $presensi ? ($presensi->jam_keluar ? "Sudah Pulang" : "Sudah Masuk") : "Belum Presensi" }}
+                            </h3>
+                        </div>
+                        <div class="text-right">
+                            <p class="text-slate-500 font-bold text-sm uppercase tracking-wider mb-1">{{ $today->format("d F Y") }}</p>
+                            <h3 class="text-2xl font-black text-indigo-600" id="clock">--:--:--</h3>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                        <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-100">
+                            <p class="text-emerald-600 font-bold text-xs uppercase tracking-widest mb-2">Jam Masuk</p>
+                            <p class="text-2xl font-black text-emerald-800">{{ $presensi->jam_masuk ?? "--:--" }}</p>
+                            @if($presensi && $presensi->latitude_masuk)
+                                <p class="text-[10px] text-emerald-600 font-medium mt-1">Lokasi Tercatat</p>
+                            @endif
+                        </div>
+                        <div class="p-6 rounded-2xl bg-rose-50 border border-rose-100">
+                            <p class="text-rose-600 font-bold text-xs uppercase tracking-widest mb-2">Jam Pulang</p>
+                            <p class="text-2xl font-black text-rose-800">{{ $presensi->jam_keluar ?? "--:--" }}</p>
+                            @if($presensi && $presensi->latitude_keluar)
+                                <p class="text-[10px] text-rose-600 font-medium mt-1">Lokasi Tercatat</p>
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Camera & Controls -->
+            <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
+                <h3 class="text-xl font-black text-slate-800 mb-6">Ambil Presensi</h3>
+                
+                <div class="space-y-6">
+                    <div class="relative aspect-video bg-slate-900 rounded-2xl border-2 border-slate-200 flex flex-col items-center justify-center overflow-hidden shadow-inner">
+                        <video id="webcam" autoplay playsinline class="w-full h-full object-cover hidden"></video>
+                        <canvas id="canvas" class="hidden"></canvas>
+                        
+                        @if($foto)
+                            <img src="{{ (is_string($foto) ? $foto : $foto->temporaryUrl()) }}" class="w-full h-full object-cover">
+                        @else
+                            <div id="placeholder" class="flex flex-col items-center text-slate-500 p-8 text-center">
+                                <svg class="w-16 h-16 mb-4 opacity-20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                                <p class="font-bold text-sm">Klik "Aktifkan Kamera" untuk mengambil selfie</p>
+                            </div>
+                        @endif
+
+                        <div class="absolute bottom-4 inset-x-0 flex justify-center gap-2">
+                             <button type="button" onclick="startCamera()" id="btnStart" class="bg-white/90 hover:bg-white text-slate-800 px-4 py-2 rounded-xl text-xs font-black shadow-lg transition-all">
+                                Aktifkan Kamera
+                             </button>
+                             <button type="button" onclick="takeSnapshot()" id="btnSnap" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg transition-all">
+                                Ambil Foto
+                             </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        @if(!$presensi)
+                            <button wire:click="clockIn" onclick="handleAuth()" class="w-full bg-emerald-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50">
+                                Konfirmasi Absen Masuk
+                            </button>
+                        @elseif(!$presensi->jam_keluar)
+                            <button wire:click="clockOut" onclick="handleAuth()" class="w-full bg-rose-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-rose-700 transition-all shadow-lg shadow-rose-600/20">
+                                Konfirmasi Absen Pulang
+                            </button>
+                        @endif
+                        
+                        <button type="button" onclick="location.reload()" class="w-full bg-slate-200 text-slate-700 font-bold py-4 px-6 rounded-2xl hover:bg-slate-300 transition-all">
+                            Reset Form
+                        </button>
+                    </div>
+
+                    @error("foto") <span class="text-rose-500 text-xs font-bold">{{ $message }}</span> @enderror
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Side -->
+        <div class="space-y-8">
+             <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
+                <h3 class="text-xl font-black text-slate-800 mb-6">Informasi Jadwal</h3>
+                @if($jadwal && $jadwal->jadwalKerja)
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between py-3 border-b border-slate-100">
+                            <span class="text-slate-500 font-bold text-sm">Shift</span>
+                            <span class="text-slate-800 font-black">{{ $jadwal->jadwalKerja->nama }}</span>
+                        </div>
+                        <div class="flex items-center justify-between py-3 border-b border-slate-100">
+                            <span class="text-slate-500 font-bold text-sm">Jam Kerja</span>
+                            <span class="text-slate-800 font-black">{{ $jadwal->jadwalKerja->jam_masuk }} - {{ $jadwal->jadwalKerja->jam_keluar }}</span>
+                        </div>
+                    </div>
+                @else
+                    <div class="py-12 text-center">
+                         <svg class="w-12 h-12 text-slate-200 mx-auto mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                         <p class="text-slate-400 font-bold text-sm">Belum ada jadwal hari ini.</p>
+                    </div>
+                @endif
+             </div>
+
+             <div class="bg-indigo-600 rounded-3xl p-8 text-white shadow-xl shadow-indigo-600/20">
+                <h4 class="text-lg font-bold mb-2">Instruksi Absensi</h4>
+                <ul class="text-indigo-100 text-xs font-medium space-y-3">
+                    <li class="flex gap-2"><span>1.</span><span>Aktifkan kamera menggunakan tombol di atas.</span></li>
+                    <li class="flex gap-2"><span>2.</span><span>Ambil foto selfie yang jelas (wajah terlihat).</span></li>
+                    <li class="flex gap-2"><span>3.</span><span>Pastikan GPS aktif & izin lokasi diberikan.</span></li>
+                    <li class="flex gap-2"><span>4.</span><span>Klik tombol konfirmasi untuk mengirim data.</span></li>
+                </ul>
+             </div>
+        </div>
+    </div>
+
+    @script
+    <script>
+        let stream = null;
+        const video = document.getElementById("webcam");
+        const canvas = document.getElementById("canvas");
+        const placeholder = document.getElementById("placeholder");
+        const btnStart = document.getElementById("btnStart");
+        const btnSnap = document.getElementById("btnSnap");
+
+        async function startCamera() {
+            try {
+                stream = await navigator.mediaDevices.getUserMedia({ 
+                    video: { facingMode: "user" }, 
+                    audio: false 
+                });
+                video.srcObject = stream;
+                video.classList.remove("hidden");
+                placeholder.classList.add("hidden");
+                btnStart.classList.add("hidden");
+                btnSnap.classList.remove("hidden");
+            } catch (err) {
+                Swal.fire({
+                    title: "Kamera Tidak Terdeteksi!",
+                    text: "Perangkat kamera tidak ditemukan atau izin akses ditolak. Sistem mewajibkan pengambilan foto langsung.",
+                    icon: "error",
+                    confirmButtonColor: "#4f46e5"
+                });
+            }
+        }
+
+        function takeSnapshot() {
+            const context = canvas.getContext("2d");
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            canvas.toBlob(blob => {
+                const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
+                @this.upload("foto", file, (uploadedFilename) => {
+                    Swal.fire({
+                        title: "Foto Berhasil Diambil!",
+                        text: "Foto selfie Anda telah siap untuk diverifikasi.",
+                        icon: "success",
+                        timer: 2000,
+                        showConfirmButton: false
+                    });
+                    stopCamera();
+                });
+            }, "image/jpeg");
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+                video.classList.add("hidden");
+                btnSnap.classList.add("hidden");
+            }
+        }
+
+        function handleAuth() {
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(position => {
+                    @this.set("latitude", position.coords.latitude);
+                    @this.set("longitude", position.coords.longitude);
+                }, () => {
+                    Swal.fire({
+                        title: "Izin Lokasi Ditolak!",
+                        text: "Akses GPS (Lokasi) wajib diaktifkan untuk melakukan presensi.",
+                        icon: "warning",
+                        confirmButtonColor: "#4f46e5"
+                    });
+                });
+            }
+        }
+
+        function updateClock() {
+            const d = new Date();
+            const time = d.getHours().toString().padStart(2, "0") + ":" + 
+                         d.getMinutes().toString().padStart(2, "0") + ":" + 
+                         d.getSeconds().toString().padStart(2, "0");
+            const el = document.getElementById("clock");
+            if (el) el.innerText = time;
+        }
+        setInterval(updateClock, 1000);
+        updateClock();
+    </script>
+    @endscript
+</div>
