@@ -1,0 +1,54 @@
+# 📅 PLAN-07: Modul Presensi & Jadwal Lanjutan
+
+> Sistem absensi cerdas berbasis biometrik, geofencing, dan manajemen shift dinamis.
+
+---
+
+## 7.1 Konfigurasi Jadwal Kerja
+
+- [x] Inisialisasi seeder `JadwalKerja` (shift awal)
+- [ ] **Builder Jadwal Visual:** Antarmuka drag-and-drop untuk membuat shift kerja
+- [ ] **Multi-Shift Support:** Pagi, Siang, Malam, Fleksibel, WFH (Work From Home)
+- [ ] **Jadwal Rotasi Otomatis:** Sistem gilir shift mingguan/bulanan otomatis
+- [ ] **Template Jadwal:** Simpan & terapkan template jadwal per unit/departemen
+- [ ] **Jadwal Khusus:** Override jadwal untuk hari libur nasional & cuti bersama
+- [ ] **Pengecualian Jadwal:** Pegawai tertentu dengan jam kerja non-standar
+
+## 7.2 Mekanisme Absensi
+
+- [x] **UI Presensi Mandiri** (Glassmorphism Dashboard)
+- [x] **Rekam Absensi Masuk/Pulang** (Selfie + Geolocation)
+- [ ] **Geofencing Validasi:** Radius validasi jarak absen vs lokasi kampus (multi-lokasi)
+- [ ] **Logika Keterlambatan:** Hitung menit terlambat vs jam masuk jadwal
+- [ ] **Toleransi Keterlambatan:** Konfigurasi batas toleransi (misal: 15 menit grace period)
+- [ ] **Absensi Multi-Titik:** Dukung absen di beberapa gedung/kampus berbeda
+- [ ] **Absensi via QR Code:** Generate QR unik per sesi untuk absen masuk/keluar
+- [ ] **Verifikasi Wajah (Face Recognition):** Deteksi wajah sebelum absen direkam
+- [ ] **Anti-Spoofing (Liveness Detection):** Cegah foto/video digunakan untuk curang
+- [ ] **Absensi Offline Mode:** Buffer lokal jika tidak ada koneksi, sync otomatis saat online
+
+## 7.3 Manajemen Ketidakhadiran
+
+- [ ] **Kategori Ketidakhadiran:** Sakit, Izin, Alpha, Dinas Luar, WFH, Cuti
+- [ ] **Upload Bukti Sakit:** Lampirkan surat dokter langsung dari form presensi
+- [ ] **Konfirmasi Ketidakhadiran via WA/Email:** Notifikasi otomatis ke atasan
+- [ ] **Rekonsiliasi Data:** Sinkronisasi data absen dengan data cuti yang disetujui
+
+## 7.4 Monitoring & Rekapitulasi
+
+- [ ] **Riwayat Absensi Personal:** Tampilan kalender bulanan absensi per pegawai
+- [ ] **Rekap Harian Admin:** Dashboard real-time siapa yang hadir/tidak hari ini
+- [ ] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas
+- [ ] **Laporan Keterlambatan:** Ranking keterlambatan & frekuensi per pegawai
+- [ ] **Anomali Deteksi:** Tandai pola absen mencurigakan (GPS jauh, jam aneh)
+- [ ] **Export Excel/PDF:** Unduh rekap presensi untuk keperluan penggajian
+
+## 7.5 Integrasi Mesin Absensi Fisik
+
+- [ ] **Import Data Fingerprint:** Sinkronisasi dari mesin absensi sidik jari (format .dat/CSV)
+- [ ] **Mapping ID Pegawai:** Hubungkan ID mesin fisik ke akun sistem
+- [ ] **Reconciliation Report:** Bandingkan data mesin vs data app, tandai perbedaan
+
+---
+
+_Modul: Presensi & Jadwal · Status: 🔴 Sebagian Besar Belum Dimulai_

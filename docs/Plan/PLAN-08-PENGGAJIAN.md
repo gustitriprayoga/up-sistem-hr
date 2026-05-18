@@ -1,0 +1,66 @@
+# 💰 PLAN-08: Modul Penggajian & Finansial
+
+> Sistem payroll terintegrasi dengan komponen gaji, potongan, pajak, dan distribusi slip gaji digital.
+
+---
+
+## 8.1 Struktur Komponen Gaji
+
+- [ ] **Gaji Pokok:** Berdasarkan golongan/pangkat (sesuai tabel Permendikbud / BKN)
+- [ ] **Tunjangan Jabatan:** Fungsional, struktural, dan akademik (Profesor, Lektor, dll)
+- [ ] **Tunjangan Keluarga:** Tunjangan istri/suami & tunjangan anak (max 2 anak)
+- [ ] **Tunjangan Kemahalan / Beras:** Sesuai regulasi ASN / kebijakan universitas
+- [ ] **Tunjangan Kinerja (Tukin):** Berdasarkan hasil evaluasi SKP
+- [ ] **Uang Makan & Transportasi:** Berdasarkan kehadiran aktual per bulan
+- [ ] **Tunjangan Sertifikasi Dosen:** Tunjangan profesi dosen (TPD) / BOPTN
+- [ ] **Honorarium Mengajar:** Kalkulasi otomatis dari data beban mengajar (SKS)
+- [ ] **Lembur:** Hitung otomatis lembur berdasarkan data presensi vs jadwal
+
+## 8.2 Potongan & Kewajiban
+
+- [ ] **Potongan BPJS Kesehatan:** 1% dari gaji pokok (sesuai regulasi)
+- [ ] **Potongan BPJS Ketenagakerjaan (JHT, JP):** Sesuai persentase berlaku
+- [ ] **Potongan PPh 21:** Kalkulasi pajak penghasilan otomatis (TER / tarif progresif)
+- [ ] **Potongan Iuran Pensiun:** Untuk ASN / Tapera
+- [ ] **Potongan Koperasi / Pinjaman:** Manajemen cicilan potong gaji
+- [ ] **Potongan Sanksi / Disiplin:** Terhubung ke modul sanksi
+- [ ] **Potongan Ketidakhadiran:** Potong gaji berdasarkan alpha/tanpa keterangan
+
+## 8.3 Proses Penggajian (Payroll Engine)
+
+- [ ] **Inisialisasi Periode Gaji:** Buka/tutup periode penggajian per bulan
+- [ ] **Kalkulasi Otomatis:** Generate slip gaji semua pegawai dalam satu klik
+- [ ] **Preview Sebelum Finalisasi:** Review total pengeluaran sebelum dikunci
+- [ ] **Lock Payroll:** Kunci data gaji agar tidak bisa diubah setelah disetujui
+- [ ] **Koreksi Gaji:** Mekanisme penyesuaian/koreksi setelah payroll berjalan
+- [ ] **Gaji Rapel:** Hitung kenaikan gaji yang berlaku surut (rapel)
+- [ ] **THR (Tunjangan Hari Raya):** Kalkulasi & distribusi THR Lebaran/Natal
+
+## 8.4 Slip Gaji Digital
+
+- [ ] **Generate Slip PDF:** Slip gaji per pegawai dengan template berlogo universitas
+- [ ] **Portal Slip Mandiri:** Pegawai akses & download slip sendiri kapan saja
+- [ ] **Kirim Slip via Email:** Distribusi otomatis ke email pegawai saat payroll dikunci
+- [ ] **Kirim Slip via WhatsApp:** Integrasi WhatsApp Business API
+- [ ] **Riwayat Slip 5 Tahun:** Akses arsip slip gaji hingga 5 tahun ke belakang
+- [ ] **Tanda Tangan Digital:** Slip gaji dengan e-signature pejabat berwenang
+
+## 8.5 Laporan Keuangan Penggajian
+
+- [ ] **Rekapitulasi Gaji Bulanan:** Total pengeluaran gaji per departemen/fakultas
+- [ ] **Laporan Pajak PPh 21:** Generate laporan untuk pelaporan e-SPT
+- [ ] **Laporan BPJS:** Data iuran untuk disetor ke BPJS Kesehatan & Ketenagakerjaan
+- [ ] **Bukti Potong 1721-A1:** Generate otomatis untuk seluruh pegawai
+- [ ] **Rekonsiliasi Bank:** Upload konfirmasi transfer dari bank, cocokkan dengan data
+- [ ] **Dashboard Tren Penggajian:** Grafik tren biaya SDM per kuartal/tahun
+
+## 8.6 Manajemen Bank & Rekening
+
+- [ ] **Data Rekening Pegawai:** Kelola nomor rekening dan nama bank per pegawai
+- [ ] **Multi-Bank Support:** BRI, BNI, Mandiri, BTN, BSI, dll
+- [ ] **File Transfer Bank:** Generate file transfer massal format bank (BRI HOST-TO-HOST, dll)
+- [ ] **Verifikasi Rekening:** Validasi nomor rekening sebelum proses transfer
+
+---
+
+_Modul: Penggajian & Finansial · Status: 🔴 Belum Dimulai_
