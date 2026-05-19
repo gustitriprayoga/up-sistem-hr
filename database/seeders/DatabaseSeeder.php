@@ -15,6 +15,9 @@ class DatabaseSeeder extends Seeder
         $this->call([
             MasterDataSeeder::class,
             RoleSeeder::class,
+            LokasiAbsensiSeeder::class,
+            JadwalKerjaSeeder::class,
+            // PengaturanSeeder::class,
         ]);
         
         $this->command->info('Memulai Sinkronisasi Data Master dari API...');
