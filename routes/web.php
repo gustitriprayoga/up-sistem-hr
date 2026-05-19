@@ -1,4 +1,4 @@
-﻿<?php
+<?php
 
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +37,7 @@ Route::middleware(['role:admin'])->prefix('admin')->group(function() {
         Route::get('/prodi', \App\Livewire\Dashboard\MasterData\Prodi\Index::class)->name('prodi');
         Route::get('/jabatan', \App\Livewire\Dashboard\MasterData\Jabatan\Index::class)->name('jabatan');       
         Route::get('/golongan', \App\Livewire\Dashboard\MasterData\Golongan\Index::class)->name('golongan');    
+        Route::get('/sync', \App\Livewire\Dashboard\MasterData\Sync::class)->name('sync');
     });
 });
 
@@ -48,7 +49,16 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profil/edit', \App\Livewire\Dashboard\Profil\Edit::class)->name('profil.edit');
     
     // Layanan Mandiri
-    Route::get('/presensi', PresensiPage::class)->name('presensi');
+    Route::prefix('presensi')->group(function() {
+        Route::get('/', PresensiPage::class)->name('presensi');
+        Route::get('/riwayat', \App\Livewire\Dashboard\Presensi\Riwayat::class)->name('presensi.riwayat');
+        Route::get('/izin', \App\Livewire\Dashboard\Presensi\Izin::class)->name('presensi.izin');
+    });
+
+    // Admin Presensi
+    Route::middleware(['role:admin'])->prefix('admin/presensi')->group(function() {
+        Route::get('/monitoring', \App\Livewire\Dashboard\Presensi\Monitoring::class)->name('admin.presensi.monitoring');
+    });
 
     Route::post('/logout', function(Request $request) {
         Auth::logout();

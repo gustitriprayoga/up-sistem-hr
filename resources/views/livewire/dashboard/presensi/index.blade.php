@@ -43,9 +43,18 @@
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                        <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-100">
+                        <div class="p-6 rounded-2xl bg-emerald-50 border border-emerald-100 relative overflow-hidden">
                             <p class="text-emerald-600 font-bold text-xs uppercase tracking-widest mb-2">Jam Masuk</p>
                             <p class="text-2xl font-black text-emerald-800">{{ $presensi->jam_masuk ?? "--:--" }}</p>
+                            @if($presensi && $presensi->status == 'terlambat')
+                                <span class="absolute top-4 right-4 bg-rose-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black animate-pulse">
+                                    TELAT {{ $presensi->terlambat }}m
+                                </span>
+                            @elseif($presensi && $presensi->status == 'hadir')
+                                <span class="absolute top-4 right-4 bg-emerald-500 text-white text-[10px] px-2 py-0.5 rounded-full font-black">
+                                    ON TIME
+                                </span>
+                            @endif
                             @if($presensi && $presensi->latitude_masuk)
                                 <p class="text-[10px] text-emerald-600 font-medium mt-1">Lokasi Tercatat</p>
                             @endif
@@ -79,23 +88,23 @@
                             </div>
                         @endif
 
-                        <div class="absolute bottom-4 inset-x-0 flex justify-center gap-2">
-                             <button type="button" onclick="startCamera()" id="btnStart" class="bg-white/90 hover:bg-white text-slate-800 px-4 py-2 rounded-xl text-xs font-black shadow-lg transition-all">
-                                Aktifkan Kamera
-                             </button>
-                             <button type="button" onclick="takeSnapshot()" id="btnSnap" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg transition-all">
-                                Ambil Foto
-                             </button>
-                        </div>
+                     <div class="absolute bottom-4 inset-x-0 flex justify-center gap-2">
+                              <button type="button" x-on:click="window.startCamera()" id="btnStart" class="bg-white/90 hover:bg-white text-slate-800 px-4 py-2 rounded-xl text-xs font-black shadow-lg transition-all">
+                                 Aktifkan Kamera
+                              </button>
+                              <button type="button" x-on:click="window.takeSnapshot()" id="btnSnap" class="hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-xs font-black shadow-lg transition-all">
+                                 Ambil Foto
+                              </button>
+                         </div>
                     </div>
-
+ 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         @if(!$presensi)
-                            <button wire:click="clockIn" onclick="handleAuth()" class="w-full bg-emerald-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50">
+                            <button wire:click="clockIn" x-on:click="window.handleAuth()" class="w-full bg-emerald-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50">
                                 Konfirmasi Absen Masuk
                             </button>
                         @elseif(!$presensi->jam_keluar)
-                            <button wire:click="clockOut" onclick="handleAuth()" class="w-full bg-rose-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-rose-700 transition-all shadow-lg shadow-rose-600/20">
+                            <button wire:click="clockOut" x-on:click="window.handleAuth()" class="w-full bg-rose-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-rose-700 transition-all shadow-lg shadow-rose-600/20">
                                 Konfirmasi Absen Pulang
                             </button>
                         @endif
@@ -104,12 +113,12 @@
                             Reset Form
                         </button>
                     </div>
-
+ 
                     @error("foto") <span class="text-rose-500 text-xs font-bold">{{ $message }}</span> @enderror
                 </div>
             </div>
         </div>
-
+ 
         <!-- Right Side -->
         <div class="space-y-8">
              <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
@@ -132,19 +141,37 @@
                     </div>
                 @endif
              </div>
-
+ 
              <div class="bg-indigo-600 rounded-3xl p-8 text-white shadow-xl shadow-indigo-600/20">
                 <h4 class="text-lg font-bold mb-2">Instruksi Absensi</h4>
-                <ul class="text-indigo-100 text-xs font-medium space-y-3">
+                <ul class="text-indigo-100 text-xs font-medium space-y-3 mb-6">
                     <li class="flex gap-2"><span>1.</span><span>Aktifkan kamera menggunakan tombol di atas.</span></li>
                     <li class="flex gap-2"><span>2.</span><span>Ambil foto selfie yang jelas (wajah terlihat).</span></li>
                     <li class="flex gap-2"><span>3.</span><span>Pastikan GPS aktif & izin lokasi diberikan.</span></li>
                     <li class="flex gap-2"><span>4.</span><span>Klik tombol konfirmasi untuk mengirim data.</span></li>
                 </ul>
+ 
+                <!-- Debug Location Helper -->
+                <div class="pt-4 border-t border-indigo-400/30">
+                    <div class="flex items-center justify-between mb-2">
+                        <p class="text-[10px] font-black uppercase tracking-widest text-indigo-200">Koneksi & Lokasi:</p>
+                        <template x-if="window.isSecureContext">
+                            <span class="text-[9px] bg-emerald-500/20 text-emerald-200 px-2 py-0.5 rounded-full border border-emerald-500/30">SECURE (HTTPS)</span>
+                        </template>
+                        <template x-if="!window.isSecureContext">
+                            <span class="text-[9px] bg-rose-500/20 text-rose-200 px-2 py-0.5 rounded-full border border-rose-500/30">UNSECURE (HTTP)</span>
+                        </template>
+                    </div>
+                    <div class="bg-indigo-900/40 rounded-xl p-3 font-mono text-[10px] break-all">
+                        <p>Lat: <span x-text="$wire.latitude || 'Mencari...'"></span></p>
+                        <p>Lon: <span x-text="$wire.longitude || 'Mencari...'"></span></p>
+                    </div>
+                    <p class="mt-2 text-[9px] text-indigo-200 italic">*Akses kamera hanya aktif pada koneksi SECURE (HTTPS) atau localhost.</p>
+                </div>
              </div>
         </div>
     </div>
-
+ 
     @script
     <script>
         let stream = null;
@@ -153,29 +180,64 @@
         const placeholder = document.getElementById("placeholder");
         const btnStart = document.getElementById("btnStart");
         const btnSnap = document.getElementById("btnSnap");
-
-        async function startCamera() {
+ 
+        window.startCamera = async function() {
+            console.log("Memulai inisialisasi kamera...");
+            
+            if (!window.isSecureContext) {
+                console.error("Bukan Secure Context (Bukan HTTPS/Localhost)");
+                const msg = "Akses kamera ditolak karena koneksi tidak aman (Wajib HTTPS).";
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ title: "Koneksi Tidak Aman!", text: msg, icon: "error" });
+                } else {
+                    alert(msg);
+                }
+                return;
+            }
+ 
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                console.error("MediaDevices API tidak didukung di browser ini.");
+                alert("Browser Anda tidak mendukung akses kamera atau fitur ini diblokir.");
+                return;
+            }
+ 
             try {
+                console.log("Meminta izin kamera...");
                 stream = await navigator.mediaDevices.getUserMedia({ 
-                    video: { facingMode: "user" }, 
+                    video: true, 
                     audio: false 
                 });
+                
+                console.log("Izin diberikan, memasang stream ke video element...");
                 video.srcObject = stream;
-                video.classList.remove("hidden");
-                placeholder.classList.add("hidden");
-                btnStart.classList.add("hidden");
-                btnSnap.classList.remove("hidden");
+                
+                video.onloadedmetadata = () => {
+                    console.log("Metadata video dimuat, memulai pemutaran...");
+                    video.play().then(() => {
+                        console.log("Video berhasil diputar.");
+                        video.classList.remove("hidden");
+                        placeholder.classList.add("hidden");
+                        btnStart.classList.add("hidden");
+                        btnSnap.classList.remove("hidden");
+                    }).catch(e => {
+                        console.error("Gagal memutar video:", e);
+                    });
+                };
             } catch (err) {
-                Swal.fire({
-                    title: "Kamera Tidak Terdeteksi!",
-                    text: "Perangkat kamera tidak ditemukan atau izin akses ditolak. Sistem mewajibkan pengambilan foto langsung.",
-                    icon: "error",
-                    confirmButtonColor: "#4f46e5"
-                });
+                console.error("Error saat membuka kamera:", err);
+                let msg = "Perangkat kamera tidak ditemukan atau izin akses ditolak.";
+                if (err.name === "NotAllowedError") msg = "Izin kamera ditolak oleh user.";
+                if (err.name === "NotFoundError") msg = "Kamera tidak ditemukan.";
+                
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({ title: "Kamera Gagal!", text: msg + " (" + err.name + ")", icon: "error" });
+                } else {
+                    alert(msg);
+                }
             }
         }
-
-        function takeSnapshot() {
+ 
+        window.takeSnapshot = function() {
             const context = canvas.getContext("2d");
             canvas.width = video.videoWidth;
             canvas.height = video.videoHeight;
@@ -183,7 +245,7 @@
             
             canvas.toBlob(blob => {
                 const file = new File([blob], "selfie.jpg", { type: "image/jpeg" });
-                @this.upload("foto", file, (uploadedFilename) => {
+                $wire.upload("foto", file, (uploadedFilename) => {
                     Swal.fire({
                         title: "Foto Berhasil Diambil!",
                         text: "Foto selfie Anda telah siap untuk diverifikasi.",
@@ -191,24 +253,26 @@
                         timer: 2000,
                         showConfirmButton: false
                     });
-                    stopCamera();
+                    window.stopCamera();
                 });
             }, "image/jpeg");
         }
-
-        function stopCamera() {
+ 
+        window.stopCamera = function() {
             if (stream) {
                 stream.getTracks().forEach(track => track.stop());
                 video.classList.add("hidden");
                 btnSnap.classList.add("hidden");
+                btnStart.classList.remove("hidden");
+                placeholder.classList.remove("hidden");
             }
         }
-
-        function handleAuth() {
+ 
+        window.handleAuth = function() {
             if (navigator.geolocation) {
                 navigator.geolocation.getCurrentPosition(position => {
-                    @this.set("latitude", position.coords.latitude);
-                    @this.set("longitude", position.coords.longitude);
+                    $wire.set("latitude", position.coords.latitude);
+                    $wire.set("longitude", position.coords.longitude);
                 }, () => {
                     Swal.fire({
                         title: "Izin Lokasi Ditolak!",
@@ -219,7 +283,7 @@
                 });
             }
         }
-
+ 
         function updateClock() {
             const d = new Date();
             const time = d.getHours().toString().padStart(2, "0") + ":" + 

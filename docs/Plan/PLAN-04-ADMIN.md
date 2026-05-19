@@ -1,0 +1,32 @@
+# 🛠️ PLAN-04: Modul Administrasi & Master Data
+
+> Pusat kendali sistem, manajemen organisasi, dan konfigurasi referensi global.
+
+---
+
+## 4.1 Manajemen Master Data (Referensi)
+
+- [x] **Agama, Bank, Pendidikan:** CRUD dasar (Local fallback).
+- [ ] **Sinkronisasi Master Data:** Automasi penarikan data referensi dari API Sains UP.
+- [ ] **Mapping External ID:** Pastikan setiap data referensi memiliki `external_id` untuk sinkronisasi yang akurat.
+- [!] **BATASAN:** Data yang berasal dari API Sains **TIDAK BOLEH** diubah namanya secara manual di sistem lokal untuk menjaga integritas relasi data saat sinkronisasi ulang.
+
+## 4.2 Struktur Organisasi & Kepegawaian
+
+- [ ] **Unit Kerja:** Manajemen hirarki (Universitas -> Fakultas -> Program Studi/Biro/Lembaga).
+- [ ] **Jabatan:** Kelola daftar jabatan struktural (Rektor, Dekan, Kaprodi) dan fungsional (Lektor, Asisten Ahli).
+- [ ] **Status Kepegawaian:** Definisi status (PNS, Tetap Yayasan, Kontrak, Honor).
+- [ ] **Golongan & Pangkat:** Kelola skala golongan (I/a s/d IV/e) dan pangkat terkait.
+
+## 4.3 Manajemen Pengguna & Keamanan
+
+- [x] **User Management:** Pembuatan akun (terintegrasi dengan data Pegawai).
+- [x] **Role & Permission:** Implementasi Spatie Laravel Permission (Super Admin, Admin HR, Keuangan, Pegawai).
+- [ ] **Audit Logs:** Pencatatan setiap perubahan data sensitif (siapa, kapan, apa yang diubah).
+- [ ] **Security Dashboard:** Monitoring percobaan login dan akses tidak sah.
+
+## 4.4 Pengaturan Sistem
+
+- [ ] **Konfigurasi Global:** Nama universitas, logo, alamat, dan kontak resmi.
+- [ ] **Maintenance Mode:** Fitur untuk mengunci akses sistem saat pemeliharaan.
+- [ ] **Backup & Restore:** Penjadwalan backup database otomatis.

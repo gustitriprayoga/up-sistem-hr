@@ -245,15 +245,23 @@ class SainsApiService
 
     protected function fetchMasterData(string $endpoint, array $params = []): array
     {
+        $token = $this->getMasterToken();
         try {
-            $response = Http::withoutVerifying()->get($this->baseUrl . $endpoint, $params);
+            $response = Http::withHeaders(['Accept' => 'application/json'])
+                ->withoutVerifying()
+                ->withToken($token)
+                ->timeout(15)
+                ->get($this->baseUrl . $endpoint, $params);
+
             if ($response->successful()) {
                 $body = $response->json();
                 if (($body['respon'] ?? '') === 'true' && isset($body['data'])) {
                     return $body['data'];
                 }
             }
-        } catch (\Exception $e) { }
+        } catch (\Exception $e) { 
+            Log::error("SainsApiService::fetchMasterData Failed ($endpoint): " . $e->getMessage());
+        }
         return [];
     }
 
@@ -275,13 +283,20 @@ class SainsApiService
 
     protected function mapPegawaiData(array $data, string $userDetailId): array
     {
+        $jabatanStruktural = $data['jabatan_struktural'] ?? null;
+        $jabatanFungsional = $data['jabatan_fungsional'] ?? null;
+
+        // Auto-discovery Jabatan
+        if ($jabatanStruktural) $this->lookupJabatan($jabatanStruktural, 'struktural');
+        if ($jabatanFungsional) $this->lookupJabatan($jabatanFungsional, 'fungsional');
+
         return array_filter([
             'user_detail_id'      => $userDetailId,
             'nip'                 => $data['nip'] ?? null,
             'unit_kerja'          => $data['unit_kerja'] ?? null,
             'divisi'              => $data['divisi'] ?? $data['devisi'] ?? null,
-            'jabatan_struktural'  => $data['jabatan_struktural'] ?? null,
-            'jabatan_fungsional'  => $data['jabatan_fungsional'] ?? null,
+            'jabatan_struktural'  => $jabatanStruktural,
+            'jabatan_fungsional'  => $jabatanFungsional,
         ], fn($v) => !is_null($v));
     }
 
@@ -299,14 +314,27 @@ class SainsApiService
         ], fn($v) => !is_null($v));
     }
 
-    protected function lookupFakultas(string $name): ?string
+    protected function lookupFakultas(string $nameOrCode): ?string
     {
-        return Fakultas::where('nama', 'like', '%' . $name . '%')->first()?->id;
+        return Fakultas::where('kode', $nameOrCode)
+            ->orWhere('nama', 'like', '%' . $nameOrCode . '%')
+            ->first()?->id;
     }
 
-    protected function lookupProdi(string $name): ?string
+    protected function lookupProdi(string $nameOrCode): ?string
     {
-        return Prodi::where('nama', 'like', '%' . $name . '%')->first()?->id;
+        return Prodi::where('kode', $nameOrCode)
+            ->orWhere('nama', 'like', '%' . $nameOrCode . '%')
+            ->first()?->id;
+    }
+
+    protected function lookupJabatan(string $name, string $type): ?string
+    {
+        $jabatan = Jabatan::updateOrCreate(
+            ['nama' => $name],
+            ['jenis' => $type, 'aktif' => true]
+        );
+        return $jabatan->id;
     }
 
     /**
@@ -349,6 +377,72 @@ class SainsApiService
             }
         }
         return $report;
+    }
+
+    /**
+     * Sinkronisasi data Fakultas secara massal.
+     */
+    public function syncAllFakultas(): array
+    {
+        $data = $this->fetchMasterData('fakultas');
+        $count = 0;
+        foreach ($data as $item) {
+            // nm_lemb is the key for faculty name based on debug
+            $nama = $item['nm_lemb'] ?? null;
+            $kode = $item['id_sms'] ?? null;
+            
+            if ($nama && $kode) {
+                Fakultas::updateOrCreate(
+                    ['kode' => $kode],
+                    [
+                        'nama' => $nama,
+                        'aktif' => true
+                    ]
+                );
+                $count++;
+            }
+        }
+        return ['imported' => $count];
+    }
+
+    /**
+     * Sinkronisasi data Program Studi secara massal.
+     */
+    public function syncAllProdi(): array
+    {
+        $data = $this->fetchMasterData('prodi');
+        $count = 0;
+        foreach ($data as $item) {
+            // nm_lemb is the key for prodi name based on debug
+            $nama = $item['nm_lemb'] ?? null;
+            $kode = $item['id_sms'] ?? null;
+            $idFakultasApi = $item['id_induk_sms'] ?? null;
+
+            if ($nama && $kode) {
+                $fakultasId = $idFakultasApi ? $this->lookupFakultas($idFakultasApi) : null;
+
+                Prodi::updateOrCreate(
+                    ['kode' => $kode],
+                    [
+                        'nama' => $nama,
+                        'fakultas_id' => $fakultasId,
+                        'aktif' => true
+                    ]
+                );
+                $count++;
+            }
+        }
+        return ['imported' => $count];
+    }
+
+    /**
+     * Sinkronisasi data Jabatan secara massal.
+     */
+    public function syncAllJabatan(): array
+    {
+        // Standalone Jabatan list endpoint not found, 
+        // will use auto-discovery from employee sync.
+        return ['imported' => 0, 'message' => 'Gunakan Sinkronisasi Pegawai untuk menemukan Jabatan baru secara otomatis.'];
     }
 
     /**

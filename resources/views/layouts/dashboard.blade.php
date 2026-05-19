@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 
 <head>
@@ -67,6 +67,14 @@
                     Data Pegawai
                 </a>
 
+                <a href="{{ route('admin.presensi.monitoring') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.monitoring*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.monitoring*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002 2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"></path>
+                    </svg>
+                    Monitoring Presensi
+                </a>
+
                 <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('laporan*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
@@ -78,8 +86,8 @@
                     Laporan Kinerja
                 </a>
 
-                <!-- Sistem Section -->
-                <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Pengaturan Sistem</div>
+                <!-- Master Akademik Section -->
+                <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Master Akademik</div>
 
                 <a href="{{ route('admin.master.fakultas') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.master.fakultas*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
@@ -119,6 +127,17 @@
                     Master Golongan
                 </a>
 
+                <a href="{{ route('admin.master.sync') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.master.sync*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group border-2 border-dashed border-indigo-100 mt-2">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.master.sync*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">      
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                    </svg>
+                    Otomatisasi Data
+                </a>
+
+                <!-- Sistem Section -->
+                <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Pengaturan Sistem</div>
+
                 <a href="{{ route('admin.pengaturan.role') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pengaturan.role*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.role*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">      
@@ -152,13 +171,34 @@
                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Layanan Mandiri</div>
 
                 <a href="{{ route('presensi') }}"
-                    class="flex items-center px-4 py-3 {{ request()->routeIs('presensi*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('presensi') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"></path>
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"></path>
+                    </svg>
+                    Presensi Mandiri
+                </a>
+
+                <a href="{{ route('presensi.riwayat') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('presensi.riwayat*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi.riwayat*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
                     </svg>
-                    Presensi & Jadwal
+                    Riwayat Kehadiran
+                </a>
+
+                <a href="{{ route('presensi.izin') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('presensi.izin*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi.izin*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Pengajuan Izin
                 </a>
 
                 <a href="{{ route('coming-soon') }}"
@@ -321,6 +361,17 @@
         }
     </style>
     @RegisterServiceWorkerScript
+    <script>
+        window.addEventListener('swal', event => {
+            const data = event.detail[0];
+            Swal.fire({
+                title: data.title,
+                text: data.text,
+                icon: data.icon,
+                confirmButtonColor: '#4f46e5',
+            });
+        });
+    </script>
 </body>
 
 </html>

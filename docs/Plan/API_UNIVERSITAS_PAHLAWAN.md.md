@@ -1,55 +1,61 @@
 # API_UNIVERSITAS_PAHLAWAN.md
 
-# Dokumentasi API — Universitas Pahlawan Tuanku Tambusai
+# Dokumentasi API Sistem Informasi Akademik
 
-> **Untuk AI Coding Agent:**
-> File ini adalah referensi lengkap untuk mengintegrasikan sistem dengan API Universitas Pahlawan.
-> Baca seluruh dokumen sebelum menulis kode apapun yang berhubungan dengan API ini.
-> Semua endpoint, parameter, dan contoh respons sudah tersedia di sini.
+# Universitas Pahlawan Tuanku Tambusai
 
----
-
-## 📌 INFORMASI UMUM API
-
-| Properti             | Nilai                                              |
-| -------------------- | -------------------------------------------------- |
-| Base URL             | `https://sains.universitaspahlawan.ac.id/api`      |
-| Format Data          | JSON                                               |
-| Autentikasi          | JWT Bearer Token (didapat dari endpoint `/login`)  |
-| Protokol             | HTTPS                                              |
-| Default Test Account | Username: `1855201011` / Password: (sesuai sistem) |
+> **Untuk AI Coding Agent:** Baca seluruh file ini sebelum mengintegrasikan API apapun.
+> File ini adalah referensi lengkap seluruh endpoint API SAINS Universitas Pahlawan.
+> Base URL, parameter, header, dan contoh respons WAJIB diikuti persis seperti yang tertulis.
 
 ---
 
-## 🔑 AUTENTIKASI
+## 🌐 INFORMASI DASAR
 
-### Alur Autentikasi (Authentication Flow)
+| Properti         | Nilai                                               |
+| ---------------- | --------------------------------------------------- |
+| Nama Sistem      | SAINS — Sistem Akademik Informasi Nasional Satu     |
+| Base URL         | `https://sains.universitaspahlawan.ac.id/api`       |
+| Protokol         | HTTPS (beberapa endpoint masih HTTP — ikuti persis) |
+| Format Data      | JSON                                                |
+| Autentikasi      | JWT Bearer Token (diperoleh dari endpoint `/login`) |
+| Default Akun Dev | Username: `1855201011`                              |
 
+> **Catatan untuk AI:**
+>
+> - Semua request ke endpoint yang membutuhkan autentikasi HARUS menyertakan header `Authorization: Bearer {token}`.
+> - Token diperoleh dari endpoint `/login` dan bersifat sementara (ada waktu kadaluarsa / `exp`).
+> - Gunakan akun default `1855201011` untuk keperluan pengembangan dan pengujian master data.
+
+---
+
+## 🔐 AUTENTIKASI
+
+### 1. Login
+
+Endpoint untuk mendapatkan JWT token. Token ini digunakan di semua request yang memerlukan autentikasi.
+
+| Properti     | Nilai                                                |
+| ------------ | ---------------------------------------------------- |
+| Method       | `POST`                                               |
+| URL          | `https://sains.universitaspahlawan.ac.id/api/login`  |
+| Content-Type | `application/x-www-form-urlencoded` atau `form-data` |
+| Auth         | Tidak diperlukan                                     |
+
+**Parameter Request:**
+
+| Parameter  | Tipe   | Wajib | Keterangan        |
+| ---------- | ------ | ----- | ----------------- |
+| `username` | string | YES   | NIM / NIDN / NIP  |
+| `password` | string | YES   | Password pengguna |
+
+**Contoh Request (cURL):**
+
+```bash
+curl -X POST https://sains.universitaspahlawan.ac.id/api/login \
+  -d "username=1855201011" \
+  -d "password=PASSWORD_ANDA"
 ```
-1. POST /login  →  Dapatkan JWT Token
-2. Cek field "role" pada respons login (mahasiswa / dosen / pegawai)
-3. Gunakan token sebagai Bearer Token di header Authorization untuk request selanjutnya
-4. Panggil endpoint profil sesuai role untuk mendapatkan data lengkap pengguna
-```
-
----
-
-## 📋 DAFTAR ENDPOINT
-
-### 1. LOGIN
-
-| Properti      | Nilai                                               |
-| ------------- | --------------------------------------------------- |
-| Method        | `POST`                                              |
-| URL           | `https://sains.universitaspahlawan.ac.id/api/login` |
-| Auth Required | ❌ Tidak                                            |
-
-**Parameter Request (Body / Form Data):**
-
-| Parameter  | Tipe   | Wajib | Keterangan       |
-| ---------- | ------ | ----- | ---------------- |
-| `username` | string | ✅ Ya | NIM / NIDN / NIP |
-| `password` | string | ✅ Ya | Password akun    |
 
 **Contoh Respons Sukses (`200 OK`):**
 
@@ -61,42 +67,57 @@
     "username": "1855201011",
     "role": "mahasiswa",
     "email": "",
-    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9..."
+    "token": "eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiIsImp0aSI6IjRmMWcyM2ExMmFhIn0..."
 }
 ```
 
 **Penjelasan Field Respons:**
 
-| Field       | Tipe    | Keterangan                                                        |
-| ----------- | ------- | ----------------------------------------------------------------- |
-| `isSuccess` | integer | Kode status: `200` = berhasil                                     |
-| `message`   | string  | Pesan hasil login                                                 |
-| `id`        | integer | ID internal pengguna dalam sistem                                 |
-| `username`  | string  | Username yang digunakan login (NIM / NIDN / NIP)                  |
-| `role`      | string  | Peran pengguna: `mahasiswa` / `dosen` / `pegawai`                 |
-| `email`     | string  | Email pengguna (bisa kosong)                                      |
-| `token`     | string  | JWT Token — simpan dan gunakan untuk semua request terautentikasi |
+| Field       | Tipe    | Keterangan                                                  |
+| ----------- | ------- | ----------------------------------------------------------- |
+| `isSuccess` | integer | Kode status HTTP (`200` = berhasil)                         |
+| `message`   | string  | Pesan hasil login                                           |
+| `id`        | integer | ID unik pengguna di database                                |
+| `username`  | string  | Username yang digunakan login (NIM / NIDN / NIP)            |
+| `role`      | string  | Peran pengguna: `mahasiswa`, `dosen`, atau `pegawai`        |
+| `email`     | string  | Email pengguna (bisa kosong string `""`)                    |
+| `token`     | string  | JWT Bearer Token — simpan dan gunakan di request berikutnya |
 
-> **⚠️ Catatan untuk AI:**
-> Setelah login, cek nilai `role` untuk menentukan endpoint profil mana yang harus dipanggil berikutnya.
-> Token JWT harus disimpan dan dikirim sebagai `Authorization: Bearer {token}` pada request yang membutuhkan autentikasi.
+> **Catatan untuk AI:**
+>
+> - Setelah login, simpan nilai `token` dan `role` dari respons.
+> - Gunakan `role` untuk menentukan endpoint profil yang tepat (lihat Bagian 2).
+> - Token JWT mengandung claim `exp` (expiration time) — handle token expired dengan re-login.
 
 ---
 
-### 2. PROFIL MAHASISWA
+## 👤 DATA PROFIL PENGGUNA
 
-| Properti       | Nilai                                                                      |
-| -------------- | -------------------------------------------------------------------------- |
-| Method         | `GET`                                                                      |
-| URL            | `http://sains.universitaspahlawan.ac.id/api/mahasiswa?username={username}` |
-| Auth Required  | ✅ Ya (Bearer Token)                                                       |
-| Digunakan Saat | `role` dari login = `"mahasiswa"`                                          |
+Setelah login, gunakan nilai `role` dari respons login untuk memanggil endpoint profil yang sesuai.
+
+> **Logika pemilihan endpoint untuk AI:**
+>
+> ```
+> if role == "mahasiswa"  →  GET /api/mahasiswa?username={username}
+> if role == "dosen"      →  GET /api/dosen?username={username}
+> if role == "pegawai"    →  GET /api/pegawai?username={username}
+> ```
+
+---
+
+### 2. Profil Mahasiswa
+
+| Properti | Nilai                                                                      |
+| -------- | -------------------------------------------------------------------------- |
+| Method   | `GET`                                                                      |
+| URL      | `http://sains.universitaspahlawan.ac.id/api/mahasiswa?username={username}` |
+| Auth     | Bearer Token (dari login)                                                  |
 
 **Parameter Query:**
 
-| Parameter  | Tipe   | Wajib | Keterangan                 |
-| ---------- | ------ | ----- | -------------------------- |
-| `username` | string | ✅ Ya | NIM mahasiswa (dari login) |
+| Parameter  | Tipe   | Wajib | Keterangan                      |
+| ---------- | ------ | ----- | ------------------------------- |
+| `username` | string | YES   | NIM mahasiswa yang sedang login |
 
 **Contoh Respons Sukses:**
 
@@ -117,35 +138,31 @@
 
 **Penjelasan Field `data`:**
 
-| Field      | Tipe           | Keterangan                                        |
-| ---------- | -------------- | ------------------------------------------------- |
-| `nim`      | string         | Nomor Induk Mahasiswa                             |
-| `nama`     | string         | Nama lengkap mahasiswa (huruf kapital)            |
-| `semester` | integer / null | Semester aktif saat ini (bisa `null`)             |
-| `status`   | string / null  | Status mahasiswa: aktif, cuti, dll. (bisa `null`) |
-| `prodi`    | string         | Nama program studi mahasiswa                      |
-| `fakultas` | string         | Nama fakultas mahasiswa                           |
-| `sks`      | integer / null | Total SKS yang telah ditempuh (bisa `null`)       |
+| Field      | Tipe    | Nullable | Keterangan                             |
+| ---------- | ------- | -------- | -------------------------------------- |
+| `nim`      | string  | NO       | Nomor Induk Mahasiswa                  |
+| `nama`     | string  | NO       | Nama lengkap mahasiswa (huruf kapital) |
+| `semester` | integer | YES      | Semester aktif saat ini                |
+| `status`   | string  | YES      | Status akademik (aktif, cuti, dll.)    |
+| `prodi`    | string  | NO       | Nama program studi                     |
+| `fakultas` | string  | NO       | Nama fakultas                          |
+| `sks`      | integer | YES      | Total SKS yang telah ditempuh          |
 
 ---
 
-### 3. PROFIL DOSEN
+### 3. Profil Dosen
 
-| Properti       | Nilai                                                                  |
-| -------------- | ---------------------------------------------------------------------- |
-| Method         | `GET`                                                                  |
-| URL            | `http://sains.universitaspahlawan.ac.id/api/dosen?username={username}` |
-| Auth Required  | ✅ Ya (Bearer Token)                                                   |
-| Digunakan Saat | `role` dari login = `"dosen"`                                          |
-
-> **⚠️ Catatan untuk AI:** Perhatikan bahwa URL asli tidak memiliki tanda `=` setelah `username`
-> (`?username{username}`). Saat implementasi, gunakan format yang benar: `?username={username}`.
+| Properti | Nilai                                                                  |
+| -------- | ---------------------------------------------------------------------- |
+| Method   | `GET`                                                                  |
+| URL      | `http://sains.universitaspahlawan.ac.id/api/dosen?username={username}` |
+| Auth     | Bearer Token (dari login)                                              |
 
 **Parameter Query:**
 
-| Parameter  | Tipe   | Wajib | Keterangan              |
-| ---------- | ------ | ----- | ----------------------- |
-| `username` | string | ✅ Ya | NIDN dosen (dari login) |
+| Parameter  | Tipe   | Wajib | Keterangan            |
+| ---------- | ------ | ----- | --------------------- |
+| `username` | string | YES   | NIDN dosen yang login |
 
 **Contoh Respons Sukses:**
 
@@ -163,32 +180,38 @@
 
 **Penjelasan Field `data`:**
 
-| Field      | Tipe   | Keterangan                                                       |
-| ---------- | ------ | ---------------------------------------------------------------- |
-| `nidn`     | string | Nomor Induk Dosen Nasional                                       |
-| `nama`     | string | Nama lengkap dosen beserta gelar akademik                        |
-| `prodi`    | string | Nama program studi tempat dosen mengajar                         |
-| `fakutlas` | string | Nama fakultas (**perhatikan typo**: `fakutlas` bukan `fakultas`) |
+| Field      | Tipe   | Nullable | Keterangan                                                                     |
+| ---------- | ------ | -------- | ------------------------------------------------------------------------------ |
+| `nidn`     | string | NO       | Nomor Induk Dosen Nasional                                                     |
+| `nama`     | string | NO       | Nama lengkap beserta gelar akademik                                            |
+| `prodi`    | string | NO       | Nama program studi tempat dosen mengajar                                       |
+| `fakutlas` | string | NO       | ⚠️ **TYPO di API** — key-nya `fakutlas` bukan `fakultas`. Baca dengan key ini. |
 
-> **⚠️ Catatan untuk AI:** Field nama fakultas di endpoint ini menggunakan key `fakutlas` (typo dari `fakultas`).
-> Pastikan kode membaca key `fakutlas`, bukan `fakultas`, agar tidak terjadi `undefined`.
+> **Catatan untuk AI tentang typo:**
+>
+> ```php
+> // PHP — baca dari key yang salah eja
+> $fakultas = $data['fakutlas'];
+>
+> // JavaScript
+> const fakultas = data.fakutlas;
+> ```
 
 ---
 
-### 4. PROFIL PEGAWAI
+### 4. Profil Pegawai
 
-| Properti       | Nilai                                                                    |
-| -------------- | ------------------------------------------------------------------------ |
-| Method         | `GET`                                                                    |
-| URL            | `http://sains.universitaspahlawan.ac.id/api/pegawai?username={username}` |
-| Auth Required  | ✅ Ya (Bearer Token)                                                     |
-| Digunakan Saat | `role` dari login = `"pegawai"`                                          |
+| Properti | Nilai                                                                    |
+| -------- | ------------------------------------------------------------------------ |
+| Method   | `GET`                                                                    |
+| URL      | `http://sains.universitaspahlawan.ac.id/api/pegawai?username={username}` |
+| Auth     | Bearer Token (dari login)                                                |
 
 **Parameter Query:**
 
-| Parameter  | Tipe   | Wajib | Keterangan               |
-| ---------- | ------ | ----- | ------------------------ |
-| `username` | string | ✅ Ya | NIP pegawai (dari login) |
+| Parameter  | Tipe   | Wajib | Keterangan             |
+| ---------- | ------ | ----- | ---------------------- |
+| `username` | string | YES   | NIP pegawai yang login |
 
 **Contoh Respons Sukses:**
 
@@ -208,24 +231,41 @@
 
 **Penjelasan Field `data`:**
 
-| Field                | Tipe          | Keterangan                                   |
-| -------------------- | ------------- | -------------------------------------------- |
-| `nip`                | string        | Nomor Induk Pegawai                          |
-| `nama`               | string        | Nama lengkap pegawai                         |
-| `jabatan_struktural` | string / null | Jabatan struktural dalam organisasi          |
-| `jabatan_fungsional` | string / null | Jabatan fungsional (bisa `null`)             |
-| `devisi`             | string        | Divisi tempat pegawai bertugas (bisa kosong) |
-| `unit_kerja`         | string        | Unit kerja pegawai (contoh: `"Rektorat"`)    |
+| Field                | Tipe   | Nullable | Keterangan                                                                 |
+| -------------------- | ------ | -------- | -------------------------------------------------------------------------- |
+| `nip`                | string | NO       | Nomor Induk Pegawai                                                        |
+| `nama`               | string | NO       | Nama lengkap pegawai                                                       |
+| `jabatan_struktural` | string | YES      | Jabatan struktural                                                         |
+| `jabatan_fungsional` | string | YES      | Jabatan fungsional                                                         |
+| `devisi`             | string | NO       | ⚠️ **TYPO di API** — key-nya `devisi` bukan `divisi`. Baca dengan key ini. |
+| `unit_kerja`         | string | NO       | Unit kerja atau departemen pegawai                                         |
+
+> **Catatan untuk AI tentang typo:**
+>
+> ```php
+> // PHP
+> $divisi = $data['devisi'];
+>
+> // JavaScript
+> const divisi = data.devisi;
+> ```
 
 ---
 
-### 5. DAFTAR FAKULTAS
+## 🏫 MASTER DATA
 
-| Properti      | Nilai                                                  |
-| ------------- | ------------------------------------------------------ |
-| Method        | `GET`                                                  |
-| URL           | `https://sains.universitaspahlawan.ac.id/api/fakultas` |
-| Auth Required | ✅ Ya (Bearer Token — gunakan token dari login)        |
+> Semua endpoint master data memerlukan autentikasi.
+> Untuk pengembangan, gunakan token dari akun default: `username=1855201011`.
+
+---
+
+### 5. Daftar Fakultas
+
+| Properti | Nilai                                                  |
+| -------- | ------------------------------------------------------ |
+| Method   | `GET`                                                  |
+| URL      | `https://sains.universitaspahlawan.ac.id/api/fakultas` |
+| Auth     | Bearer Token                                           |
 
 **Contoh Respons Sukses:**
 
@@ -236,31 +276,27 @@
         {
             "id_sms": "FAI",
             "nm_lemb": "FAKULTAS AGAMA ISLAM"
-        },
-        {
-            "id_sms": "FT",
-            "nm_lemb": "FAKULTAS TEKNIK"
         }
     ]
 }
 ```
 
-**Penjelasan Field `data[]`:**
+**Penjelasan Field:**
 
-| Field     | Tipe   | Keterangan                                                     |
-| --------- | ------ | -------------------------------------------------------------- |
-| `id_sms`  | string | Kode unik fakultas (digunakan sebagai filter di endpoint lain) |
-| `nm_lemb` | string | Nama lengkap fakultas                                          |
+| Field     | Tipe   | Keterangan                                                |
+| --------- | ------ | --------------------------------------------------------- |
+| `id_sms`  | string | Kode unik fakultas — digunakan sebagai filter di API lain |
+| `nm_lemb` | string | Nama lengkap fakultas                                     |
 
 ---
 
-### 6. DAFTAR PROGRAM STUDI (SEMUA)
+### 6. Daftar Program Studi (Semua)
 
-| Properti      | Nilai                                               |
-| ------------- | --------------------------------------------------- |
-| Method        | `GET`                                               |
-| URL           | `https://sains.universitaspahlawan.ac.id/api/prodi` |
-| Auth Required | ✅ Ya (Bearer Token)                                |
+| Properti | Nilai                                               |
+| -------- | --------------------------------------------------- |
+| Method   | `GET`                                               |
+| URL      | `https://sains.universitaspahlawan.ac.id/api/prodi` |
+| Auth     | Bearer Token                                        |
 
 **Contoh Respons Sukses:**
 
@@ -277,24 +313,53 @@
 }
 ```
 
-**Penjelasan Field `data[]`:**
+**Penjelasan Field:**
 
-| Field          | Tipe   | Keterangan                                               |
-| -------------- | ------ | -------------------------------------------------------- |
-| `id_sms`       | string | Kode unik program studi                                  |
-| `nm_lemb`      | string | Nama program studi                                       |
-| `id_induk_sms` | string | Kode fakultas induk (merujuk ke `id_sms` di `/fakultas`) |
+| Field          | Tipe   | Keterangan                                                        |
+| -------------- | ------ | ----------------------------------------------------------------- |
+| `id_sms`       | string | Kode unik program studi                                           |
+| `nm_lemb`      | string | Nama program studi                                                |
+| `id_induk_sms` | string | Kode fakultas induk — merujuk ke `id_sms` di endpoint `/fakultas` |
 
-**Mapping Jenjang Pendidikan Berdasarkan `id_sms`:**
+**Mapping Jenjang Pendidikan berdasarkan `id_sms`:**
 
-> Gunakan mapping berikut untuk menentukan jenjang studi dari kode program studi.
+> **Catatan untuk AI:** API tidak mengembalikan jenjang secara langsung.
+> Gunakan mapping berikut di sisi aplikasi untuk menentukan jenjang dari kode prodi.
+
+| `id_sms` | Jenjang |
+| -------- | ------- |
+| `86122`  | S2      |
+| `46201`  | S1      |
+| `61209`  | S1      |
+| `60206`  | S1      |
+| `13211`  | S1      |
+| `74201`  | S1      |
+| `14201`  | S1      |
+| `15201`  | S1      |
+| `13201`  | S1      |
+| `94202`  | S1      |
+| `88203`  | S1      |
+| `86207`  | S1      |
+| `86206`  | S1      |
+| `85201`  | S1      |
+| `84202`  | S1      |
+| `61212`  | S1      |
+| `54231`  | S1      |
+| `26201`  | S1      |
+| `55201`  | S1      |
+| `22201`  | S1      |
+| `15901`  | Profesi |
+| `86906`  | Profesi |
+| `14901`  | Profesi |
+| `15301`  | D4      |
+| `15401`  | D3      |
+| `14401`  | D3      |
+
+**Contoh Implementasi (PHP):**
 
 ```php
 $mappingJenjang = [
-    // S2 (Strata 2 / Magister)
     '86122' => 'S2',
-
-    // S1 (Strata 1 / Sarjana)
     '46201' => 'S1',
     '61209' => 'S1',
     '60206' => 'S1',
@@ -314,36 +379,33 @@ $mappingJenjang = [
     '26201' => 'S1',
     '55201' => 'S1',
     '22201' => 'S1',
-
-    // Profesi
     '15901' => 'Profesi',
     '86906' => 'Profesi',
     '14901' => 'Profesi',
-
-    // D4 (Diploma 4)
     '15301' => 'D4',
-
-    // D3 (Diploma 3)
     '15401' => 'D3',
     '14401' => 'D3',
 ];
+
+// Penggunaan
+$jenjang = $mappingJenjang[$prodi['id_sms']] ?? 'Tidak Diketahui';
 ```
 
 ---
 
-### 7. PROGRAM STUDI BERDASARKAN FAKULTAS
+### 7. Program Studi Berdasarkan Fakultas
 
-| Properti      | Nilai                                                                          |
-| ------------- | ------------------------------------------------------------------------------ |
-| Method        | `GET`                                                                          |
-| URL           | `http://sains.universitaspahlawan.ac.id/api/prodifakultas?kodefakultas={kode}` |
-| Auth Required | ✅ Ya (Bearer Token)                                                           |
+| Properti | Nilai                                                                          |
+| -------- | ------------------------------------------------------------------------------ |
+| Method   | `GET`                                                                          |
+| URL      | `http://sains.universitaspahlawan.ac.id/api/prodifakultas?kodefakultas={kode}` |
+| Auth     | Bearer Token                                                                   |
 
 **Parameter Query:**
 
-| Parameter      | Tipe   | Wajib | Keterangan                                             |
-| -------------- | ------ | ----- | ------------------------------------------------------ |
-| `kodefakultas` | string | ✅ Ya | Kode fakultas dari field `id_sms` endpoint `/fakultas` |
+| Parameter      | Tipe   | Wajib | Keterangan                                         |
+| -------------- | ------ | ----- | -------------------------------------------------- |
+| `kodefakultas` | string | YES   | Kode fakultas — ambil dari `id_sms` di `/fakultas` |
 
 **Contoh Request:**
 
@@ -353,224 +415,165 @@ GET /api/prodifakultas?kodefakultas=FT
 
 ---
 
-### 8. LIST PEGAWAI
+## 📋 DATA LIST (PAGINATED)
 
-| Properti      | Nilai                                                             |
-| ------------- | ----------------------------------------------------------------- |
-| Method        | `GET`                                                             |
-| URL           | `http://sains.universitaspahlawan.ac.id/api/listpegawai?page={n}` |
-| Auth Required | ✅ Ya (Bearer Token)                                              |
-
-**Parameter Query:**
-
-| Parameter | Tipe    | Wajib | Default | Keterangan         |
-| --------- | ------- | ----- | ------- | ------------------ |
-| `page`    | integer | ✅ Ya | `1`     | Nomor halaman data |
-
-**Contoh Request:**
-
-```
-GET /api/listpegawai?page=1
-```
+> Semua endpoint list menggunakan pagination dengan parameter `page`.
+> Mulai dari `page=1` dan tambah nilai `page` hingga data kosong untuk mengambil semua data.
 
 ---
 
-### 9. LIST DOSEN
+### 8. List Pegawai
 
-| Properti      | Nilai                                                           |
-| ------------- | --------------------------------------------------------------- |
-| Method        | `GET`                                                           |
-| URL           | `http://sains.universitaspahlawan.ac.id/api/listdosen?page={n}` |
-| Auth Required | ✅ Ya (Bearer Token)                                            |
+| Properti | Nilai                                                             |
+| -------- | ----------------------------------------------------------------- |
+| Method   | `GET`                                                             |
+| URL      | `http://sains.universitaspahlawan.ac.id/api/listpegawai?page={n}` |
+| Auth     | Bearer Token                                                      |
 
 **Parameter Query:**
 
-| Parameter | Tipe    | Wajib | Default | Keterangan         |
-| --------- | ------- | ----- | ------- | ------------------ |
-| `page`    | integer | ✅ Ya | `1`     | Nomor halaman data |
-
-**Contoh Request:**
-
-```
-GET /api/listdosen?page=1
-```
+| Parameter | Tipe    | Wajib | Default | Keterangan    |
+| --------- | ------- | ----- | ------- | ------------- |
+| `page`    | integer | YES   | `1`     | Nomor halaman |
 
 ---
 
-### 10. LIST MAHASISWA
+### 9. List Dosen
 
-| Properti      | Nilai                                                      |
-| ------------- | ---------------------------------------------------------- |
-| Method        | `GET`                                                      |
-| URL           | `http://sains.universitaspahlawan.ac.id/api/listmahasiswa` |
-| Auth Required | ✅ Ya (Bearer Token)                                       |
+| Properti | Nilai                                                           |
+| -------- | --------------------------------------------------------------- |
+| Method   | `GET`                                                           |
+| URL      | `http://sains.universitaspahlawan.ac.id/api/listdosen?page={n}` |
+| Auth     | Bearer Token                                                    |
 
-Endpoint ini mendukung **3 mode pencarian** melalui kombinasi parameter query:
+**Parameter Query:**
 
-#### Mode A — Semua Mahasiswa (Paginasi)
+| Parameter | Tipe    | Wajib | Default | Keterangan    |
+| --------- | ------- | ----- | ------- | ------------- |
+| `page`    | integer | YES   | `1`     | Nomor halaman |
+
+---
+
+### 10. List Mahasiswa
+
+Endpoint ini mendukung tiga mode. Pilih mode berdasarkan kebutuhan:
+
+#### Mode A — Semua Mahasiswa (Paginated)
 
 ```
-GET /api/listmahasiswa?page=1
+GET /api/listmahasiswa?page={n}
 ```
 
-| Parameter | Tipe    | Keterangan         |
-| --------- | ------- | ------------------ |
-| `page`    | integer | Nomor halaman data |
+| Parameter | Tipe    | Wajib | Keterangan    |
+| --------- | ------- | ----- | ------------- |
+| `page`    | integer | YES   | Nomor halaman |
 
-#### Mode B — Filter Berdasarkan Angkatan
+**Contoh:** `GET /api/listmahasiswa?page=1`
+
+#### Mode B — Filter Angkatan + Halaman
 
 ```
-GET /api/listmahasiswa?angkatan=2024&page=2
+GET /api/listmahasiswa?angkatan={tahun}&page={n}
 ```
 
-| Parameter  | Tipe    | Keterangan                                      |
-| ---------- | ------- | ----------------------------------------------- |
-| `angkatan` | integer | Tahun angkatan (contoh: `2024`, `2023`, `2022`) |
-| `page`     | integer | Nomor halaman data                              |
+| Parameter  | Tipe    | Wajib | Keterangan                   |
+| ---------- | ------- | ----- | ---------------------------- |
+| `angkatan` | integer | YES   | Tahun masuk (contoh: `2024`) |
+| `page`     | integer | YES   | Nomor halaman                |
+
+**Contoh:** `GET /api/listmahasiswa?angkatan=2024&page=2`
 
 #### Mode C — Cari Berdasarkan NIM
 
 ```
-GET /api/listmahasiswa?nim={username}
+GET /api/listmahasiswa?nim={nim}
 ```
 
-| Parameter | Tipe   | Keterangan                                      |
-| --------- | ------ | ----------------------------------------------- |
-| `nim`     | string | NIM mahasiswa yang dicari (bisa partial search) |
+| Parameter | Tipe   | Wajib | Keterangan                |
+| --------- | ------ | ----- | ------------------------- |
+| `nim`     | string | YES   | NIM mahasiswa yang dicari |
+
+**Contoh:** `GET /api/listmahasiswa?nim=1855201011`
+
+> **Catatan untuk AI:**
+>
+> - Mode B dan Mode C tidak dapat digabung dalam satu request.
+> - Untuk mengambil semua data, gunakan Mode A dengan loop `page` mulai dari `1`.
+> - Hentikan loop saat respons `data` kosong atau `respon` bukan `"true"`.
 
 ---
 
-## 🔄 ALUR INTEGRASI LENGKAP (INTEGRATION FLOW)
+## 🔁 ALUR KERJA UMUM
 
-> Gunakan diagram alur berikut sebagai panduan implementasi dari awal hingga selesai.
+### Alur Login dan Ambil Profil
 
 ```
-┌─────────────────────────────────────────────────────────┐
-│                      MULAI LOGIN                        │
-└─────────────────────────┬───────────────────────────────┘
-                          │
-                          ▼
-              POST /api/login
-              { username, password }
-                          │
-                          ▼
-               Simpan: token, role, username
-                          │
-              ┌───────────┴────────────┐
-              │                        │
-        role = "mahasiswa"        role = "dosen"        role = "pegawai"
-              │                        │                       │
-              ▼                        ▼                       ▼
-  GET /api/mahasiswa         GET /api/dosen          GET /api/pegawai
-  ?username={username}       ?username={username}    ?username={username}
-              │                        │                       │
-              └───────────┬────────────┘                       │
-                          │◄──────────────────────────────────┘
-                          ▼
-              Data profil lengkap tersedia
-                          │
-                          ▼
-        (Opsional) Akses Master Data:
-        GET /api/fakultas
-        GET /api/prodi
-        GET /api/prodifakultas?kodefakultas={kode}
-        GET /api/listmahasiswa?page=1
-        GET /api/listdosen?page=1
-        GET /api/listpegawai?page=1
+STEP 1: POST /api/login dengan username + password
+        → Simpan: token, role, username dari respons
+
+STEP 2: Berdasarkan role:
+        mahasiswa → GET /api/mahasiswa?username={username}
+        dosen     → GET /api/dosen?username={username}
+        pegawai   → GET /api/pegawai?username={username}
+        → Simpan data profil pengguna
+
+STEP 3: Gunakan token di header semua request berikutnya:
+        Authorization: Bearer {token}
 ```
 
----
+### Alur Ambil Semua Data List (Looping Halaman)
 
-## 🛠️ PANDUAN IMPLEMENTASI UNTUK AI
-
-### Cara Mengirim Bearer Token
-
-```javascript
-// JavaScript / Fetch API
-const response = await fetch(
-    "https://sains.universitaspahlawan.ac.id/api/fakultas",
-    {
-        method: "GET",
-        headers: {
-            Authorization: `Bearer ${token}`,
-            "Content-Type": "application/json",
-        },
-    },
-);
+```
+page = 1
+LOOP:
+  GET /api/listmahasiswa?page={page}
+  JIKA data kosong atau respon != "true" → BERHENTI
+  Simpan data dari halaman ini
+  page = page + 1
 ```
 
-```php
-// PHP / Laravel Http Client
-$response = Http::withToken($token)
-    ->get('https://sains.universitaspahlawan.ac.id/api/fakultas');
-```
+### Contoh Header Authorization
 
-### Cara Menangani Respons Berdasarkan Role
-
-```php
-// Setelah login berhasil
-$role     = $loginResponse['role'];
-$username = $loginResponse['username'];
-$token    = $loginResponse['token'];
-
-$profileUrl = match($role) {
-    'mahasiswa' => "/api/mahasiswa?username={$username}",
-    'dosen'     => "/api/dosen?username={$username}",
-    'pegawai'   => "/api/pegawai?username={$username}",
-    default     => throw new \Exception("Role tidak dikenal: {$role}"),
-};
-
-$profile = Http::withToken($token)->get($baseUrl . $profileUrl)->json();
-```
-
-### Cara Mendapatkan Jenjang Program Studi
-
-```php
-// Gunakan mapping jenjang untuk menampilkan label yang benar
-function getJenjang(string $idSms): string {
-    $mapping = [
-        '86122' => 'S2',
-        '46201' => 'S1',
-        // ... (lihat mapping lengkap di bagian Endpoint /prodi)
-        '15401' => 'D3',
-        '14401' => 'D3',
-    ];
-
-    return $mapping[$idSms] ?? 'Tidak Diketahui';
-}
+```http
+GET /api/fakultas HTTP/1.1
+Host: sains.universitaspahlawan.ac.id
+Authorization: Bearer eyJ0eXAiOiJKV1Qi...
+Accept: application/json
 ```
 
 ---
 
-## ⚠️ CATATAN PENTING & KNOWN ISSUES
+## ⚠️ RINGKASAN CATATAN PENTING UNTUK AI
 
-| Issue                            | Keterangan                                                                                                  |
-| -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| Typo field `fakutlas`            | Endpoint `/dosen` mengembalikan `fakutlas` bukan `fakultas` — baca key yang salah tulis ini                 |
-| Typo URL dosen                   | URL asli tertulis `?username{username}` (tanpa `=`) — implementasi harus menggunakan `?username={username}` |
-| Field `null` di profil mahasiswa | `semester`, `status`, `sks` bisa bernilai `null` — tangani dengan null check                                |
-| Field `devisi` kosong            | Field `devisi` di profil pegawai bisa berupa string kosong `""` — bukan `null`                              |
-| HTTP vs HTTPS                    | Beberapa endpoint menggunakan `http://` (bukan `https://`) — sesuaikan dengan konfigurasi server            |
-| Token JWT ada masa berlaku (exp) | Token memiliki waktu kedaluwarsa — implementasi harus menangani token expired dan melakukan re-login        |
+| #   | Masalah                        | Detail                                                                      |
+| --- | ------------------------------ | --------------------------------------------------------------------------- |
+| 1   | Typo field dosen               | Key `fakutlas` (bukan `fakultas`) — baca persis dari JSON respons           |
+| 2   | Typo field pegawai             | Key `devisi` (bukan `divisi`) — baca persis dari JSON respons               |
+| 3   | Field nullable                 | `semester`, `sks`, `status`, `jabatan_struktural` dll. bisa bernilai `null` |
+| 4   | Token kadaluarsa               | Implementasikan re-login otomatis saat token expired                        |
+| 5   | Campuran HTTP dan HTTPS        | Beberapa endpoint menggunakan `http://` — ikuti URL persis di dokumentasi   |
+| 6   | Akun default hanya untuk dev   | `1855201011` tidak boleh digunakan di environment production                |
+| 7   | Mapping jenjang tidak dari API | Hitung jenjang di sisi aplikasi menggunakan tabel mapping `id_sms`          |
+| 8   | Pagination mulai dari 1        | Parameter `page` dimulai dari `1`, bukan `0`                                |
 
 ---
 
-## 📝 RINGKASAN SEMUA ENDPOINT
+## 📊 RINGKASAN SEMUA ENDPOINT
 
-| No  | Method | Endpoint                                   | Auth | Keterangan                      |
-| --- | ------ | ------------------------------------------ | ---- | ------------------------------- |
-| 1   | POST   | `/api/login`                               | ❌   | Login dan dapatkan JWT Token    |
-| 2   | GET    | `/api/mahasiswa?username={nim}`            | ✅   | Profil mahasiswa                |
-| 3   | GET    | `/api/dosen?username={nidn}`               | ✅   | Profil dosen                    |
-| 4   | GET    | `/api/pegawai?username={nip}`              | ✅   | Profil pegawai                  |
-| 5   | GET    | `/api/fakultas`                            | ✅   | Daftar semua fakultas           |
-| 6   | GET    | `/api/prodi`                               | ✅   | Daftar semua program studi      |
-| 7   | GET    | `/api/prodifakultas?kodefakultas={k}`      | ✅   | Prodi berdasarkan kode fakultas |
-| 8   | GET    | `/api/listpegawai?page={n}`                | ✅   | List pegawai dengan paginasi    |
-| 9   | GET    | `/api/listdosen?page={n}`                  | ✅   | List dosen dengan paginasi      |
-| 10  | GET    | `/api/listmahasiswa?page={n}`              | ✅   | List mahasiswa dengan paginasi  |
-| 11  | GET    | `/api/listmahasiswa?angkatan={t}&page={n}` | ✅   | List mahasiswa per angkatan     |
-| 12  | GET    | `/api/listmahasiswa?nim={nim}`             | ✅   | Cari mahasiswa berdasarkan NIM  |
+| No  | Nama                      | Method | Endpoint                                       | Auth  |
+| --- | ------------------------- | ------ | ---------------------------------------------- | ----- |
+| 1   | Login                     | POST   | `/api/login`                                   | Tidak |
+| 2   | Profil Mahasiswa          | GET    | `/api/mahasiswa?username={nim}`                | Token |
+| 3   | Profil Dosen              | GET    | `/api/dosen?username={nidn}`                   | Token |
+| 4   | Profil Pegawai            | GET    | `/api/pegawai?username={nip}`                  | Token |
+| 5   | Daftar Fakultas           | GET    | `/api/fakultas`                                | Token |
+| 6   | Daftar Semua Prodi        | GET    | `/api/prodi`                                   | Token |
+| 7   | Prodi per Fakultas        | GET    | `/api/prodifakultas?kodefakultas={kode}`       | Token |
+| 8   | List Pegawai              | GET    | `/api/listpegawai?page={n}`                    | Token |
+| 9   | List Dosen                | GET    | `/api/listdosen?page={n}`                      | Token |
+| 10  | List Mahasiswa (Semua)    | GET    | `/api/listmahasiswa?page={n}`                  | Token |
+| 11  | List Mahasiswa (Angkatan) | GET    | `/api/listmahasiswa?angkatan={tahun}&page={n}` | Token |
+| 12  | Cari Mahasiswa by NIM     | GET    | `/api/listmahasiswa?nim={nim}`                 | Token |
 
 ---
 
