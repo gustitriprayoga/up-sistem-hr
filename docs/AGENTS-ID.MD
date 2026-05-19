@@ -271,7 +271,10 @@ Jika AI tidak yakin dengan pendekatan yang benar, pilih pendekatan yang **paling
 
 ---
 
-Notes : selalu push ke github untuk program yang sudah jadi dan berjalan dengan beberapa keterangan seperti contoh :
+Notes :
+
+- Selalu Lakukan Pengecekan Apakah fitur yang akan dibuat apakah sudah ada atau belum di plan
+- selalu push ke github untuk program yang sudah jadi dan berjalan dengan beberapa keterangan seperti contoh :
 
 Update: Penambahanan Sistem Absensi
 Add: Fitur Tambahan

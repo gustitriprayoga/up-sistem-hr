@@ -341,6 +341,23 @@
                             accuracy: position.coords.accuracy
                         };
                         console.log("✅ GPS berhasil diambil:", coords);
+                        
+                        // Validasi accuracy - tolak jika terlalu buruk
+                        const MAX_ACCURACY = 1000; // meter
+                        if (coords.accuracy > MAX_ACCURACY) {
+                            console.warn("⚠️ Accuracy GPS terlalu buruk:", coords.accuracy, "meter");
+                            reject(new Error(
+                                `Akurasi GPS terlalu rendah (${Math.round(coords.accuracy)} meter). ` +
+                                `Untuk absensi yang akurat, diperlukan akurasi minimal ${MAX_ACCURACY} meter. ` +
+                                `\n\nSaran:\n` +
+                                `• Pindah ke area outdoor atau dekat jendela\n` +
+                                `• Aktifkan "High Accuracy" mode di pengaturan lokasi\n` +
+                                `• Gunakan smartphone dengan GPS (bukan laptop/desktop)\n` +
+                                `• Tunggu beberapa saat hingga GPS mendapat sinyal yang lebih baik`
+                            ));
+                            return;
+                        }
+                        
                         resolve(coords);
                     },
                     (error) => {
@@ -349,7 +366,7 @@
                     },
                     {
                         enableHighAccuracy: true,
-                        timeout: 10000,
+                        timeout: 15000, // Increase timeout to 15s for better GPS lock
                         maximumAge: 0
                     }
                 );
@@ -371,26 +388,48 @@
                 // Tunggu GPS selesai diambil
                 const coords = await window.getGPSCoordinates();
                 
-                // Set koordinat ke Livewire
-                $wire.set("latitude", coords.latitude);
-                $wire.set("longitude", coords.longitude);
+                console.log("📍 Koordinat GPS yang akan dikirim:", coords);
+                console.log("   Latitude:", coords.latitude);
+                console.log("   Longitude:", coords.longitude);
+                console.log("   Accuracy:", coords.accuracy, "meter");
+                
+                // Validasi koordinat tidak boleh 0,0
+                if (coords.latitude === 0 && coords.longitude === 0) {
+                    throw new Error("Koordinat GPS tidak valid (0,0)");
+                }
+                
+                // Set koordinat ke Livewire property
+                await $wire.set("latitude", coords.latitude);
+                await $wire.set("longitude", coords.longitude);
+                
+                // Verifikasi koordinat sudah ter-set dengan benar
+                const verifyLat = $wire.get("latitude");
+                const verifyLon = $wire.get("longitude");
+                console.log("✅ Verifikasi koordinat di Livewire:");
+                console.log("   Latitude:", verifyLat);
+                console.log("   Longitude:", verifyLon);
+                
+                if (verifyLat !== coords.latitude || verifyLon !== coords.longitude) {
+                    console.error("❌ Koordinat tidak ter-update dengan benar!");
+                    console.error("   Expected:", coords.latitude, coords.longitude);
+                    console.error("   Got:", verifyLat, verifyLon);
+                    throw new Error("Koordinat tidak ter-update dengan benar di Livewire");
+                }
                 
                 // Update button text
                 btnText.innerHTML = '📍 Memproses presensi...';
-                
-                // Tunggu sebentar untuk memastikan Livewire sudah update
-                await new Promise(resolve => setTimeout(resolve, 300));
                 
                 // Panggil method Livewire
                 await $wire.call("clockIn");
                 
             } catch (error) {
-                console.error("Error saat clock in:", error);
+                console.error("❌ Error saat clock in:", error);
                 
                 let errorMsg = "Gagal mendapatkan lokasi GPS. Pastikan GPS aktif dan izin lokasi diberikan.";
                 if (error.code === 1) errorMsg = "Izin lokasi ditolak. Silakan aktifkan izin lokasi di browser Anda.";
                 if (error.code === 2) errorMsg = "Lokasi tidak tersedia. Pastikan GPS perangkat Anda aktif.";
                 if (error.code === 3) errorMsg = "Waktu pengambilan lokasi habis. Silakan coba lagi.";
+                if (error.message) errorMsg = error.message;
                 
                 Swal.fire({
                     title: "Gagal Mengambil Lokasi!",
@@ -420,26 +459,48 @@
                 // Tunggu GPS selesai diambil
                 const coords = await window.getGPSCoordinates();
                 
-                // Set koordinat ke Livewire
-                $wire.set("latitude", coords.latitude);
-                $wire.set("longitude", coords.longitude);
+                console.log("📍 Koordinat GPS yang akan dikirim (Clock Out):", coords);
+                console.log("   Latitude:", coords.latitude);
+                console.log("   Longitude:", coords.longitude);
+                console.log("   Accuracy:", coords.accuracy, "meter");
+                
+                // Validasi koordinat tidak boleh 0,0
+                if (coords.latitude === 0 && coords.longitude === 0) {
+                    throw new Error("Koordinat GPS tidak valid (0,0)");
+                }
+                
+                // Set koordinat ke Livewire property
+                await $wire.set("latitude", coords.latitude);
+                await $wire.set("longitude", coords.longitude);
+                
+                // Verifikasi koordinat sudah ter-set dengan benar
+                const verifyLat = $wire.get("latitude");
+                const verifyLon = $wire.get("longitude");
+                console.log("✅ Verifikasi koordinat di Livewire:");
+                console.log("   Latitude:", verifyLat);
+                console.log("   Longitude:", verifyLon);
+                
+                if (verifyLat !== coords.latitude || verifyLon !== coords.longitude) {
+                    console.error("❌ Koordinat tidak ter-update dengan benar!");
+                    console.error("   Expected:", coords.latitude, coords.longitude);
+                    console.error("   Got:", verifyLat, verifyLon);
+                    throw new Error("Koordinat tidak ter-update dengan benar di Livewire");
+                }
                 
                 // Update button text
                 btnText.innerHTML = '📍 Memproses presensi...';
-                
-                // Tunggu sebentar untuk memastikan Livewire sudah update
-                await new Promise(resolve => setTimeout(resolve, 300));
                 
                 // Panggil method Livewire
                 await $wire.call("clockOut");
                 
             } catch (error) {
-                console.error("Error saat clock out:", error);
+                console.error("❌ Error saat clock out:", error);
                 
                 let errorMsg = "Gagal mendapatkan lokasi GPS. Pastikan GPS aktif dan izin lokasi diberikan.";
                 if (error.code === 1) errorMsg = "Izin lokasi ditolak. Silakan aktifkan izin lokasi di browser Anda.";
                 if (error.code === 2) errorMsg = "Lokasi tidak tersedia. Pastikan GPS perangkat Anda aktif.";
                 if (error.code === 3) errorMsg = "Waktu pengambilan lokasi habis. Silakan coba lagi.";
+                if (error.message) errorMsg = error.message;
                 
                 Swal.fire({
                     title: "Gagal Mengambil Lokasi!",
