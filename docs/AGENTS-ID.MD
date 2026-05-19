@@ -1,4 +1,5 @@
 # Panduan Enterprise AI Development
+
 # Arsitektur Laravel 13 + Livewire v3
 
 > **Untuk AI Coding Agent:** Baca seluruh file ini sebelum menghasilkan kode apapun.
@@ -9,22 +10,22 @@
 
 ## 📌 INFORMASI PROYEK
 
-| Properti        | Nilai                        |
-| --------------- | ---------------------------- |
-| Nama Proyek     | [NAMA_PROYEK_ANDA]           |
-| Framework       | Laravel 13                   |
-| Frontend        | Livewire v3                  |
-| Styling         | TailwindCSS                  |
-| JavaScript      | AlpineJS                     |
-| Database        | MySQL / PostgreSQL            |
-| Cache           | Redis                        |
-| Queue           | Redis                        |
-| Realtime        | Laravel Reverb               |
-| Autentikasi     | Laravel Breeze / Jetstream   |
-| Izin Akses      | Spatie Laravel Permission    |
-| Testing         | PestPHP                      |
-| Deployment      | Docker                       |
-| Arsitektur      | Clean Architecture           |
+| Properti    | Nilai                      |
+| ----------- | -------------------------- |
+| Nama Proyek | [NAMA_PROYEK_ANDA]         |
+| Framework   | Laravel 13                 |
+| Frontend    | Livewire v3                |
+| Styling     | TailwindCSS                |
+| JavaScript  | AlpineJS                   |
+| Database    | MySQL / PostgreSQL         |
+| Cache       | Redis                      |
+| Queue       | Redis                      |
+| Realtime    | Laravel Reverb             |
+| Autentikasi | Laravel Breeze / Jetstream |
+| Izin Akses  | Spatie Laravel Permission  |
+| Testing     | PestPHP                    |
+| Deployment  | Docker                     |
+| Arsitektur  | Clean Architecture         |
 
 ---
 
@@ -47,19 +48,19 @@ File `AGENTS.md` adalah **rulebook utama** yang mengatur:
 
 Sistem yang dibangun HARUS memenuhi kriteria berikut:
 
-| Prinsip           | Penjelasan Singkat                                              |
-| ----------------- | --------------------------------------------------------------- |
-| Scalable          | Mampu menangani pertumbuhan pengguna dan data                   |
-| Secure            | Terlindungi dari serangan umum (XSS, SQL Injection, CSRF, dll.) |
-| Maintainable      | Mudah dipahami dan dimodifikasi oleh developer lain             |
-| Modular           | Komponen dapat dipakai ulang dan diganti secara independen      |
-| Reusable          | Kode tidak duplikat; gunakan abstraksi yang tepat               |
-| Testable          | Setiap unit logika dapat diuji secara otomatis                  |
-| High Performance  | Respons cepat; query dan resource dioptimalkan                  |
-| Enterprise Ready  | Siap untuk skala bisnis besar dengan SLA tinggi                 |
-| API Ready         | Mendukung integrasi eksternal via RESTful API                   |
-| Mobile Friendly   | Tampilan responsif di semua ukuran layar                        |
-| SEO Friendly      | Struktur URL, meta tag, dan konten mendukung indeksasi mesin pencari |
+| Prinsip          | Penjelasan Singkat                                                   |
+| ---------------- | -------------------------------------------------------------------- |
+| Scalable         | Mampu menangani pertumbuhan pengguna dan data                        |
+| Secure           | Terlindungi dari serangan umum (XSS, SQL Injection, CSRF, dll.)      |
+| Maintainable     | Mudah dipahami dan dimodifikasi oleh developer lain                  |
+| Modular          | Komponen dapat dipakai ulang dan diganti secara independen           |
+| Reusable         | Kode tidak duplikat; gunakan abstraksi yang tepat                    |
+| Testable         | Setiap unit logika dapat diuji secara otomatis                       |
+| High Performance | Respons cepat; query dan resource dioptimalkan                       |
+| Enterprise Ready | Siap untuk skala bisnis besar dengan SLA tinggi                      |
+| API Ready        | Mendukung integrasi eksternal via RESTful API                        |
+| Mobile Friendly  | Tampilan responsif di semua ukuran layar                             |
+| SEO Friendly     | Struktur URL, meta tag, dan konten mendukung indeksasi mesin pencari |
 
 ---
 
@@ -151,22 +152,22 @@ tests/                # Semua test (Feature, Unit, Livewire)
 
 > Jika AI melanggar aturan berikut, output dianggap **tidak valid** dan harus diulang.
 
-| Larangan                                         | Alasan                                                   |
-| ------------------------------------------------ | -------------------------------------------------------- |
-| Menaruh logika bisnis di Controller              | Melanggar Single Responsibility Principle                |
-| Menaruh logika bisnis di Blade/View              | View hanya untuk presentasi                              |
-| Logika berat di `render()` Livewire              | Menyebabkan re-render lambat dan query berulang          |
-| Menggunakan inline CSS                           | Melanggar standar TailwindCSS                            |
-| Menggunakan jQuery                               | Proyek menggunakan AlpineJS                              |
-| Hardcode URL                                     | URL bisa berubah; gunakan `route()`                      |
-| Hardcode nama role (misal `'admin'`)             | Gunakan konstanta Enum atau config                       |
-| Menggunakan raw SQL tanpa alasan jelas           | Gunakan Eloquent atau Query Builder                      |
-| Menggunakan `env()` di luar file `config/`       | Tidak aman di production; `env()` tidak di-cache         |
-| Membuat fat controller (controller gemuk)        | Pindahkan ke Service / Action                            |
-| Menduplikasi kode                                | Buat abstraksi yang dapat dipakai ulang                  |
-| Membuat N+1 query                                | Gunakan `with()` eager loading                           |
-| Melewati validasi input                          | Semua input harus divalidasi di server                   |
-| Hanya mengandalkan validasi client-side          | Client-side dapat di-bypass; validasi server wajib       |
+| Larangan                                   | Alasan                                             |
+| ------------------------------------------ | -------------------------------------------------- |
+| Menaruh logika bisnis di Controller        | Melanggar Single Responsibility Principle          |
+| Menaruh logika bisnis di Blade/View        | View hanya untuk presentasi                        |
+| Logika berat di `render()` Livewire        | Menyebabkan re-render lambat dan query berulang    |
+| Menggunakan inline CSS                     | Melanggar standar TailwindCSS                      |
+| Menggunakan jQuery                         | Proyek menggunakan AlpineJS                        |
+| Hardcode URL                               | URL bisa berubah; gunakan `route()`                |
+| Hardcode nama role (misal `'admin'`)       | Gunakan konstanta Enum atau config                 |
+| Menggunakan raw SQL tanpa alasan jelas     | Gunakan Eloquent atau Query Builder                |
+| Menggunakan `env()` di luar file `config/` | Tidak aman di production; `env()` tidak di-cache   |
+| Membuat fat controller (controller gemuk)  | Pindahkan ke Service / Action                      |
+| Menduplikasi kode                          | Buat abstraksi yang dapat dipakai ulang            |
+| Membuat N+1 query                          | Gunakan `with()` eager loading                     |
+| Melewati validasi input                    | Semua input harus divalidasi di server             |
+| Hanya mengandalkan validasi client-side    | Client-side dapat di-bypass; validasi server wajib |
 
 ---
 
@@ -191,13 +192,14 @@ tests/                # Semua test (Feature, Unit, Livewire)
 
 Gunakan **PestPHP** sebagai framework testing utama.
 
-| Jenis Test      | Cakupan                                                      |
-| --------------- | ------------------------------------------------------------ |
-| Feature Test    | Alur lengkap dari HTTP request hingga response               |
-| Unit Test       | Logika terisolasi di Service, DTO, Helper, dsb.              |
-| Livewire Test   | Interaksi komponen Livewire (event, action, validasi)        |
+| Jenis Test    | Cakupan                                               |
+| ------------- | ----------------------------------------------------- |
+| Feature Test  | Alur lengkap dari HTTP request hingga response        |
+| Unit Test     | Logika terisolasi di Service, DTO, Helper, dsb.       |
+| Livewire Test | Interaksi komponen Livewire (event, action, validasi) |
 
 Penamaan test harus deskriptif:
+
 ```php
 // ✅ Benar
 it('cannot create user without email');
@@ -227,11 +229,11 @@ it('works');
 
 > Semua aktivitas penting HARUS tercatat untuk audit dan debugging.
 
-| Jenis Log       | Deskripsi                                                    |
-| --------------- | ------------------------------------------------------------ |
-| Activity Log    | Catat aksi pengguna (siapa, apa, kapan, pada resource apa)   |
-| Security Log    | Catat percobaan login gagal, akses tidak sah, perubahan izin |
-| Error Log       | Catat semua exception dengan stack trace lengkap             |
+| Jenis Log    | Deskripsi                                                    |
+| ------------ | ------------------------------------------------------------ |
+| Activity Log | Catat aksi pengguna (siapa, apa, kapan, pada resource apa)   |
+| Security Log | Catat percobaan login gagal, akses tidak sah, perubahan izin |
+| Error Log    | Catat semua exception dengan stack trace lengkap             |
 
 Gunakan **Spatie Laravel Activity Log** untuk activity log.
 Gunakan channel log Laravel (`Log::channel()`) untuk log security dan error.
@@ -242,12 +244,12 @@ Gunakan channel log Laravel (`Log::channel()`) untuk log security dan error.
 
 > Setiap proyek WAJIB menyertakan dokumentasi berikut sebelum deployment.
 
-| Dokumen              | Isi                                                          |
-| -------------------- | ------------------------------------------------------------ |
-| `README.md`          | Gambaran umum proyek, fitur utama, cara instalasi cepat      |
-| API Documentation    | Semua endpoint, parameter, contoh request & response         |
-| Deployment Guide     | Langkah deployment ke server production (Docker, env, dsb.)  |
-| Installation Guide   | Langkah setup lokal dari awal hingga aplikasi berjalan       |
+| Dokumen            | Isi                                                         |
+| ------------------ | ----------------------------------------------------------- |
+| `README.md`        | Gambaran umum proyek, fitur utama, cara instalasi cepat     |
+| API Documentation  | Semua endpoint, parameter, contoh request & response        |
+| Deployment Guide   | Langkah deployment ke server production (Docker, env, dsb.) |
+| Installation Guide | Langkah setup lokal dari awal hingga aplikasi berjalan      |
 
 ---
 
@@ -267,4 +269,15 @@ Jika AI tidak yakin dengan pendekatan yang benar, pilih pendekatan yang **paling
 
 ---
 
-*# AKHIR FILE — AGENTS.md (Bahasa Indonesia)*
+---
+
+Notes : selalu push ke github untuk program yang sudah jadi dan berjalan dengan beberapa keterangan seperti contoh :
+
+Update: Penambahanan Sistem Absensi
+Add: Fitur Tambahan
+Revision: revisi yang telah di perbaiki
+Dan lainnya
+
+---
+
+_# AKHIR FILE — AGENTS.md (Bahasa Indonesia)_

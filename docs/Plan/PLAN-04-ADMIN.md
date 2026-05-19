@@ -21,12 +21,22 @@
 ## 4.3 Manajemen Pengguna & Keamanan
 
 - [x] **User Management:** Pembuatan akun (terintegrasi dengan data Pegawai).
-- [x] **Role & Permission:** Implementasi Spatie Laravel Permission (Super Admin, Admin HR, Keuangan, Pegawai).
+- [x] **Role & Permission:** Implementasi Spatie Laravel Permission (Super Admin, Admin HR, Pimpinan HR, Keuangan, Pegawai).
 - [ ] **Audit Logs:** Pencatatan setiap perubahan data sensitif (siapa, kapan, apa yang diubah).
 - [ ] **Security Dashboard:** Monitoring percobaan login dan akses tidak sah.
 
 ## 4.4 Pengaturan Sistem
 
-- [ ] **Konfigurasi Global:** Nama universitas, logo, alamat, dan kontak resmi.
+- [x] **Konfigurasi Global:** Nama universitas, logo, alamat, dan kontak resmi (Sebagian via Pengaturan Presensi/Geofencing).
 - [ ] **Maintenance Mode:** Fitur untuk mengunci akses sistem saat pemeliharaan.
 - [ ] **Backup & Restore:** Penjadwalan backup database otomatis.
+
+## 4.5 Manajemen Lokasi Absensi (Multi-Location Geofencing)
+
+- [x] **Tabel Lokasi Absensi:** Migration dan model untuk menyimpan multiple location (Kampus 1, Kampus 2, dst).
+- [x] **CRUD Lokasi:** Tambah, edit, hapus, dan aktifkan/nonaktifkan lokasi absensi.
+- [x] **Peta Interaktif:** Visualisasi semua lokasi di peta dengan radius masing-masing.
+- [x] **Integrasi Presensi:** Validasi absensi terhadap semua lokasi aktif secara otomatis.
+- [x] **Logging Lokasi:** Presensi mencatat lokasi mana yang digunakan user.
+- [ ] **Lokasi Khusus per Unit:** Opsional, lokasi khusus untuk fakultas/unit tertentu.
+- [ ] **Jam Operasional per Lokasi:** Opsional, lokasi hanya valid pada jam tertentu.

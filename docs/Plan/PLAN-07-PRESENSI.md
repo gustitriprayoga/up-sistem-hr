@@ -6,7 +6,7 @@
 
 ## 7.1 Konfigurasi Jadwal Kerja
 
-- [ ] Inisialisasi seeder `JadwalKerja` (shift awal)
+- [x] Inisialisasi seeder `JadwalKerja` (shift awal)
 - [ ] **Builder Jadwal Visual:** Antarmuka drag-and-drop untuk membuat shift kerja
 - [ ] **Multi-Shift Support:** Pagi, Siang, Malam, Fleksibel, WFH (Work From Home)
 - [ ] **Jadwal Rotasi Otomatis:** Sistem gilir shift mingguan/bulanan otomatis
@@ -16,12 +16,12 @@
 
 ## 7.2 Mekanisme Absensi
 
-- [ ] **UI Presensi Mandiri** (Glassmorphism Dashboard)
-- [ ] **Rekam Absensi Masuk/Pulang** (Selfie + Geolocation)
+- [x] **UI Presensi Mandiri** (Glassmorphism Dashboard)
+- [x] **Rekam Absensi Masuk/Pulang** (Selfie + Geolocation)
 - [x] **Geofencing Validasi:** Radius validasi jarak absen vs lokasi kampus (multi-lokasi)
 - [x] **Logika Keterlambatan:** Hitung menit terlambat vs jam masuk jadwal
 - [x] **Toleransi Keterlambatan:** Konfigurasi batas toleransi (misal: 15 menit grace period)
-- [ ] **Absensi Multi-Titik:** Dukung absen di beberapa gedung/kampus berbeda
+- [x] **Absensi Multi-Titik:** Dukung absen di beberapa gedung/kampus berbeda dengan validasi otomatis
 - [ ] **Absensi via QR Code:** Generate QR unik per sesi untuk absen masuk/keluar
 - [ ] **Verifikasi Wajah (Face Recognition):** Deteksi wajah sebelum absen direkam
 - [ ] **Anti-Spoofing (Liveness Detection):** Cegah foto/video digunakan untuk curang
@@ -38,6 +38,8 @@
 
 - [x] **Riwayat Absensi Personal:** Tampilan kalender bulanan absensi per pegawai
 - [x] **Rekap Harian Admin:** Dashboard real-time siapa yang hadir/tidak hari ini
+- [x] **Detail Presensi Modal:** Modal detail dengan foto presensi & peta lokasi akurat (marker user + lokasi terdaftar)
+- [x] **Pengaturan Multi-Lokasi Terpusat:** Kelola semua lokasi absensi dari halaman Pengaturan Presensi
 - [ ] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas
 - [ ] **Laporan Keterlambatan:** Ranking keterlambatan & frekuensi per pegawai
 - [ ] **Anomali Deteksi:** Tandai pola absen mencurigakan (GPS jauh, jam aneh)
@@ -51,4 +53,4 @@
 
 ---
 
-_Modul: Presensi & Jadwal · Status: 🔴 Sebagian Besar Belum Dimulai_
+_Modul: Presensi & Jadwal · Status: 🟡 Sedang Berjalan (Shift & Geofencing Selesai)_

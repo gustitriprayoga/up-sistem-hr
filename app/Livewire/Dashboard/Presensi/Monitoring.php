@@ -7,15 +7,32 @@ use App\Models\Presensi;
 use App\Models\UserDetail;
 use Carbon\Carbon;
 use Livewire\Attributes\Layout;
+use Illuminate\Support\Facades\Auth;
 
 class Monitoring extends Component
 {
     public $search = '';
     public $date;
+    
+    // Detail modal
+    public $showDetailModal = false;
+    public $selectedPresensi = null;
 
     public function mount()
     {
         $this->date = Carbon::today()->toDateString();
+    }
+
+    public function openDetailModal($presensiId)
+    {
+        $this->selectedPresensi = Presensi::with(['userDetail.user', 'lokasi'])->find($presensiId);
+        $this->showDetailModal = true;
+    }
+
+    public function closeDetailModal()
+    {
+        $this->showDetailModal = false;
+        $this->selectedPresensi = null;
     }
 
     public function verify($id)
@@ -38,7 +55,7 @@ class Monitoring extends Component
     #[Layout('layouts.dashboard')]
     public function render()
     {
-        $presensiHariIni = Presensi::with('userDetail.user')
+        $presensiHariIni = Presensi::with(['userDetail.user', 'lokasi'])
             ->where('tanggal', $this->date)
             ->when($this->search, function($query) {
                 $query->whereHas('userDetail.user', function($q) {

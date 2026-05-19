@@ -100,12 +100,12 @@
  
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         @if(!$presensi)
-                            <button wire:click="clockIn" x-on:click="window.handleAuth()" class="w-full bg-emerald-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50">
-                                Konfirmasi Absen Masuk
+                            <button type="button" id="btnClockIn" onclick="window.handleClockIn()" class="w-full bg-emerald-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span id="btnClockInText">Konfirmasi Absen Masuk</span>
                             </button>
                         @elseif(!$presensi->jam_keluar)
-                            <button wire:click="clockOut" x-on:click="window.handleAuth()" class="w-full bg-rose-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-rose-700 transition-all shadow-lg shadow-rose-600/20">
-                                Konfirmasi Absen Pulang
+                            <button type="button" id="btnClockOut" onclick="window.handleClockOut()" class="w-full bg-rose-600 text-white font-black py-4 px-6 rounded-2xl hover:bg-rose-700 transition-all shadow-lg shadow-rose-600/20 disabled:opacity-50 disabled:cursor-not-allowed">
+                                <span id="btnClockOutText">Konfirmasi Absen Pulang</span>
                             </button>
                         @endif
                         
@@ -141,6 +141,61 @@
                     </div>
                 @endif
              </div>
+
+             @if($isAdmin)
+             <!-- Admin: Peta Lokasi yang Diizinkan -->
+             <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
+                 <div class="flex items-center justify-between mb-6">
+                     <h3 class="text-xl font-black text-slate-800">Titik Lokasi yang Diizinkan</h3>
+                     <span class="bg-amber-100 text-amber-700 text-xs font-bold px-3 py-1 rounded-full border border-amber-200">
+                         👁️ Admin Only
+                     </span>
+                 </div>
+                 
+                 <div class="space-y-4">
+                     <!-- Info Koordinat -->
+                     <div class="bg-slate-50 rounded-2xl p-4 space-y-2">
+                         <div class="flex items-center justify-between">
+                             <span class="text-slate-500 font-bold text-sm">Latitude</span>
+                             <span class="text-slate-800 font-mono font-black">{{ $campusLat }}</span>
+                         </div>
+                         <div class="flex items-center justify-between">
+                             <span class="text-slate-500 font-bold text-sm">Longitude</span>
+                             <span class="text-slate-800 font-mono font-black">{{ $campusLon }}</span>
+                         </div>
+                         <div class="flex items-center justify-between">
+                             <span class="text-slate-500 font-bold text-sm">Radius</span>
+                             <span class="text-emerald-600 font-black">{{ $radius }} meter</span>
+                         </div>
+                     </div>
+
+                     <!-- Peta -->
+                     <div class="relative rounded-2xl overflow-hidden border-2 border-slate-200" style="height: 300px;">
+                         <div id="adminMap" class="w-full h-full bg-slate-100"></div>
+                         <div class="absolute bottom-2 right-2 bg-white/90 backdrop-blur-sm px-3 py-1.5 rounded-lg text-xs font-bold text-slate-600 shadow-lg">
+                             📍 Radius {{ $radius }}m
+                         </div>
+                     </div>
+
+                     <!-- Tombol Update Lokasi -->
+                     <div class="flex gap-2">
+                         <button type="button" onclick="window.useCurrentLocation()" class="flex-1 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 px-4 rounded-xl transition-all shadow-lg shadow-indigo-600/20 text-sm">
+                             📍 Gunakan Lokasi Saat Ini
+                         </button>
+                         <button type="button" onclick="window.copyCoordinates()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold py-3 px-4 rounded-xl transition-all text-sm">
+                             📋 Salin
+                         </button>
+                     </div>
+
+                     <!-- Instruksi -->
+                     <div class="bg-amber-50 border border-amber-200 rounded-xl p-4">
+                         <p class="text-amber-800 text-xs font-medium">
+                             <strong>💡 Tips:</strong> Klik tombol "Gunakan Lokasi Saat Ini" untuk mengatur koordinat kampus berdasarkan posisi Anda sekarang. Kemudian update di menu Pengaturan → Presensi.
+                         </p>
+                     </div>
+                 </div>
+             </div>
+             @endif
  
              <div class="bg-indigo-600 rounded-3xl p-8 text-white shadow-xl shadow-indigo-600/20">
                 <h4 class="text-lg font-bold mb-2">Instruksi Absensi</h4>
@@ -268,19 +323,134 @@
             }
         }
  
-        window.handleAuth = function() {
-            if (navigator.geolocation) {
-                navigator.geolocation.getCurrentPosition(position => {
-                    $wire.set("latitude", position.coords.latitude);
-                    $wire.set("longitude", position.coords.longitude);
-                }, () => {
-                    Swal.fire({
-                        title: "Izin Lokasi Ditolak!",
-                        text: "Akses GPS (Lokasi) wajib diaktifkan untuk melakukan presensi.",
-                        icon: "warning",
-                        confirmButtonColor: "#4f46e5"
-                    });
+        // Fungsi async untuk mendapatkan koordinat GPS
+        window.getGPSCoordinates = function() {
+            return new Promise((resolve, reject) => {
+                if (!navigator.geolocation) {
+                    reject(new Error("Browser tidak mendukung Geolocation API"));
+                    return;
+                }
+
+                console.log("🌍 Memulai pengambilan koordinat GPS...");
+                
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const coords = {
+                            latitude: position.coords.latitude,
+                            longitude: position.coords.longitude,
+                            accuracy: position.coords.accuracy
+                        };
+                        console.log("✅ GPS berhasil diambil:", coords);
+                        resolve(coords);
+                    },
+                    (error) => {
+                        console.error("❌ GPS gagal diambil:", error);
+                        reject(error);
+                    },
+                    {
+                        enableHighAccuracy: true,
+                        timeout: 10000,
+                        maximumAge: 0
+                    }
+                );
+            });
+        }
+
+        // Handler untuk Clock In
+        window.handleClockIn = async function() {
+            const btn = document.getElementById("btnClockIn");
+            const btnText = document.getElementById("btnClockInText");
+            
+            if (!btn || !btnText) return;
+            
+            // Disable button dan tampilkan loading
+            btn.disabled = true;
+            btnText.innerHTML = '⏳ Mengambil lokasi GPS...';
+            
+            try {
+                // Tunggu GPS selesai diambil
+                const coords = await window.getGPSCoordinates();
+                
+                // Set koordinat ke Livewire
+                $wire.set("latitude", coords.latitude);
+                $wire.set("longitude", coords.longitude);
+                
+                // Update button text
+                btnText.innerHTML = '📍 Memproses presensi...';
+                
+                // Tunggu sebentar untuk memastikan Livewire sudah update
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Panggil method Livewire
+                await $wire.call("clockIn");
+                
+            } catch (error) {
+                console.error("Error saat clock in:", error);
+                
+                let errorMsg = "Gagal mendapatkan lokasi GPS. Pastikan GPS aktif dan izin lokasi diberikan.";
+                if (error.code === 1) errorMsg = "Izin lokasi ditolak. Silakan aktifkan izin lokasi di browser Anda.";
+                if (error.code === 2) errorMsg = "Lokasi tidak tersedia. Pastikan GPS perangkat Anda aktif.";
+                if (error.code === 3) errorMsg = "Waktu pengambilan lokasi habis. Silakan coba lagi.";
+                
+                Swal.fire({
+                    title: "Gagal Mengambil Lokasi!",
+                    text: errorMsg,
+                    icon: "error",
+                    confirmButtonColor: "#4f46e5"
                 });
+                
+                // Reset button
+                btn.disabled = false;
+                btnText.innerHTML = 'Konfirmasi Absen Masuk';
+            }
+        }
+
+        // Handler untuk Clock Out
+        window.handleClockOut = async function() {
+            const btn = document.getElementById("btnClockOut");
+            const btnText = document.getElementById("btnClockOutText");
+            
+            if (!btn || !btnText) return;
+            
+            // Disable button dan tampilkan loading
+            btn.disabled = true;
+            btnText.innerHTML = '⏳ Mengambil lokasi GPS...';
+            
+            try {
+                // Tunggu GPS selesai diambil
+                const coords = await window.getGPSCoordinates();
+                
+                // Set koordinat ke Livewire
+                $wire.set("latitude", coords.latitude);
+                $wire.set("longitude", coords.longitude);
+                
+                // Update button text
+                btnText.innerHTML = '📍 Memproses presensi...';
+                
+                // Tunggu sebentar untuk memastikan Livewire sudah update
+                await new Promise(resolve => setTimeout(resolve, 300));
+                
+                // Panggil method Livewire
+                await $wire.call("clockOut");
+                
+            } catch (error) {
+                console.error("Error saat clock out:", error);
+                
+                let errorMsg = "Gagal mendapatkan lokasi GPS. Pastikan GPS aktif dan izin lokasi diberikan.";
+                if (error.code === 1) errorMsg = "Izin lokasi ditolak. Silakan aktifkan izin lokasi di browser Anda.";
+                if (error.code === 2) errorMsg = "Lokasi tidak tersedia. Pastikan GPS perangkat Anda aktif.";
+                if (error.code === 3) errorMsg = "Waktu pengambilan lokasi habis. Silakan coba lagi.";
+                
+                Swal.fire({
+                    title: "Gagal Mengambil Lokasi!",
+                    text: errorMsg,
+                    icon: "error",
+                    confirmButtonColor: "#4f46e5"
+                });
+                
+                // Reset button
+                btn.disabled = false;
+                btnText.innerHTML = 'Konfirmasi Absen Pulang';
             }
         }
  
@@ -294,6 +464,221 @@
         }
         setInterval(updateClock, 1000);
         updateClock();
+
+        // ============================================
+        // ADMIN MAP FUNCTIONS (Hanya untuk Admin)
+        // ============================================
+        
+        // Inisialisasi peta admin jika elemen ada
+        const adminMapEl = document.getElementById("adminMap");
+        if (adminMapEl) {
+            // Load Leaflet CSS
+            const leafletCSS = document.createElement('link');
+            leafletCSS.rel = 'stylesheet';
+            leafletCSS.href = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
+            leafletCSS.integrity = 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=';
+            leafletCSS.crossOrigin = '';
+            document.head.appendChild(leafletCSS);
+
+            // Load Leaflet JS
+            const leafletJS = document.createElement('script');
+            leafletJS.src = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';
+            leafletJS.integrity = 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=';
+            leafletJS.crossOrigin = '';
+            leafletJS.onload = function() {
+                initAdminMap();
+            };
+            document.head.appendChild(leafletJS);
+        }
+
+        function initAdminMap() {
+            const mapEl = document.getElementById("adminMap");
+            if (!mapEl || !window.L) return;
+
+            const campusLat = {{ $campusLat ?? 0 }};
+            const campusLon = {{ $campusLon ?? 0 }};
+            const radius = {{ $radius ?? 100 }};
+
+            // Inisialisasi peta
+            const map = L.map('adminMap').setView([campusLat, campusLon], 17);
+
+            // Tambahkan tile layer (OpenStreetMap)
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+
+            // Tambahkan marker untuk lokasi kampus
+            const campusMarker = L.marker([campusLat, campusLon]).addTo(map);
+            campusMarker.bindPopup('<b>📍 Lokasi Kampus</b><br>Koordinat: ' + campusLat + ', ' + campusLon).openPopup();
+
+            // Tambahkan circle untuk radius yang diizinkan
+            const campusCircle = L.circle([campusLat, campusLon], {
+                color: '#10b981',
+                fillColor: '#10b981',
+                fillOpacity: 0.15,
+                radius: radius
+            }).addTo(map);
+
+            // Simpan referensi ke window untuk akses global
+            window.adminMapInstance = map;
+            window.campusMarker = campusMarker;
+            window.campusCircle = campusCircle;
+
+            // Coba dapatkan lokasi user saat ini
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(
+                    (position) => {
+                        const userLat = position.coords.latitude;
+                        const userLon = position.coords.longitude;
+                        
+                        // Tambahkan marker untuk lokasi user
+                        const userMarker = L.marker([userLat, userLon], {
+                            icon: L.divIcon({
+                                className: 'user-location-marker',
+                                html: '<div style="background-color: #6366f1; width: 12px; height: 12px; border-radius: 50%; border: 2px solid white; box-shadow: 0 0 10px rgba(99, 102, 241, 0.5);"></div>',
+                                iconSize: [12, 12],
+                                iconAnchor: [6, 6]
+                            })
+                        }).addTo(map);
+                        userMarker.bindPopup('<b>📍 Lokasi Anda</b><br>Koordinat: ' + userLat.toFixed(6) + ', ' + userLon.toFixed(6));
+
+                        // Hitung jarak ke kampus
+                        const distance = calculateDistanceHaversine(userLat, userLon, campusLat, campusLon);
+                        console.log('Jarak dari lokasi Anda ke kampus:', distance.toFixed(2), 'meter');
+                    },
+                    (error) => {
+                        console.log('Tidak dapat mengambil lokasi user:', error.message);
+                    },
+                    { enableHighAccuracy: true, timeout: 5000 }
+                );
+            }
+        }
+
+        // Fungsi Haversine untuk menghitung jarak (di JavaScript)
+        function calculateDistanceHaversine(lat1, lon1, lat2, lon2) {
+            const R = 6371000; // Radius bumi dalam meter
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+            const a = Math.sin(dLat/2) * Math.sin(dLat/2) +
+                      Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                      Math.sin(dLon/2) * Math.sin(dLon/2);
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+            return R * c;
+        }
+
+        // Fungsi untuk menggunakan lokasi saat ini
+        window.useCurrentLocation = async function() {
+            if (!navigator.geolocation) {
+                Swal.fire({
+                    title: "GPS Tidak Didukung!",
+                    text: "Browser Anda tidak mendukung Geolocation API.",
+                    icon: "error",
+                    confirmButtonColor: "#4f46e5"
+                });
+                return;
+            }
+
+            Swal.fire({
+                title: "Mengambil Lokasi...",
+                text: "Mohon tunggu, sedang mengambil koordinat GPS Anda.",
+                allowOutsideClick: false,
+                didOpen: () => {
+                    Swal.showLoading();
+                }
+            });
+
+            try {
+                const position = await new Promise((resolve, reject) => {
+                    navigator.geolocation.getCurrentPosition(resolve, reject, {
+                        enableHighAccuracy: true,
+                        timeout: 15000,
+                        maximumAge: 0
+                    });
+                });
+
+                const newLat = position.coords.latitude;
+                const newLon = position.coords.longitude;
+                const accuracy = position.coords.accuracy;
+
+                Swal.fire({
+                    title: "Lokasi Ditemukan!",
+                    html: `
+                        <div class="text-left space-y-2">
+                            <p><strong>Latitude:</strong> ${newLat.toFixed(6)}</p>
+                            <p><strong>Longitude:</strong> ${newLon.toFixed(6)}</p>
+                            <p><strong>Akurasi:</strong> ±${accuracy.toFixed(0)} meter</p>
+                        </div>
+                        <p class="text-xs text-slate-500 mt-4">
+                            Salin koordinat ini dan update di menu Pengaturan → Presensi
+                        </p>
+                    `,
+                    icon: "success",
+                    confirmButtonColor: "#4f46e5",
+                    showCancelButton: true,
+                    cancelButtonText: "Tutup",
+                    confirmButtonText: "📋 Salin Koordinat"
+                }).then((result) => {
+                    if (result.isConfirmed) {
+                        window.copyCoordinates(newLat, newLon);
+                    }
+                });
+
+                // Update peta jika ada
+                if (window.adminMapInstance && window.campusMarker && window.campusCircle) {
+                    window.campusMarker.setLatLng([newLat, newLon]);
+                    window.campusCircle.setLatLng([newLat, newLon]);
+                    window.adminMapInstance.setView([newLat, newLon], 17);
+                }
+
+            } catch (error) {
+                let errorMsg = "Gagal mendapatkan lokasi GPS.";
+                if (error.code === 1) errorMsg = "Izin lokasi ditolak. Silakan aktifkan izin lokasi di browser Anda.";
+                if (error.code === 2) errorMsg = "Lokasi tidak tersedia. Pastikan GPS perangkat Anda aktif.";
+                if (error.code === 3) errorMsg = "Waktu pengambilan lokasi habis. Silakan coba lagi.";
+
+                Swal.fire({
+                    title: "Gagal Mengambil Lokasi!",
+                    text: errorMsg,
+                    icon: "error",
+                    confirmButtonColor: "#4f46e5"
+                });
+            }
+        };
+
+        // Fungsi untuk menyalin koordinat
+        window.copyCoordinates = function(lat, lon) {
+            const campusLat = lat || {{ $campusLat ?? 0 }};
+            const campusLon = lon || {{ $campusLon ?? 0 }};
+            const coordText = campusLat.toFixed(6) + ', ' + campusLon.toFixed(6);
+
+            navigator.clipboard.writeText(coordText).then(() => {
+                Swal.fire({
+                    title: "Tersalin!",
+                    text: "Koordinat " + coordText + " telah disalin ke clipboard.",
+                    icon: "success",
+                    confirmButtonColor: "#4f46e5",
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+            }).catch(() => {
+                // Fallback untuk browser lama
+                const textArea = document.createElement("textarea");
+                textArea.value = coordText;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand("copy");
+                document.body.removeChild(textArea);
+
+                Swal.fire({
+                    title: "Tersalin!",
+                    text: "Koordinat " + coordText + " telah disalin ke clipboard.",
+                    icon: "success",
+                    confirmButtonColor: "#4f46e5",
+                    timer: 2000,
+                    timerProgressBar: true
+                });
+            });
+        };
     </script>
     @endscript
 </div>

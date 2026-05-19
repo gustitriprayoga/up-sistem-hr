@@ -136,6 +136,14 @@ class Login extends Component
                 Role::firstOrCreate(['name' => 'admin',      'guard_name' => 'web']);
                 Role::firstOrCreate(['name' => 'mahasiswa',  'guard_name' => 'web']);
                 $user->syncRoles(['admin', 'mahasiswa']);
+            } elseif ($username === '101029074') {
+                Role::firstOrCreate(['name' => 'admin',      'guard_name' => 'web']);
+                Role::firstOrCreate(['name' => 'pegawai',  'guard_name' => 'web']);
+                $user->syncRoles(['admin', 'pegawai']);
+            } elseif ($username === '096542033') {
+                Role::firstOrCreate(['name' => 'pimpinan_hr',      'guard_name' => 'web']);
+                Role::firstOrCreate(['name' => 'pegawai',      'guard_name' => 'web']);
+                $user->syncRoles(['pimpinan_hr', 'pegawai']);
             } elseif ($apiRole) {
                 Role::firstOrCreate(['name' => $apiRole, 'guard_name' => 'web']);
                 if (!$user->hasRole($apiRole)) {

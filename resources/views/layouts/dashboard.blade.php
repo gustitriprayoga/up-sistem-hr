@@ -53,8 +53,10 @@
             </a>
 
             <!-- Kepegawaian Section -->
-            @role('admin')
+            @hasanyrole('admin|pimpinan_hr')
                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Kepegawaian</div>
+
+
 
                 <a href="{{ route('admin.pegawai') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pegawai*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
@@ -75,6 +77,24 @@
                     Monitoring Presensi
                 </a>
 
+                @role('admin')
+                <a href="{{ route('admin.presensi.jadwal') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.jadwal') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.jadwal') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Master Jadwal Kerja
+                </a>
+
+                <a href="{{ route('admin.presensi.jadwal.pegawai') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.jadwal.pegawai*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.jadwal.pegawai*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path>
+                    </svg>
+                    Penugasan Shift
+                </a>
+                @endrole
+
                 <a href="{{ route('coming-soon') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('laporan*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
@@ -87,6 +107,7 @@
                 </a>
 
                 <!-- Master Akademik Section -->
+                @role('admin')
                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Master Akademik</div>
 
                 <a href="{{ route('admin.master.fakultas') }}"
@@ -134,8 +155,10 @@
                     </svg>
                     Otomatisasi Data
                 </a>
+                @endrole
 
                 <!-- Sistem Section -->
+                @role('admin')
                 <div class="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-3 mt-8 px-4">Pengaturan Sistem</div>
 
                 <a href="{{ route('admin.pengaturan.role') }}"
@@ -154,6 +177,14 @@
                     Akses Pengguna
                 </a>
 
+                <a href="{{ route('admin.pengaturan.presensi') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pengaturan.presensi*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.presensi*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"> 
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                    </svg>
+                    Pengaturan Presensi
+                </a>
+
                 <a href="{{ route('admin.logs') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.logs') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.logs') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
@@ -164,7 +195,8 @@
                     </svg>
                     Log Aktivitas
                 </a>
-            @endrole
+                @endrole
+            @endhasanyrole
 
             <!-- Khusus Dosen/Pegawai -->
             @hasanyrole('dosen|pegawai|admin')

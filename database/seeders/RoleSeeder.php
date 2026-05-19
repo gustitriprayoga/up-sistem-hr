@@ -12,6 +12,7 @@ class RoleSeeder extends Seeder
     {
         // Define Roles
         $admin = Role::updateOrCreate(['name' => 'admin', 'guard_name' => 'web']);
+        $pimpinanHr = Role::updateOrCreate(['name' => 'pimpinan_hr', 'guard_name' => 'web']);
         $dosen = Role::updateOrCreate(['name' => 'dosen', 'guard_name' => 'web']);
         $pegawai = Role::updateOrCreate(['name' => 'pegawai', 'guard_name' => 'web']);
         $mahasiswa = Role::updateOrCreate(['name' => 'mahasiswa', 'guard_name' => 'web']);

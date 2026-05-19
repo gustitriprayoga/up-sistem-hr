@@ -8,6 +8,7 @@ use App\Models\JadwalPegawai;
 use App\Models\JadwalKerja;
 use App\Models\HariLibur;
 use App\Models\Pengaturan;
+use App\Models\LokasiAbsensi;
 use Illuminate\Support\Facades\Auth;
 use Carbon\Carbon;
 use Livewire\WithFileUploads;
@@ -27,25 +28,63 @@ class Index extends Component
     public $longitude;
     public $foto;
 
-    // Configuration (Dynamic)
-    protected $campusLat;
-    protected $campusLon;
-    protected $radius;
-    protected $gracePeriod;
+    // Configuration (Dynamic) - Public agar ikut serialization Livewire
+    public $campusLat;
+    public $campusLon;
+    public $radius;
+    public $gracePeriod;
+
+    // Admin flag untuk akses fitur khusus
+    public $isAdmin = false;
+
+    // Multi-location support
+    public $lokasiAbsensi = [];
+    public $lokasiId = null; // ID lokasi yang digunakan saat presensi
 
     public function mount()
     {
         $this->today = Carbon::today();
         $this->loadSettings();
         $this->checkStatus();
+        $this->checkAdminRole();
+    }
+
+    private function checkAdminRole()
+    {
+        $user = Auth::user();
+        if (!$user) {
+            $this->isAdmin = false;
+            return;
+        }
+        
+        // Cek apakah user memiliki role admin atau super-admin
+        // User dengan user_detail_id null biasanya adalah admin sistem
+        $this->isAdmin = $user->hasRole(['admin', 'super-admin']) || $user->user_detail_id === null;
     }
 
     public function loadSettings()
     {
-        $this->campusLat = (float) Pengaturan::getValue('campus_latitude', 0.334463);
-        $this->campusLon = (float) Pengaturan::getValue('campus_longitude', 101.025305);
-        $this->radius = (int) Pengaturan::getValue('campus_radius', 100);
+        // Load multi-location dari database
+        $this->lokasiAbsensi = LokasiAbsensi::aktif()->terurut()->get()->toArray();
+
+        // Fallback ke pengaturan lama jika tidak ada lokasi aktif
+        if (empty($this->lokasiAbsensi)) {
+            $this->campusLat = (float) Pengaturan::getValue('campus_latitude', 0.334463);
+            $this->campusLon = (float) Pengaturan::getValue('campus_longitude', 101.025305);
+            $this->radius = (int) Pengaturan::getValue('campus_radius', 200);
+        }
+
         $this->gracePeriod = (int) Pengaturan::getValue('grace_period', 15);
+
+        // Logging untuk debugging
+        \Log::info('Presensi - loadSettings dipanggil', [
+            'lokasi_count' => count($this->lokasiAbsensi),
+            'lokasi' => $this->lokasiAbsensi,
+            'fallback_campusLat' => $this->campusLat ?? null,
+            'fallback_campusLon' => $this->campusLon ?? null,
+            'fallback_radius' => $this->radius ?? null,
+            'gracePeriod' => $this->gracePeriod
+        ]);
     }
 
     public function checkStatus()
@@ -90,24 +129,118 @@ class Index extends Component
     public function clockIn()
     {
         $this->validate([
-            "latitude" => "required",
-            "longitude" => "required",
+            "latitude" => "required|numeric|between:-90,90",
+            "longitude" => "required|numeric|between:-180,180",
             "foto" => "required",
         ], [
+            "latitude.required" => "Koordinat GPS tidak ditemukan. Pastikan GPS aktif.",
+            "latitude.numeric" => "Format koordinat latitude tidak valid.",
+            "latitude.between" => "Koordinat latitude harus antara -90 sampai 90.",
+            "longitude.required" => "Koordinat GPS tidak ditemukan. Pastikan GPS aktif.",
+            "longitude.numeric" => "Format koordinat longitude tidak valid.",
+            "longitude.between" => "Koordinat longitude harus antara -180 sampai 180.",
             "foto.required" => "Foto selfie wajib diambil menggunakan kamera."
         ]);
 
-        // 1. Validasi Geofencing
-        $distance = $this->calculateDistance($this->latitude, $this->longitude, $this->campusLat, $this->campusLon);
-        
-        if ($distance > $this->radius) {
+        // Validasi koordinat tidak boleh 0,0 (koordinat invalid/default)
+        if ($this->latitude == 0 && $this->longitude == 0) {
             $this->dispatch("swal", [
-                "title" => "Di Luar Jangkauan!",
-                "text" => "Anda berada " . round($distance) . "m dari kampus. Maksimal radius adalah " . $this->radius . "m.",
+                "title" => "Koordinat Tidak Valid!",
+                "text" => "Koordinat GPS menunjukkan nilai default (0,0). Pastikan GPS perangkat Anda aktif dan izin lokasi diberikan.",
                 "icon" => "error"
             ]);
             return;
         }
+
+        // 1. Validasi Geofencing Multi-Location
+        $lokasiValid = null;
+        $distance = PHP_FLOAT_MAX;
+        $jarakTerdekat = PHP_FLOAT_MAX;
+
+        // Cek semua lokasi aktif
+        if (!empty($this->lokasiAbsensi)) {
+            foreach ($this->lokasiAbsensi as $lokasi) {
+                $d = $this->calculateDistance($this->latitude, $this->longitude, $lokasi['latitude'], $lokasi['longitude']);
+
+                // Log untuk setiap lokasi
+                \Log::info('Presensi - Cek Lokasi', [
+                    'lokasi_id' => $lokasi['id'],
+                    'lokasi_nama' => $lokasi['nama'],
+                    'distance' => round($d, 2),
+                    'radius' => $lokasi['radius'],
+                    'is_valid' => $d <= $lokasi['radius']
+                ]);
+
+                if ($d <= $lokasi['radius'] && $d < $distance) {
+                    $lokasiValid = $lokasi;
+                    $distance = $d;
+                }
+
+                if ($d < $jarakTerdekat) {
+                    $jarakTerdekat = $d;
+                }
+            }
+        } else {
+            // Fallback ke pengaturan lama
+            $distance = $this->calculateDistance($this->latitude, $this->longitude, $this->campusLat, $this->campusLon);
+            if ($distance <= $this->radius) {
+                $lokasiValid = [
+                    'id' => null,
+                    'nama' => 'Kampus Utama',
+                    'radius' => $this->radius
+                ];
+            }
+            $jarakTerdekat = $distance;
+        }
+
+        // Logging hasil validasi
+        \Log::info('Presensi - Hasil Validasi Geofencing', [
+            'user_id' => Auth::id(),
+            'user_latitude' => $this->latitude,
+            'user_longitude' => $this->longitude,
+            'lokasi_valid' => $lokasiValid ? $lokasiValid['nama'] : null,
+            'distance' => round($distance, 2),
+            'jarak_terdekat' => round($jarakTerdekat, 2)
+        ]);
+
+        if (!$lokasiValid) {
+            \Log::warning('Presensi - Ditolak: Di Luar Radius', [
+                'user_id' => Auth::id(),
+                'jarak_terdekat' => round($jarakTerdekat, 2)
+            ]);
+
+            // Cari lokasi terdekat untuk pesan error
+            $lokasiTerdekat = null;
+            $minJarak = PHP_FLOAT_MAX;
+            foreach ($this->lokasiAbsensi as $lok) {
+                $d = $this->calculateDistance($this->latitude, $this->longitude, $lok['latitude'], $lok['longitude']);
+                if ($d < $minJarak) {
+                    $minJarak = $d;
+                    $lokasiTerdekat = $lok;
+                }
+            }
+
+            $errorMsg = 'Anda berada ' . round($jarakTerdekat) . ' meter dari lokasi terdekat';
+            if ($lokasiTerdekat) {
+                $errorMsg .= ' (' . $lokasiTerdekat['nama'] . ', radius ' . $lokasiTerdekat['radius'] . 'm)';
+            }
+
+            $this->dispatch("swal", [
+                "title" => "Di Luar Jangkauan!",
+                "text" => $errorMsg,
+                "icon" => "error"
+            ]);
+            return;
+        }
+
+        // Set lokasi ID untuk disimpan ke presensi
+        $this->lokasiId = $lokasiValid['id'];
+
+        \Log::info('Presensi - Geofencing Valid', [
+            'user_id' => Auth::id(),
+            'lokasi' => $lokasiValid['nama'],
+            'distance' => round($distance, 2)
+        ]);
 
         $user = Auth::user();
         $now = Carbon::now();
@@ -116,11 +249,13 @@ class Index extends Component
 
         // 2. Hitung Keterlambatan jika ada jadwal
         if ($this->jadwal && $this->jadwal->jadwalKerja) {
-            $jamMasuk = Carbon::createFromFormat('H:i:s', $this->jadwal->jadwalKerja->jam_masuk);
+            $jk = $this->jadwal->jadwalKerja;
+            $jamMasuk = Carbon::createFromFormat('H:i:s', $jk->jam_masuk);
             $jamMasuk->setDate($now->year, $now->month, $now->day);
             
-            // Tambahkan grace period ke jam masuk untuk penentuan status
-            $batasToleransi = (clone $jamMasuk)->addMinutes($this->gracePeriod);
+            // Gunakan toleransi dari jadwal kerja, jika tidak ada baru gunakan global grace period
+            $toleransi = $jk->toleransi_terlambat ?? $this->gracePeriod;
+            $batasToleransi = (clone $jamMasuk)->addMinutes($toleransi);
 
             if ($now->greaterThan($batasToleransi)) {
                 $terlambat = $now->diffInMinutes($jamMasuk);
@@ -143,6 +278,7 @@ class Index extends Component
             "metode" => "mobile",
             "status" => $status,
             "terlambat" => $terlambat,
+            "lokasi_id" => $this->lokasiId, // Multi-location support
         ]);
 
         $this->dispatch("swal", [
@@ -160,11 +296,50 @@ class Index extends Component
     public function clockOut()
     {
         $this->validate([
-            "latitude" => "required",
-            "longitude" => "required",
+            "latitude" => "required|numeric|between:-90,90",
+            "longitude" => "required|numeric|between:-180,180",
+        ], [
+            "latitude.required" => "Koordinat GPS tidak ditemukan. Pastikan GPS aktif.",
+            "longitude.required" => "Koordinat GPS tidak ditemukan. Pastikan GPS aktif.",
         ]);
 
         if (!$this->presensi) {
+            return;
+        }
+
+        // Validasi Geofencing Multi-Location untuk Clock Out
+        $lokasiValid = null;
+        $distance = PHP_FLOAT_MAX;
+        $jarakTerdekat = PHP_FLOAT_MAX;
+
+        if (!empty($this->lokasiAbsensi)) {
+            foreach ($this->lokasiAbsensi as $lokasi) {
+                $d = $this->calculateDistance($this->latitude, $this->longitude, $lokasi['latitude'], $lokasi['longitude']);
+                if ($d <= $lokasi['radius'] && $d < $distance) {
+                    $lokasiValid = $lokasi;
+                    $distance = $d;
+                }
+                if ($d < $jarakTerdekat) {
+                    $jarakTerdekat = $d;
+                }
+            }
+        } else {
+            // Fallback ke pengaturan lama
+            if (isset($this->campusLat) && isset($this->campusLon)) {
+                $distance = $this->calculateDistance($this->latitude, $this->longitude, $this->campusLat, $this->campusLon);
+                if ($distance <= $this->radius) {
+                    $lokasiValid = ['id' => null, 'nama' => 'Kampus Utama'];
+                }
+                $jarakTerdekat = $distance;
+            }
+        }
+
+        if (!$lokasiValid) {
+            $this->dispatch("swal", [
+                "title" => "Di Luar Jangkauan!",
+                "text" => "Anda berada " . round($jarakTerdekat) . " meter dari lokasi terdekat. Harap berada di dalam radius lokasi kampus.",
+                "icon" => "error"
+            ]);
             return;
         }
 
@@ -174,6 +349,13 @@ class Index extends Component
             "jam_keluar" => $now->toTimeString(),
             "latitude_keluar" => $this->latitude,
             "longitude_keluar" => $this->longitude,
+            "lokasi_id" => $lokasiValid['id'] ?? $this->presensi->lokasi_id, // Update lokasi jika berbeda
+        ]);
+
+        \Log::info('Presensi - Clock Out berhasil', [
+            'user_id' => Auth::id(),
+            'lokasi' => $lokasiValid['nama'] ?? 'Unknown',
+            'distance' => round($distance, 2)
         ]);
 
         $this->dispatch("swal", [

@@ -17,7 +17,7 @@
 
 ## 15.2 Manajemen Peran & Hak Akses (RBAC Lanjutan)
 
-- [x] Spatie Permission (Admin, Dosen, Pegawai) — dasar
+- [x] Spatie Permission (Admin, Dosen, Pegawai, Pimpinan HR) — dasar
 - [ ] **Permission Granular per Fitur:** Toggle on/off setiap permission secara individual
 - [ ] **Role Turunan (Hierarchical Role):** Dekan > Kaprodi > Dosen, Kabag > Kasubag > Staf
 - [ ] **Temporary Access:** Berikan akses sementara (misal: 7 hari) lalu otomatis dicabut
@@ -66,4 +66,4 @@
 
 ---
 
-_Modul: Keamanan Lanjutan · Status: 🔴 Sebagian Besar Belum Dimulai_
+_Modul: Keamanan Lanjutan · Status: 🟡 Sedang Berjalan (Role & Permission Dasar Selesai)_

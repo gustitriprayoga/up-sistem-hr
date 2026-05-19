@@ -13,9 +13,10 @@ class PengaturanSeeder extends Seeder
     public function run(): void
     {
         $settings = [
+            // Koordinat Universitas Pahlawan Tuanku Tambusai, Bangkinang, Kampar, Riau
             ['key' => 'campus_latitude', 'value' => '0.334463', 'grup' => 'presensi'],
             ['key' => 'campus_longitude', 'value' => '101.025305', 'grup' => 'presensi'],
-            ['key' => 'campus_radius', 'value' => '100', 'grup' => 'presensi'],
+            ['key' => 'campus_radius', 'value' => '200', 'grup' => 'presensi'], // Radius 200m untuk toleransi GPS error
             ['key' => 'grace_period', 'value' => '15', 'grup' => 'presensi'],
         ];
 

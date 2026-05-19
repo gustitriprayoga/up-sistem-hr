@@ -18,26 +18,28 @@ Route::get('/bantuan', BantuanPage::class)->name('bantuan');
 
 Route::get('/coming-soon', \App\Livewire\Dashboard\UnderDevelopment::class)->name('coming-soon');
 
-// Modul Administrasi (Admin Only)
-Route::middleware(['role:admin'])->prefix('admin')->group(function() {
+// Modul Administrasi (Admin & Pimpinan HR)
+Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin')->group(function() {
     Route::get('/pegawai', \App\Livewire\Dashboard\Pegawai\Index::class)->name('admin.pegawai');
     Route::get('/pegawai/{user}', \App\Livewire\Dashboard\Pegawai\Show::class)->name('admin.pegawai.show');     
     Route::get('/pegawai/{user}/edit', \App\Livewire\Dashboard\Pegawai\Edit::class)->name('admin.pegawai.edit');
     Route::get('/logs', \App\Livewire\Dashboard\ActivityLog\Index::class)->name('admin.logs');
 
-    // Pengaturan Sistem
-    Route::prefix('pengaturan')->name('admin.pengaturan.')->group(function() {
+    // Pengaturan Sistem (Admin Only)
+    Route::middleware(['role:admin'])->prefix('pengaturan')->name('admin.pengaturan.')->group(function() {
         Route::get('/role', \App\Livewire\Dashboard\Pengaturan\Role\Index::class)->name('role');
-        Route::get('/hak-akses', \App\Livewire\Dashboard\Pengaturan\HakAkses\Index::class)->name('hak-akses');  
+        Route::get('/hak-akses', \App\Livewire\Dashboard\Pengaturan\HakAkses\Index::class)->name('hak-akses');
+        Route::get('/presensi', \App\Livewire\Dashboard\Pengaturan\Presensi::class)->name('presensi');
     });
 
-    // Master Data
-    Route::prefix('master')->name('admin.master.')->group(function() {
+    // Master Data (Admin Only)
+    Route::middleware(['role:admin'])->prefix('master')->name('admin.master.')->group(function() {
         Route::get('/fakultas', \App\Livewire\Dashboard\MasterData\Fakultas\Index::class)->name('fakultas');    
         Route::get('/prodi', \App\Livewire\Dashboard\MasterData\Prodi\Index::class)->name('prodi');
         Route::get('/jabatan', \App\Livewire\Dashboard\MasterData\Jabatan\Index::class)->name('jabatan');       
         Route::get('/golongan', \App\Livewire\Dashboard\MasterData\Golongan\Index::class)->name('golongan');    
         Route::get('/sync', \App\Livewire\Dashboard\MasterData\Sync::class)->name('sync');
+        Route::get('/lokasi-absensi', \App\Livewire\Dashboard\MasterData\LokasiAbsensi\Index::class)->name('lokasi-absensi');
     });
 });
 
@@ -55,9 +57,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/izin', \App\Livewire\Dashboard\Presensi\Izin::class)->name('presensi.izin');
     });
 
-    // Admin Presensi
-    Route::middleware(['role:admin'])->prefix('admin/presensi')->group(function() {
+    // Admin Presensi (Admin & Pimpinan HR)
+    Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin/presensi')->group(function() {
         Route::get('/monitoring', \App\Livewire\Dashboard\Presensi\Monitoring::class)->name('admin.presensi.monitoring');
+        
+        // Pengaturan Jadwal (Admin Only)
+        Route::middleware(['role:admin'])->group(function() {
+            Route::get('/jadwal', \App\Livewire\Dashboard\Presensi\Jadwal\Index::class)->name('admin.presensi.jadwal');
+            Route::get('/jadwal/pegawai', \App\Livewire\Dashboard\Presensi\Jadwal\Pegawai::class)->name('admin.presensi.jadwal.pegawai');
+        });
     });
 
     Route::post('/logout', function(Request $request) {
