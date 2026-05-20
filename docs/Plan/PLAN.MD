@@ -42,9 +42,20 @@ Q1 2026 ░░░░░░░░░░░░░░░░████ Keamanan La
 ## 🎯 Ringkasan Statistik
 
 - **Total Fitur Direncanakan:** ~180+ fitur
-- **Sudah Selesai:** ~65 fitur (36%)
-- **Dalam Proses:** ~20 fitur (11%)
-- **Belum Dimulai:** ~95 fitur (53%)
+- **Sudah Selesai:** ~90 fitur (50%)
+- **Dalam Proses:** ~10 fitur (6%)
+- **Belum Dimulai:** ~80 fitur (44%)
+
+### 📊 Progress Modul Admin (PLAN-04)
+- ✅ Master Data Dasar: Agama, Bank, Pendidikan
+- ✅ Unit Kerja: CRUD dengan hirarki & tree view
+- ✅ Jabatan: CRUD dengan kategorisasi
+- ✅ Golongan & Pangkat: CRUD dengan gaji pokok
+- ✅ Fakultas & Prodi: CRUD dengan relasi
+- ✅ Lokasi Absensi: Multi-location geofencing
+- ✅ Status Kepegawaian: CRUD dengan seeder
+- ✅ Audit Logs: Activity logging dengan Spatie
+- ✅ Security Dashboard: Monitoring login & IP blocking
 
 ---
 
@@ -57,6 +68,56 @@ Q1 2026 ░░░░░░░░░░░░░░░░████ Keamanan La
 | `[ ]`  | ⬜ Belum dimulai                |
 | `[!]`  | ⚠️ Perlu revisi / ada bug       |
 | `[?]`  | ❓ Masih dalam diskusi/evaluasi |
+
+---
+
+## ⚠️ Catatan Penting untuk AI
+
+> Hal-hal yang **HARUS** diperhatikan saat mengerjakan task pengembangan.
+
+### 📝 Model yang Memerlukan LogsActivity Trait
+
+Saat membuat/memodifikasi model, tambahkan trait `LogsActivity` untuk mencatat perubahan data:
+
+```php
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
+
+class NamaModel extends Model
+{
+    use HasUuids, LogsActivity;
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults()
+            ->logFillable()
+            ->logOnlyDirty()
+            ->dontSubmitEmptyLogs();
+    }
+}
+```
+
+**Model yang sudah menggunakan LogsActivity:**
+- ✅ User
+- ✅ Jabatan
+- ✅ Golongan
+- ✅ Presensi
+- ✅ UnitKerja
+- ✅ StatusKepegawaian
+
+### 🚀 Push ke GitHub
+
+Setiap kali menyelesaikan satu fitur utama atau modul:
+1. Commit dengan pesan yang jelas (format: `feat(module): deskripsi`)
+2. Push ke branch yang sesuai
+3. Jika fitur selesai, buat PR ke main branch
+
+### 📋 Checklist Lainnya
+
+- [ ] Pastikan UI konsisten dengan komponen MaryUI / Tailwind
+- [ ] Selalu periksa apakah ada update pada tabel database, jika iya buatkan migration baru (hindari mengubah yang lama jika sudah production)
+- [ ] Gunakan Livewire 3 features (#[Rule], #[Layout], dst) sebisa mungkin
+- [ ] Jika Ada Tambahan Dari Ai Lanjutkan disini
 
 ---
 

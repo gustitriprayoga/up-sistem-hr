@@ -13,17 +13,48 @@
 
 ## 4.2 Struktur Organisasi & Kepegawaian
 
-- [ ] **Unit Kerja:** Manajemen hirarki (Universitas -> Fakultas -> Program Studi/Biro/Lembaga).
-- [ ] **Jabatan:** Kelola daftar jabatan struktural (Rektor, Dekan, Kaprodi) dan fungsional (Lektor, Asisten Ahli).
-- [ ] **Status Kepegawaian:** Definisi status (PNS, Tetap Yayasan, Kontrak, Honor).
-- [ ] **Golongan & Pangkat:** Kelola skala golongan (I/a s/d IV/e) dan pangkat terkait.
+- [x] **Unit Kerja:** Manajemen hirarki (Universitas -> Fakultas -> Program Studi/Biro/Lembaga).
+  - [x] Migration & Model dengan UUID dan self-referencing parent_id
+  - [x] Livewire CRUD dengan List View dan Tree View
+  - [x] Circular reference prevention untuk parent selection
+  - [x] Seeder data awal (Rektorat, Biro, Lembaga, UPT, Fakultas, Prodi)
+  - [x] UI matching dengan design system (Slate/Indigo palette)
+- [x] **Jabatan:** Kelola daftar jabatan struktural (Rektor, Dekan, Kaprodi) dan fungsional (Lektor, Asisten Ahli).
+  - [x] CRUD dengan Livewire
+  - [x] Kategorisasi jenis (Struktural, Akademik, Fungsional)
+  - [x] Toggle status aktif/nonaktif
+- [x] **Golongan & Pangkat:** Kelola skala golongan (I/a s/d IV/e) dan pangkat terkait.
+  - [x] CRUD dengan Livewire
+  - [x] Range gaji pokok (min-max)
+- [x] **Fakultas:** Manajemen data fakultas.
+  - [x] CRUD dengan Livewire
+  - [x] Relasi dengan Unit Kerja
+- [x] **Program Studi (Prodi):** Manajemen data program studi.
+  - [x] CRUD dengan Livewire
+  - [x] Relasi dengan Fakultas
+- [x] **Status Kepegawaian:** Definisi status (PNS, Tetap Yayasan, Kontrak, Honor).
+  - [x] Tabel migration sudah ada
+  - [x] Livewire CRUD dengan search dan pagination
+  - [x] Seeder data awal (PNS, TTY, TKT, HNR, CPNS, DPK, DTT)
+  - [x] UI matching dengan design system
 
 ## 4.3 Manajemen Pengguna & Keamanan
 
 - [x] **User Management:** Pembuatan akun (terintegrasi dengan data Pegawai).
 - [x] **Role & Permission:** Implementasi Spatie Laravel Permission (Super Admin, Admin HR, Pimpinan HR, Keuangan, Pegawai).
-- [ ] **Audit Logs:** Pencatatan setiap perubahan data sensitif (siapa, kapan, apa yang diubah).
-- [ ] **Security Dashboard:** Monitoring percobaan login dan akses tidak sah.
+- [x] **Audit Logs:** Pencatatan setiap perubahan data sensitif (siapa, kapan, apa yang diubah).
+  - [x] Spatie Laravel Activitylog package terinstall
+  - [x] Livewire component dengan search & filter (event, subject)
+  - [x] View dengan design system yang konsisten
+  - [x] Menu sidebar di Pengaturan Sistem
+  - [x] Model penting menggunakan LogsActivity trait (User, Jabatan, Golongan, Presensi, UnitKerja, StatusKepegawaian)
+- [x] **Security Dashboard:** Monitoring percobaan login dan akses tidak sah.
+  - [x] Livewire component dengan statistik login
+  - [x] Deteksi IP mencurigakan (3+ percobaan gagal)
+  - [x] Fitur block/unblock IP address
+  - [x] Tabel aktivitas keamanan terbaru
+  - [x] Filter periode (7/30/90 hari)
+  - [x] UI matching dengan design system
 
 ## 4.4 Pengaturan Sistem
 
