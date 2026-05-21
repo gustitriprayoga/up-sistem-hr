@@ -64,8 +64,25 @@ class Index extends Component
 
     public function loadSettings()
     {
-        // Load multi-location dari database
-        $this->lokasiAbsensi = LokasiAbsensi::aktif()->terurut()->get()->toArray();
+        $user = Auth::user();
+        if ($user && $user->userDetail) {
+            $unitKerjaId = $user->userDetail->unit_kerja_id;
+            
+            // Load multi-location berdasarkan unit kerja user (berlaku semua ATAU relasi unit)
+            $this->lokasiAbsensi = LokasiAbsensi::aktif()->terurut()
+                ->with('unitKerja')
+                ->where(function ($query) use ($unitKerjaId) {
+                    $query->where('berlaku_semua_unit', true)
+                          ->orWhereHas('unitKerja', function ($q) use ($unitKerjaId) {
+                              $q->where('unit_kerja_id', $unitKerjaId);
+                          });
+                })
+                ->get()
+                ->toArray();
+        } else {
+            // Jika user tidak punya detail (misal admin super), load semua
+            $this->lokasiAbsensi = LokasiAbsensi::aktif()->terurut()->get()->toArray();
+        }
 
         // Fallback ke pengaturan lama jika tidak ada lokasi aktif
         if (empty($this->lokasiAbsensi)) {
@@ -79,7 +96,6 @@ class Index extends Component
         // Logging untuk debugging
         \Log::info('Presensi - loadSettings dipanggil', [
             'lokasi_count' => count($this->lokasiAbsensi),
-            'lokasi' => $this->lokasiAbsensi,
             'fallback_campusLat' => $this->campusLat ?? null,
             'fallback_campusLon' => $this->campusLon ?? null,
             'fallback_radius' => $this->radius ?? null,
@@ -156,24 +172,29 @@ class Index extends Component
         $lokasiValid = null;
         $distance = PHP_FLOAT_MAX;
         $jarakTerdekat = PHP_FLOAT_MAX;
+        $nowTime = Carbon::now()->format('H:i:s');
+        $errorJam = null;
 
-        // Cek semua lokasi aktif
+        // Cek semua lokasi aktif yang diperbolehkan untuk user ini
         if (!empty($this->lokasiAbsensi)) {
             foreach ($this->lokasiAbsensi as $lokasi) {
                 $d = $this->calculateDistance($this->latitude, $this->longitude, $lokasi['latitude'], $lokasi['longitude']);
 
-                // Log untuk setiap lokasi
-                \Log::info('Presensi - Cek Lokasi', [
-                    'lokasi_id' => $lokasi['id'],
-                    'lokasi_nama' => $lokasi['nama'],
-                    'distance' => round($d, 2),
-                    'radius' => $lokasi['radius'],
-                    'is_valid' => $d <= $lokasi['radius']
-                ]);
-
-                if ($d <= $lokasi['radius'] && $d < $distance) {
-                    $lokasiValid = $lokasi;
-                    $distance = $d;
+                if ($d <= $lokasi['radius']) {
+                    // Validasi Jam Operasional
+                    $jamBuka = $lokasi['jam_buka'];
+                    $jamTutup = $lokasi['jam_tutup'];
+                    
+                    if (($jamBuka && $nowTime < $jamBuka) || ($jamTutup && $nowTime > $jamTutup)) {
+                        $errorJam = "Lokasi " . $lokasi['nama'] . " hanya melayani absensi dari jam " . ($jamBuka ? Carbon::parse($jamBuka)->format('H:i') : '-') . " sampai " . ($jamTutup ? Carbon::parse($jamTutup)->format('H:i') : '-');
+                    } else {
+                        // Jika jam valid dan dalam radius, jadikan lokasi terpilih (ambil yang terdekat jika ada multiple)
+                        if ($d < $distance) {
+                            $lokasiValid = $lokasi;
+                            $distance = $d;
+                            $errorJam = null; // Clear jam error jika menemukan lokasi valid
+                        }
+                    }
                 }
 
                 if ($d < $jarakTerdekat) {
@@ -193,23 +214,18 @@ class Index extends Component
             $jarakTerdekat = $distance;
         }
 
-        // Logging hasil validasi
-        \Log::info('Presensi - Hasil Validasi Geofencing', [
-            'user_id' => Auth::id(),
-            'user_latitude' => $this->latitude,
-            'user_longitude' => $this->longitude,
-            'lokasi_valid' => $lokasiValid ? $lokasiValid['nama'] : null,
-            'distance' => round($distance, 2),
-            'jarak_terdekat' => round($jarakTerdekat, 2)
-        ]);
-
         if (!$lokasiValid) {
-            \Log::warning('Presensi - Ditolak: Di Luar Radius', [
-                'user_id' => Auth::id(),
-                'jarak_terdekat' => round($jarakTerdekat, 2)
-            ]);
+            // Jika ada error jam, tampilkan error jam
+            if ($errorJam) {
+                $this->dispatch("swal", [
+                    "title" => "Di Luar Jam Operasional!",
+                    "text" => $errorJam,
+                    "icon" => "warning"
+                ]);
+                return;
+            }
 
-            // Cari lokasi terdekat untuk pesan error
+            // Jika tidak, tampilkan error di luar radius
             $lokasiTerdekat = null;
             $minJarak = PHP_FLOAT_MAX;
             foreach ($this->lokasiAbsensi as $lok) {
@@ -311,14 +327,30 @@ class Index extends Component
         $lokasiValid = null;
         $distance = PHP_FLOAT_MAX;
         $jarakTerdekat = PHP_FLOAT_MAX;
+        $nowTime = Carbon::now()->format('H:i:s');
+        $errorJam = null;
 
         if (!empty($this->lokasiAbsensi)) {
             foreach ($this->lokasiAbsensi as $lokasi) {
                 $d = $this->calculateDistance($this->latitude, $this->longitude, $lokasi['latitude'], $lokasi['longitude']);
-                if ($d <= $lokasi['radius'] && $d < $distance) {
-                    $lokasiValid = $lokasi;
-                    $distance = $d;
+                
+                if ($d <= $lokasi['radius']) {
+                    // Validasi Jam Operasional
+                    $jamBuka = $lokasi['jam_buka'];
+                    $jamTutup = $lokasi['jam_tutup'];
+                    
+                    if (($jamBuka && $nowTime < $jamBuka) || ($jamTutup && $nowTime > $jamTutup)) {
+                        $errorJam = "Lokasi " . $lokasi['nama'] . " hanya melayani absensi dari jam " . ($jamBuka ? Carbon::parse($jamBuka)->format('H:i') : '-') . " sampai " . ($jamTutup ? Carbon::parse($jamTutup)->format('H:i') : '-');
+                    } else {
+                        // Jika jam valid dan dalam radius, jadikan lokasi terpilih
+                        if ($d < $distance) {
+                            $lokasiValid = $lokasi;
+                            $distance = $d;
+                            $errorJam = null;
+                        }
+                    }
                 }
+
                 if ($d < $jarakTerdekat) {
                     $jarakTerdekat = $d;
                 }
@@ -335,9 +367,18 @@ class Index extends Component
         }
 
         if (!$lokasiValid) {
+            if ($errorJam) {
+                $this->dispatch("swal", [
+                    "title" => "Di Luar Jam Operasional!",
+                    "text" => $errorJam,
+                    "icon" => "warning"
+                ]);
+                return;
+            }
+
             $this->dispatch("swal", [
                 "title" => "Di Luar Jangkauan!",
-                "text" => "Anda berada " . round($jarakTerdekat) . " meter dari lokasi terdekat. Harap berada di dalam radius lokasi kampus.",
+                "text" => "Anda berada " . round($jarakTerdekat) . " meter dari lokasi terdekat. Harap berada di dalam radius lokasi yang diperbolehkan.",
                 "icon" => "error"
             ]);
             return;
