@@ -23,6 +23,7 @@ class Izin extends Component
     // Filter & Detail Properties
     public $filterStatus = 'all'; // all, pending, approved, rejected
     public $selectedDetail = null;
+    public $showDetailModal = false;
 
     // Konstanta Sisa Cuti
     const TOTAL_CUTI_TAHUNAN = 12;
@@ -153,7 +154,13 @@ class Izin extends Component
     {
         $this->selectedDetail = Presensi::where('user_detail_id', Auth::user()->user_detail_id)
             ->findOrFail($id);
-        $this->dispatch('open-modal', 'modal-detail-pengajuan');
+        $this->showDetailModal = true;
+    }
+
+    public function closeDetailModal()
+    {
+        $this->showDetailModal = false;
+        $this->selectedDetail = null;
     }
 
     public function getSisaCutiTahunan()

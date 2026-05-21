@@ -16,13 +16,20 @@ class Approval extends Component
     public $search = '';
     public $statusFilter = 'pending';
     public $selectedPengajuan = null;
+    public $showDetailModal = false;
 
     protected $listeners = ['refresh' => '$refresh'];
 
     public function showDetail($id)
     {
         $this->selectedPengajuan = Presensi::with('userDetail.user')->findOrFail($id);
-        $this->dispatch('open-modal', 'modal-detail-approval');
+        $this->showDetailModal = true;
+    }
+
+    public function closeDetailModal()
+    {
+        $this->showDetailModal = false;
+        $this->selectedPengajuan = null;
     }
 
     public function approve($id)

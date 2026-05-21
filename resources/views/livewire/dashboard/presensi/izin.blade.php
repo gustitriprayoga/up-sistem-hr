@@ -260,104 +260,124 @@
     </div>
 
     <!-- Modal Detail -->
-    <x-mary-modal id="modal-detail-pengajuan" title="Detail Pengajuan" class="backdrop-blur-sm">
-        @if($selectedDetail)
-            @php
-                $isRejected = str_starts_with($selectedDetail->keterangan ?? '', 'Ditolak:');
-                $isApproved = $selectedDetail->diverifikasi && !$isRejected;
-                $isPending = !$selectedDetail->diverifikasi;
-                
-                $statusConfig = match(true) {
-                    $isPending => ['color' => 'amber', 'label' => 'Menunggu Persetujuan'],
-                    $isRejected => ['color' => 'rose', 'label' => 'Ditolak'],
-                    $isApproved => ['color' => 'emerald', 'label' => 'Disetujui'],
-                    default => ['color' => 'slate', 'label' => 'Unknown']
-                };
-            @endphp
+    @if($showDetailModal && $selectedDetail)
+    <div class="fixed inset-0 z-50 overflow-y-auto" wire:keydown.escape="closeDetailModal">
+        <div class="min-h-screen px-4 flex items-center justify-center py-8">
+            <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
+            
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+                @php
+                    $isRejected = str_starts_with($selectedDetail->keterangan ?? '', 'Ditolak:');
+                    $isApproved = $selectedDetail->diverifikasi && !$isRejected;
+                    $isPending = !$selectedDetail->diverifikasi;
+                    
+                    $statusConfig = match(true) {
+                        $isPending => ['color' => 'amber', 'label' => 'Menunggu Persetujuan'],
+                        $isRejected => ['color' => 'rose', 'label' => 'Ditolak'],
+                        $isApproved => ['color' => 'emerald', 'label' => 'Disetujui'],
+                        default => ['color' => 'slate', 'label' => 'Unknown']
+                    };
+                @endphp
 
-            <div class="space-y-5">
-                <!-- Status Badge -->
-                <div class="bg-{{ $statusConfig['color'] }}-50 border border-{{ $statusConfig['color'] }}-200 p-4 rounded-2xl flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-full bg-{{ $statusConfig['color'] }}-100 flex items-center justify-center text-{{ $statusConfig['color'] }}-600">
-                        @if($isPending)
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        @elseif($isApproved)
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
-                        @else
-                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                        @endif
-                    </div>
-                    <div>
-                        <p class="text-[10px] font-black text-{{ $statusConfig['color'] }}-700 uppercase tracking-widest">Status</p>
-                        <p class="text-sm font-black text-{{ $statusConfig['color'] }}-800">{{ $statusConfig['label'] }}</p>
+                <!-- Modal Header -->
+                <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 rounded-t-3xl z-10">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-black text-slate-800">Detail Pengajuan</h2>
+                        <button wire:click="closeDetailModal" class="p-2 rounded-lg hover:bg-slate-100 transition-all">
+                            <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
                     </div>
                 </div>
 
-                <div class="grid grid-cols-2 gap-3">
-                    <div class="p-4 rounded-2xl border border-slate-100">
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Jenis</p>
-                        <p class="font-bold text-slate-800 capitalize">{{ str_replace('_', ' ', $selectedDetail->status) }}</p>
-                    </div>
-                    <div class="p-4 rounded-2xl border border-slate-100">
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Tanggal</p>
-                        <p class="font-bold text-slate-800">{{ Carbon\Carbon::parse($selectedDetail->tanggal)->translatedFormat('d F Y') }}</p>
-                    </div>
-                </div>
-
-                <div class="p-4 rounded-2xl border border-slate-100">
-                    <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Alasan / Keterangan</p>
-                    <p class="text-sm font-medium text-slate-600 leading-relaxed">{{ $selectedDetail->keterangan }}</p>
-                </div>
-
-                @if($selectedDetail->foto_masuk)
-                    <div class="p-4 rounded-2xl border border-slate-100">
-                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Lampiran Dokumentasi</p>
-                        
-                        @php
-                            $extension = pathinfo($selectedDetail->foto_masuk, PATHINFO_EXTENSION);
-                            $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif']);
-                        @endphp
-
-                        @if($isImage)
-                            <a href="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" target="_blank" class="block group relative rounded-xl overflow-hidden">
-                                <img src="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
-                                <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                    <span class="text-white font-bold text-xs bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/30">Lihat Fullscreen</span>
-                                </div>
-                            </a>
-                        @else
-                            <a href="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" target="_blank" 
-                                class="flex items-center gap-4 p-4 bg-indigo-50 border border-indigo-100 rounded-xl hover:bg-indigo-100 transition-all group">
-                                <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center text-indigo-600 shadow-sm group-hover:scale-110 transition-transform">
-                                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                    </svg>
-                                </div>
-                                <div>
-                                    <p class="text-xs font-black text-indigo-700 uppercase tracking-widest">{{ strtoupper($extension) }} Document</p>
-                                    <p class="text-[10px] font-bold text-indigo-500">Klik untuk melihat atau mengunduh</p>
-                                </div>
-                            </a>
-                        @endif
-                    </div>
-                @endif
-
-                @if($isApproved && $selectedDetail->diverifikasi_oleh)
-                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-3">
-                        <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                <!-- Modal Body -->
+                <div class="p-6 space-y-5">
+                    <!-- Status Badge -->
+                    <div class="bg-{{ $statusConfig['color'] }}-50 border border-{{ $statusConfig['color'] }}-200 p-4 rounded-2xl flex items-center gap-3">
+                        <div class="w-10 h-10 rounded-full bg-{{ $statusConfig['color'] }}-100 flex items-center justify-center text-{{ $statusConfig['color'] }}-600">
+                            @if($isPending)
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            @elseif($isApproved)
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            @else
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                            @endif
                         </div>
                         <div>
-                            <p class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Disetujui</p>
-                            <p class="text-xs font-bold text-emerald-600">{{ Carbon\Carbon::parse($selectedDetail->updated_at)->translatedFormat('d F Y, H:i') }}</p>
+                            <p class="text-[10px] font-black text-{{ $statusConfig['color'] }}-700 uppercase tracking-widest">Status</p>
+                            <p class="text-sm font-black text-{{ $statusConfig['color'] }}-800">{{ $statusConfig['label'] }}</p>
                         </div>
                     </div>
-                @endif
+
+                    <div class="grid grid-cols-2 gap-3">
+                        <div class="p-4 rounded-2xl border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Jenis</p>
+                            <p class="font-bold text-slate-800 capitalize">{{ str_replace('_', ' ', $selectedDetail->status) }}</p>
+                        </div>
+                        <div class="p-4 rounded-2xl border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Tanggal</p>
+                            <p class="font-bold text-slate-800">{{ Carbon\Carbon::parse($selectedDetail->tanggal)->translatedFormat('d F Y') }}</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 rounded-2xl border border-slate-100">
+                        <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-1">Alasan / Keterangan</p>
+                        <p class="text-sm font-medium text-slate-600 leading-relaxed">{{ $selectedDetail->keterangan }}</p>
+                    </div>
+
+                    @if($selectedDetail->foto_masuk)
+                        <div class="p-4 rounded-2xl border border-slate-100">
+                            <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Lampiran Dokumentasi</p>
+                            
+                            @php
+                                $extension = pathinfo($selectedDetail->foto_masuk, PATHINFO_EXTENSION);
+                                $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif']);
+                            @endphp
+
+                            @if($isImage)
+                                <a href="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" target="_blank" class="block group relative rounded-xl overflow-hidden">
+                                    <img src="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
+                                    <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                        <span class="text-white font-bold text-xs bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/30">Lihat Fullscreen</span>
+                                    </div>
+                                </a>
+                            @else
+                                <a href="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" target="_blank" 
+                                    class="flex items-center gap-4 p-4 bg-indigo-50 border border-indigo-100 rounded-xl hover:bg-indigo-100 transition-all group">
+                                    <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center text-indigo-600 shadow-sm group-hover:scale-110 transition-transform">
+                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                                        </svg>
+                                    </div>
+                                    <div>
+                                        <p class="text-xs font-black text-indigo-700 uppercase tracking-widest">{{ strtoupper($extension) }} Document</p>
+                                        <p class="text-[10px] font-bold text-indigo-500">Klik untuk melihat atau mengunduh</p>
+                                    </div>
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+
+                    @if($isApproved && $selectedDetail->diverifikasi_oleh)
+                        <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-100 flex items-center gap-3">
+                            <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center text-emerald-600">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
+                            </div>
+                            <div>
+                                <p class="text-[10px] font-black text-emerald-700 uppercase tracking-widest">Disetujui</p>
+                                <p class="text-xs font-bold text-emerald-600">{{ Carbon\Carbon::parse($selectedDetail->updated_at)->translatedFormat('d F Y, H:i') }}</p>
+                            </div>
+                        </div>
+                    @endif
+                </div>
+
+                <!-- Modal Footer -->
+                <div class="sticky bottom-0 bg-white border-t border-slate-100 px-6 py-4 rounded-b-3xl flex justify-end">
+                    <button wire:click="closeDetailModal" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition-all">
+                        Tutup
+                    </button>
+                </div>
             </div>
-        @endif
-        
-        <x-slot:actions>
-            <x-mary-button label="Tutup" @click="$wire.set('selectedDetail', null); $wire.dispatch('close-modal', 'modal-detail-pengajuan')" class="rounded-xl font-bold" />
-        </x-slot:actions>
-    </x-mary-modal>
+        </div>
+    </div>
+    @endif
 </div>
