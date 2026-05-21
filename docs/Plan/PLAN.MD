@@ -108,12 +108,59 @@ class NamaModel extends Model
 - ✅ UnitKerja
 - ✅ StatusKepegawaian
 
-### 🚀 Push ke GitHub
+### 🚀 Push ke GitHub (WAJIB!)
 
-Setiap kali menyelesaikan satu fitur utama atau modul:
-1. Commit dengan pesan yang jelas (format: `feat(module): deskripsi`)
-2. Push ke branch yang sesuai
-3. Jika fitur selesai, buat PR ke main branch
+**⚠️ PENTING: Setiap pengerjaan fitur HARUS disertakan push ke GitHub!**
+
+#### Workflow Standar:
+1. **Selesaikan fitur/modul** yang sedang dikerjakan
+2. **Commit dengan format terstruktur** (lihat template di bawah)
+3. **Push ke GitHub** segera setelah commit
+4. **Update dokumentasi** (PLAN.MD, STATUS_PENGERJAAN.md)
+
+#### Format Commit Message (WAJIB):
+```
+feat(module): Judul singkat fitur
+
+Add:
+- Fitur baru yang ditambahkan
+- Component/file baru yang dibuat
+
+Update:
+- Perubahan pada fitur existing
+- Refactoring atau improvement
+
+Edit:
+- Perbaikan kecil pada code
+- Perubahan konfigurasi
+
+Fix:
+- Bug yang diperbaiki
+- Error yang diselesaikan
+```
+
+#### Contoh Commit Message:
+```
+feat(admin): Implement Master Data Sync with Chunking
+
+Add:
+- Artisan command 'sync:master-data' for automated sync
+- Progress bar UI for sync operations
+
+Update:
+- Sync.php with page-by-page processing
+- SainsApiService with dynamic mapping
+
+Fix:
+- Timeout error by implementing chunking
+```
+
+#### Command Git:
+```bash
+git add .
+git commit -m "feat(module): deskripsi"
+git push origin main
+```
 
 ### 📋 Checklist Lainnya
 
