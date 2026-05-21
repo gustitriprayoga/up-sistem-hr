@@ -262,10 +262,10 @@
     <!-- Modal Detail -->
     @if($showDetailModal && $selectedDetail)
     <div class="fixed inset-0 z-50 overflow-y-auto" wire:keydown.escape="closeDetailModal">
-        <div class="min-h-screen px-4 flex items-center justify-center py-8">
-            <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
+        <div class="min-h-screen flex items-end sm:items-center justify-center sm:p-4">
+            <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
             
-            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
+            <div class="relative bg-white sm:rounded-3xl shadow-2xl w-full sm:w-[95vw] sm:max-w-6xl h-screen sm:h-auto sm:max-h-[95vh] overflow-hidden flex flex-col">
                 @php
                     $isRejected = str_starts_with($selectedDetail->keterangan ?? '', 'Ditolak:');
                     $isApproved = $selectedDetail->diverifikasi && !$isRejected;
@@ -280,17 +280,20 @@
                 @endphp
 
                 <!-- Modal Header -->
-                <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 rounded-t-3xl z-10">
+                <div class="bg-white border-b border-slate-100 px-4 sm:px-6 py-4 z-10 flex-shrink-0">
                     <div class="flex items-center justify-between">
-                        <h2 class="text-xl font-black text-slate-800">Detail Pengajuan</h2>
+                        <div>
+                            <h2 class="text-lg sm:text-xl font-black text-slate-800">Detail Pengajuan</h2>
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Riwayat permohonan ketidakhadiran</p>
+                        </div>
                         <button wire:click="closeDetailModal" class="p-2 rounded-lg hover:bg-slate-100 transition-all">
                             <svg class="w-5 h-5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                         </button>
                     </div>
                 </div>
 
-                <!-- Modal Body -->
-                <div class="p-6 space-y-5">
+                <!-- Modal Body (Scrollable) -->
+                <div class="flex-1 overflow-y-auto p-4 sm:p-6 space-y-5">
                     <!-- Status Badge -->
                     <div class="bg-{{ $statusConfig['color'] }}-50 border border-{{ $statusConfig['color'] }}-200 p-4 rounded-2xl flex items-center gap-3">
                         <div class="w-10 h-10 rounded-full bg-{{ $statusConfig['color'] }}-100 flex items-center justify-center text-{{ $statusConfig['color'] }}-600">
@@ -340,9 +343,9 @@
                             <!-- Inline Viewer -->
                             <div class="mb-3 rounded-xl overflow-hidden border-2 border-slate-100 bg-slate-50">
                                 @if($isImage)
-                                    <img src="{{ $fileUrl }}" alt="Lampiran" class="w-full h-auto max-h-[500px] object-contain">
+                                    <img src="{{ $fileUrl }}" alt="Lampiran" class="w-full h-auto max-h-[70vh] object-contain mx-auto">
                                 @elseif($isPdf)
-                                    <iframe src="{{ $fileUrl }}#toolbar=0&navpanes=0" class="w-full h-[500px]" frameborder="0"></iframe>
+                                    <iframe src="{{ $fileUrl }}#toolbar=1&navpanes=0" class="w-full h-[60vh] sm:h-[70vh]" frameborder="0"></iframe>
                                 @elseif($isDoc)
                                     <div class="p-12 text-center bg-gradient-to-br from-blue-50 to-indigo-50">
                                         <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white shadow-md flex items-center justify-center">
@@ -390,7 +393,7 @@
                 </div>
 
                 <!-- Modal Footer -->
-                <div class="sticky bottom-0 bg-white border-t border-slate-100 px-6 py-4 rounded-b-3xl flex justify-end">
+                <div class="bg-white border-t border-slate-100 px-4 sm:px-6 py-4 flex justify-end flex-shrink-0">
                     <button wire:click="closeDetailModal" class="px-6 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-sm transition-all">
                         Tutup
                     </button>
