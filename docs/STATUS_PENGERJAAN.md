@@ -6,13 +6,17 @@
 
 ---
 
-## 🎯 Sesi Terakhir: Sinkronisasi Master Data
+## 🎯 Sesi Terakhir: Manajemen Jadwal Kerja (Master Shift)
 
 ### ✅ Task yang Selesai (Sesi Terakhir)
 
 | # | Task | Status | Detail |
 |---|------|--------|--------|
-| 1 | Sinkronisasi Master Data | ✅ Selesai | Artisan Command `sync:master-data`, penjadwalan otomatis, sinkronisasi massal Dosen & Pegawai, mapping Unit Kerja & Status Kepegawaian, penambahan tombol UI |
+| 1 | Approval Cuti & Izin - UI Enhancement | ✅ Selesai | Statistik cards (Pending/Hari Ini/Minggu Ini/Bulan Ini), inline document viewer, support PDF/Image/DOC, tombol approve+reject |
+| 2 | Pengajuan Izin/Sakit/Cuti - Pegawai | ✅ Selesai | Sisa kuota cuti tahunan (12 hari), statistik personal, validasi double, pembatalan pending, support upload doc/docx |
+| 3 | Fullscreen Document Viewer | ✅ Selesai | Modal terpisah untuk viewing PDF/Image, x-teleport untuk escape transform ancestor, tombol download di bawah |
+| 4 | Master Shift (Jadwal Kerja) | ✅ Selesai | CRUD shift dengan jam masuk/keluar, toleransi terlambat, lintas hari, color picker, 4 default shifts seeder |
+| 5 | Penugasan Shift ke Pegawai | ✅ Selesai | Assign shift per pegawai dengan periode tanggal, hari kerja multi-select, auto-deactivate penugasan lama |
 
 ---
 
@@ -20,17 +24,23 @@
 
 ### Baru Dibuat
 ```
-app/Console/Commands/SyncMasterData.php
+app/Models/Shift.php
+app/Models/PegawaiShift.php
+app/Livewire/Dashboard/MasterData/Shift/Index.php
+app/Livewire/Dashboard/MasterData/Shift/Pegawai.php
+resources/views/livewire/dashboard/master-data/shift/index.blade.php
+resources/views/livewire/dashboard/master-data/shift/pegawai.blade.php
+database/migrations/2026_05_21_190000_create_shifts_tables.php
+database/seeders/ShiftSeeder.php
 ```
 
 ### Dimodifikasi
 ```
-app/Services/SainsApiService.php (tambah fungsi lookup dan wrapper syncAll)
-app/Livewire/Dashboard/MasterData/Sync.php (tambah method syncPegawai & syncDosen)
-resources/views/livewire/dashboard/master-data/sync.blade.php (tambah tombol UI Pegawai & Dosen, perbaikan grid)
-routes/console.php (tambah scheduling sync:master-data)
-Docs/Plan/PLAN-04-ADMIN.md (update checklist & fix typo)
-Docs/Plan/PLAN.MD (update statistik)
+app/Livewire/Dashboard/Presensi/Approval.php (statistik, document viewer state)
+app/Livewire/Dashboard/Presensi/Izin.php (sisa cuti, statistik, document viewer state)
+resources/views/livewire/dashboard/presensi/approval.blade.php (full revisi UI + viewer)
+resources/views/livewire/dashboard/presensi/izin.blade.php (full revisi UI + viewer)
+routes/web.php (route jadwal & jadwal/pegawai pointing ke MasterData\Shift namespace)
 ```
 
 ---
@@ -57,19 +67,20 @@ Docs/Plan/PLAN.MD (update statistik)
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Modul Penggajian (Payroll) Dasar - Recommended Next
-- Setup komponen Gaji Pokok, Tunjangan
-- Hitung potongan dari keterlambatan presensi
+### 1. Integrasi Shift ke Presensi - Recommended Next
+- Validasi keterlambatan saat absen pakai jam shift pegawai (bukan jam global)
+- Resolver: ambil PegawaiShift aktif untuk tanggal absen, fallback ke jam global lokasi
+- Update perhitungan `terlambat` & `pulang_awal` di Livewire Presensi
+
+### 2. Modul Penggajian (Payroll) Dasar
+- Setup komponen Gaji Pokok, Tunjangan, Potongan
+- Hitung potongan dari keterlambatan presensi (pakai data shift)
 - Generate Slip Gaji PDF per pegawai
 
-### 2. Laporan & Export
+### 3. Laporan & Export
 - Laporan Presensi Bulanan (Excel/PDF)
 - Rekap Keterlambatan per Unit Kerja
 - Dashboard analytics dengan chart
-
-### 3. Modul Penggajian (Payroll) Dasar
-- Setup komponen Gaji Pokok, Tunjangan
-- Hitung potongan dari keterlambatan presensi
 
 ---
 
