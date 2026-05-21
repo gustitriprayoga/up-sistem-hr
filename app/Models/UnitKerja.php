@@ -57,6 +57,12 @@ class UnitKerja extends Model
         return $this->belongsTo(UserDetail::class, 'kepala_unit_id');
     }
 
+    // Relationship: Lokasi Absensi
+    public function lokasiAbsensi()
+    {
+        return $this->belongsToMany(LokasiAbsensi::class, 'lokasi_absensi_unit_kerja', 'unit_kerja_id', 'lokasi_absensi_id')->withTimestamps();
+    }
+
     // Scope: Active units only
     public function scopeAktif($query)
     {

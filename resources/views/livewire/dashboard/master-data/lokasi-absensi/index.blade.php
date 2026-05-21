@@ -66,6 +66,7 @@
                             <th class="px-6 py-4 text-left text-xs font-black text-slate-500 uppercase tracking-wider">Lokasi</th>
                             <th class="px-6 py-4 text-left text-xs font-black text-slate-500 uppercase tracking-wider">Koordinat</th>
                             <th class="px-6 py-4 text-left text-xs font-black text-slate-500 uppercase tracking-wider">Radius</th>
+                            <th class="px-6 py-4 text-left text-xs font-black text-slate-500 uppercase tracking-wider">Pengaturan</th>
                             <th class="px-6 py-4 text-center text-xs font-black text-slate-500 uppercase tracking-wider">Status</th>
                             <th class="px-6 py-4 text-center text-xs font-black text-slate-500 uppercase tracking-wider">Aksi</th>
                         </tr>
@@ -84,6 +85,25 @@
                                 </td>
                                 <td class="px-6 py-4">
                                     <span class="font-bold text-indigo-600">{{ $lokasi->radius }}m</span>
+                                </td>
+                                <td class="px-6 py-4">
+                                    <div class="flex flex-col gap-1">
+                                        @if($lokasi->jam_buka || $lokasi->jam_tutup)
+                                            <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-md inline-block w-fit">
+                                                ⏱ {{ $lokasi->jam_buka ? $lokasi->jam_buka->format('H:i') : 'Bebas' }} - {{ $lokasi->jam_tutup ? $lokasi->jam_tutup->format('H:i') : 'Bebas' }}
+                                            </span>
+                                        @else
+                                            <span class="text-xs font-bold text-slate-500 bg-slate-100 px-2 py-1 rounded-md inline-block w-fit">⏱ 24 Jam</span>
+                                        @endif
+                                        
+                                        @if($lokasi->berlaku_semua_unit)
+                                            <span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-md inline-block w-fit">🏢 Semua Unit</span>
+                                        @else
+                                            <span class="text-xs font-bold text-purple-600 bg-purple-50 px-2 py-1 rounded-md inline-block w-fit" title="{{ $lokasi->unitKerja->pluck('nama')->implode(', ') }}">
+                                                🏢 {{ $lokasi->unitKerja->count() }} Unit Khusus
+                                            </span>
+                                        @endif
+                                    </div>
                                 </td>
                                 <td class="px-6 py-4 text-center">
                                     <button wire:click="toggleAktif('{{ $lokasi->id }}')" class="px-3 py-1 rounded-full text-xs font-bold transition-all {{ $lokasi->aktif ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500' }}">
@@ -185,9 +205,49 @@
                             <input type="number" wire:model="urutan" class="w-full bg-slate-50 border-0 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500" placeholder="0">
                         </div>
 
+                        <div class="sm:col-span-2 border-t border-slate-100 pt-4 mt-2">
+                            <h4 class="text-sm font-black text-slate-800 uppercase tracking-widest mb-4">Pengaturan Lanjutan</h4>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Jam Buka (Opsional)</label>
+                            <input type="time" wire:model="jam_buka" class="w-full bg-slate-50 border-0 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500">
+                            @error('jam_buka') <span class="text-rose-500 text-xs font-bold">{{ $message }}</span> @enderror
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Jam Tutup (Opsional)</label>
+                            <input type="time" wire:model="jam_tutup" class="w-full bg-slate-50 border-0 rounded-xl px-4 py-3 focus:ring-2 focus:ring-indigo-500">
+                            @error('jam_tutup') <span class="text-rose-500 text-xs font-bold">{{ $message }}</span> @enderror
+                        </div>
+
                         <div class="sm:col-span-2">
                             <label class="flex items-center gap-3 cursor-pointer">
-                                <input type="checkbox" wire:model="aktif" class="w-5 h-5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                <input type="checkbox" wire:model.live="berlaku_semua_unit" class="w-5 h-5 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                <span class="text-sm font-bold text-slate-700">Berlaku untuk semua Unit Kerja</span>
+                            </label>
+                        </div>
+
+                        @if(!$berlaku_semua_unit)
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Pilih Unit Kerja Spesifik *</label>
+                            <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 max-h-48 overflow-y-auto custom-scrollbar">
+                                <div class="space-y-2">
+                                    @foreach($unitKerjaList as $unit)
+                                    <label class="flex items-center gap-3 cursor-pointer">
+                                        <input type="checkbox" wire:model="selectedUnits" value="{{ $unit->id }}" class="w-4 h-4 text-indigo-600 rounded border-slate-300 focus:ring-indigo-500">
+                                        <span class="text-sm font-medium text-slate-700">{{ $unit->nama }}</span>
+                                    </label>
+                                    @endforeach
+                                </div>
+                            </div>
+                            @error('selectedUnits') <span class="text-rose-500 text-xs font-bold">{{ $message }}</span> @enderror
+                        </div>
+                        @endif
+
+                        <div class="sm:col-span-2 pt-2 border-t border-slate-100">
+                            <label class="flex items-center gap-3 cursor-pointer">
+                                <input type="checkbox" wire:model="aktif" class="w-5 h-5 text-emerald-500 rounded border-slate-300 focus:ring-emerald-500">
                                 <span class="text-sm font-bold text-slate-700">Lokasi Aktif</span>
                             </label>
                         </div>

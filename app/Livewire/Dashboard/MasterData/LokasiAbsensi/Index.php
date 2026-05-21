@@ -23,6 +23,10 @@ class Index extends Component
     public $latitude;
     public $longitude;
     public $radius = 200;
+    public $jam_buka;
+    public $jam_tutup;
+    public $berlaku_semua_unit = true;
+    public $selectedUnits = [];
     public $aktif = true;
     public $urutan = 0;
 
@@ -32,6 +36,10 @@ class Index extends Component
         'latitude' => 'required|numeric|between:-90,90',
         'longitude' => 'required|numeric|between:-180,180',
         'radius' => 'required|integer|min:10|max:5000',
+        'jam_buka' => 'nullable|date_format:H:i',
+        'jam_tutup' => 'nullable|date_format:H:i|after:jam_buka',
+        'berlaku_semua_unit' => 'boolean',
+        'selectedUnits' => 'array',
         'aktif' => 'boolean',
         'urutan' => 'integer|min:0',
     ];
@@ -45,6 +53,7 @@ class Index extends Component
         'radius.required' => 'Radius wajib diisi.',
         'radius.min' => 'Radius minimal 10 meter.',
         'radius.max' => 'Radius maksimal 5000 meter.',
+        'jam_tutup.after' => 'Jam tutup harus setelah jam buka.',
     ];
 
     public function mount()
@@ -60,6 +69,10 @@ class Index extends Component
         $this->latitude = null;
         $this->longitude = null;
         $this->radius = 200;
+        $this->jam_buka = null;
+        $this->jam_tutup = null;
+        $this->berlaku_semua_unit = true;
+        $this->selectedUnits = [];
         $this->aktif = true;
         $this->urutan = 0;
         $this->editMode = false;
@@ -80,13 +93,17 @@ class Index extends Component
 
     public function edit($id)
     {
-        $lokasi = LokasiAbsensi::findOrFail($id);
+        $lokasi = LokasiAbsensi::with('unitKerja')->findOrFail($id);
         $this->lokasiId = $lokasi->id;
         $this->nama = $lokasi->nama;
         $this->alamat = $lokasi->alamat;
         $this->latitude = $lokasi->latitude;
         $this->longitude = $lokasi->longitude;
         $this->radius = $lokasi->radius;
+        $this->jam_buka = $lokasi->jam_buka ? $lokasi->jam_buka->format('H:i') : null;
+        $this->jam_tutup = $lokasi->jam_tutup ? $lokasi->jam_tutup->format('H:i') : null;
+        $this->berlaku_semua_unit = $lokasi->berlaku_semua_unit;
+        $this->selectedUnits = $lokasi->unitKerja->pluck('id')->toArray();
         $this->aktif = $lokasi->aktif;
         $this->urutan = $lokasi->urutan;
         $this->editMode = true;
@@ -106,9 +123,19 @@ class Index extends Component
                     'latitude' => $this->latitude,
                     'longitude' => $this->longitude,
                     'radius' => $this->radius,
+                    'jam_buka' => $this->jam_buka ?: null,
+                    'jam_tutup' => $this->jam_tutup ?: null,
+                    'berlaku_semua_unit' => $this->berlaku_semua_unit,
                     'aktif' => $this->aktif,
                     'urutan' => $this->urutan,
                 ]);
+
+                // Sync relationships
+                if (!$this->berlaku_semua_unit) {
+                    $lokasi->unitKerja()->sync($this->selectedUnits);
+                } else {
+                    $lokasi->unitKerja()->detach(); // Clear if it applies to everyone
+                }
 
                 Log::info('Lokasi absensi diperbarui', ['lokasi_id' => $lokasi->id, 'nama' => $lokasi->nama]);
 
@@ -124,9 +151,17 @@ class Index extends Component
                     'latitude' => $this->latitude,
                     'longitude' => $this->longitude,
                     'radius' => $this->radius,
+                    'jam_buka' => $this->jam_buka ?: null,
+                    'jam_tutup' => $this->jam_tutup ?: null,
+                    'berlaku_semua_unit' => $this->berlaku_semua_unit,
                     'aktif' => $this->aktif,
                     'urutan' => $this->urutan,
                 ]);
+
+                // Sync relationships
+                if (!$this->berlaku_semua_unit) {
+                    $lokasi->unitKerja()->sync($this->selectedUnits);
+                }
 
                 Log::info('Lokasi absensi dibuat', ['lokasi_id' => $lokasi->id, 'nama' => $lokasi->nama]);
 
@@ -201,7 +236,8 @@ class Index extends Component
     #[Layout('layouts.dashboard')]
     public function render()
     {
-        $lokasi = LokasiAbsensi::when($this->search, function ($query) {
+        $lokasi = LokasiAbsensi::with('unitKerja')
+        ->when($this->search, function ($query) {
             $query->where('nama', 'like', '%' . $this->search . '%')
                   ->orWhere('alamat', 'like', '%' . $this->search . '%');
         })
@@ -209,8 +245,11 @@ class Index extends Component
         ->orderBy('nama')
         ->paginate(10);
 
+        $unitKerjaList = \App\Models\UnitKerja::aktif()->orderBy('nama')->get();
+
         return view('livewire.dashboard.master-data.lokasi-absensi.index', [
-            'lokasiList' => $lokasi
+            'lokasiList' => $lokasi,
+            'unitKerjaList' => $unitKerjaList
         ]);
     }
 }

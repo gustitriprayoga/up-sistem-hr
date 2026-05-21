@@ -15,6 +15,9 @@ class LokasiAbsensi extends Model
         'latitude',
         'longitude',
         'radius',
+        'jam_buka',
+        'jam_tutup',
+        'berlaku_semua_unit',
         'aktif',
         'urutan',
     ];
@@ -23,9 +26,17 @@ class LokasiAbsensi extends Model
         'latitude' => 'decimal:8',
         'longitude' => 'decimal:8',
         'radius' => 'integer',
+        'berlaku_semua_unit' => 'boolean',
         'aktif' => 'boolean',
         'urutan' => 'integer',
+        'jam_buka' => 'datetime:H:i',
+        'jam_tutup' => 'datetime:H:i',
     ];
+
+    public function unitKerja()
+    {
+        return $this->belongsToMany(UnitKerja::class, 'lokasi_absensi_unit_kerja', 'lokasi_absensi_id', 'unit_kerja_id')->withTimestamps();
+    }
 
     /**
      * Scope untuk mendapatkan lokasi aktif saja
