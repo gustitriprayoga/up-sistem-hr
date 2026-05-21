@@ -1,20 +1,75 @@
-<div class="p-6">
+<div class="p-6 animate-fade-in-up">
     <!-- Header -->
-    <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div class="mb-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-            <h1 class="text-2xl font-black text-slate-800 uppercase tracking-tighter">Approval Cuti & Izin</h1>
+            <h1 class="text-2xl sm:text-3xl font-black text-slate-800 uppercase tracking-tighter">Approval Cuti & Izin</h1>
             <p class="text-slate-500 text-sm mt-1">Verifikasi pengajuan ketidakhadiran pegawai.</p>
         </div>
         
         <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl">
             <button wire:click="$set('statusFilter', 'pending')" 
-                class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all {{ $statusFilter == 'pending' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700' }}">
+                class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all flex items-center gap-2 {{ $statusFilter == 'pending' ? 'bg-white text-amber-600 shadow-sm' : 'text-slate-500 hover:text-slate-700' }}">
+                <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                 Pending
+                @if(($statistik['pending'] ?? 0) > 0)
+                    <span class="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 text-[9px]">{{ $statistik['pending'] }}</span>
+                @endif
             </button>
             <button wire:click="$set('statusFilter', 'verifikasi')" 
                 class="px-4 py-2 rounded-xl text-xs font-black uppercase tracking-widest transition-all {{ $statusFilter == 'verifikasi' ? 'bg-white text-indigo-600 shadow-sm' : 'text-slate-500 hover:text-slate-700' }}">
                 Riwayat
             </button>
+        </div>
+    </div>
+
+    <!-- Statistik Cards -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+        <!-- Pending -->
+        <div class="bg-gradient-to-br from-amber-500 to-orange-600 p-5 rounded-3xl text-white relative overflow-hidden shadow-lg shadow-amber-500/20">
+            <div class="absolute -right-4 -top-4 opacity-10">
+                <svg class="w-24 h-24" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 16h-2v-2h2v2zm2.07-7.75l-.9.92C11.45 11.9 11 12.5 11 14h-2v-.5c0-1.1.45-2.1 1.17-2.83l1.24-1.26c.37-.36.59-.86.59-1.41 0-1.1-.9-2-2-2s-2 .9-2 2H6c0-2.21 1.79-4 4-4s4 1.79 4 4c0 .88-.36 1.68-.93 2.25z"/></svg>
+            </div>
+            <div class="relative z-10">
+                <p class="text-amber-100 text-[10px] font-black uppercase tracking-widest mb-2">Menunggu Persetujuan</p>
+                <h4 class="text-3xl font-black tracking-tighter">{{ $statistik['pending'] ?? 0 }}</h4>
+                <p class="text-amber-100 text-[10px] font-bold mt-1">Pengajuan</p>
+            </div>
+        </div>
+
+        <!-- Hari Ini -->
+        <div class="bg-white/80 backdrop-blur-md p-5 rounded-3xl border border-white/50 shadow-sm">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-indigo-100 flex items-center justify-center text-indigo-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                </div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Diajukan Hari Ini</p>
+            </div>
+            <h4 class="text-3xl font-black text-indigo-600">{{ $statistik['today'] ?? 0 }}</h4>
+            <p class="text-[10px] text-slate-400 font-bold mt-1">{{ now()->translatedFormat('d F Y') }}</p>
+        </div>
+
+        <!-- Minggu Ini -->
+        <div class="bg-white/80 backdrop-blur-md p-5 rounded-3xl border border-white/50 shadow-sm">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-purple-100 flex items-center justify-center text-purple-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                </div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Total Minggu Ini</p>
+            </div>
+            <h4 class="text-3xl font-black text-purple-600">{{ $statistik['this_week'] ?? 0 }}</h4>
+            <p class="text-[10px] text-slate-400 font-bold mt-1">Dalam 7 hari</p>
+        </div>
+
+        <!-- Disetujui Bulan Ini -->
+        <div class="bg-white/80 backdrop-blur-md p-5 rounded-3xl border border-white/50 shadow-sm">
+            <div class="flex items-center gap-2 mb-2">
+                <div class="w-8 h-8 rounded-lg bg-emerald-100 flex items-center justify-center text-emerald-600">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                </div>
+                <p class="text-[10px] font-black text-slate-500 uppercase tracking-widest">Disetujui Bulan Ini</p>
+            </div>
+            <h4 class="text-3xl font-black text-emerald-600">{{ $statistik['approved_month'] ?? 0 }}</h4>
+            <p class="text-[10px] text-slate-400 font-bold mt-1">{{ now()->translatedFormat('F Y') }}</p>
         </div>
     </div>
 
@@ -120,7 +175,7 @@
         <div class="min-h-screen px-4 flex items-center justify-center py-8">
             <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
             
-            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                 <!-- Modal Header -->
                 <div class="sticky top-0 bg-white border-b border-slate-100 px-6 py-4 rounded-t-3xl z-10">
                     <div class="flex items-center justify-between">
@@ -164,31 +219,50 @@
                             <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Lampiran Dokumentasi</p>
                             
                             @php
-                                $extension = pathinfo($selectedPengajuan->foto_masuk, PATHINFO_EXTENSION);
-                                $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif']);
+                                $extension = strtolower(pathinfo($selectedPengajuan->foto_masuk, PATHINFO_EXTENSION));
+                                $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                $isPdf = $extension === 'pdf';
+                                $isDoc = in_array($extension, ['doc', 'docx']);
+                                $fileUrl = asset('storage/' . $selectedPengajuan->foto_masuk);
+                                $fileName = basename($selectedPengajuan->foto_masuk);
                             @endphp
 
-                            @if($isImage)
-                                <a href="{{ asset('storage/' . $selectedPengajuan->foto_masuk) }}" target="_blank" class="block group relative rounded-xl overflow-hidden">
-                                    <img src="{{ asset('storage/' . $selectedPengajuan->foto_masuk) }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
-                                    <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <span class="text-white font-bold text-xs bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/30">Lihat Fullscreen</span>
+                            <!-- Inline Viewer -->
+                            <div class="mb-3 rounded-xl overflow-hidden border-2 border-slate-100 bg-slate-50">
+                                @if($isImage)
+                                    <img src="{{ $fileUrl }}" alt="Lampiran" class="w-full h-auto max-h-[500px] object-contain">
+                                @elseif($isPdf)
+                                    <iframe src="{{ $fileUrl }}#toolbar=0&navpanes=0" class="w-full h-[500px]" frameborder="0"></iframe>
+                                @elseif($isDoc)
+                                    <div class="p-12 text-center bg-gradient-to-br from-blue-50 to-indigo-50">
+                                        <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white shadow-md flex items-center justify-center">
+                                            <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        </div>
+                                        <p class="text-sm font-black text-slate-700">{{ strtoupper($extension) }} Document</p>
+                                        <p class="text-[10px] font-bold text-slate-500 mt-1 mb-4">{{ $fileName }}</p>
+                                        <p class="text-[10px] text-slate-400 leading-relaxed max-w-xs mx-auto">File Word tidak bisa di-preview langsung. Silakan unduh untuk melihat.</p>
                                     </div>
+                                @else
+                                    <div class="p-12 text-center">
+                                        <p class="text-sm font-bold text-slate-500">Format file tidak didukung untuk preview</p>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <!-- File Info & Download Button -->
+                            <div class="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-slate-500 flex-shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <p class="text-[10px] font-bold text-slate-500 truncate uppercase tracking-tighter">{{ $fileName }}</p>
+                                </div>
+                                <a href="{{ $fileUrl }}" download="{{ $fileName }}" 
+                                    class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-sm flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    Download
                                 </a>
-                            @else
-                                <a href="{{ asset('storage/' . $selectedPengajuan->foto_masuk) }}" target="_blank" 
-                                    class="flex items-center gap-4 p-4 bg-indigo-50 border border-indigo-100 rounded-xl hover:bg-indigo-100 transition-all group">
-                                    <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center text-indigo-600 shadow-sm group-hover:scale-110 transition-transform">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <p class="text-xs font-black text-indigo-700 uppercase tracking-widest">{{ strtoupper($extension) }} Document</p>
-                                        <p class="text-[10px] font-bold text-indigo-500">Klik untuk melihat atau mengunduh</p>
-                                    </div>
-                                </a>
-                            @endif
+                            </div>
                         </div>
                     @endif
                 </div>

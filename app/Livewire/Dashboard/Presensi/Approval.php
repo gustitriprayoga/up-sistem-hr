@@ -77,6 +77,26 @@ class Approval extends Component
         }
     }
 
+    public function getStatistik()
+    {
+        $today = now()->toDateString();
+        $thisMonth = now()->format('Y-m');
+        $thisWeekStart = now()->startOfWeek()->toDateString();
+        $thisWeekEnd = now()->endOfWeek()->toDateString();
+
+        return [
+            'pending' => Presensi::whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh'])
+                ->where('diverifikasi', false)->count(),
+            'today' => Presensi::whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh'])
+                ->whereDate('created_at', $today)->count(),
+            'this_week' => Presensi::whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh'])
+                ->whereBetween('tanggal', [$thisWeekStart, $thisWeekEnd])->count(),
+            'approved_month' => Presensi::whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh'])
+                ->where('diverifikasi', true)
+                ->where('tanggal', 'like', $thisMonth . '%')->count(),
+        ];
+    }
+
     #[Layout('layouts.dashboard')]
     public function render()
     {
@@ -96,7 +116,8 @@ class Approval extends Component
         }
 
         return view('livewire.dashboard.presensi.approval', [
-            'pengajuan' => $query->orderBy('tanggal', 'desc')->paginate(10)
+            'pengajuan' => $query->orderBy('tanggal', 'desc')->paginate(10),
+            'statistik' => $this->getStatistik()
         ]);
     }
 }

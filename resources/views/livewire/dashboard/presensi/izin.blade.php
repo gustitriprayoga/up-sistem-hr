@@ -265,7 +265,7 @@
         <div class="min-h-screen px-4 flex items-center justify-center py-8">
             <div class="fixed inset-0 bg-black/50 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
             
-            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[90vh] overflow-y-auto">
+            <div class="relative bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] overflow-y-auto">
                 @php
                     $isRejected = str_starts_with($selectedDetail->keterangan ?? '', 'Ditolak:');
                     $isApproved = $selectedDetail->diverifikasi && !$isRejected;
@@ -329,31 +329,50 @@
                             <p class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-3">Lampiran Dokumentasi</p>
                             
                             @php
-                                $extension = pathinfo($selectedDetail->foto_masuk, PATHINFO_EXTENSION);
-                                $isImage = in_array(strtolower($extension), ['jpg', 'jpeg', 'png', 'gif']);
+                                $extension = strtolower(pathinfo($selectedDetail->foto_masuk, PATHINFO_EXTENSION));
+                                $isImage = in_array($extension, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+                                $isPdf = $extension === 'pdf';
+                                $isDoc = in_array($extension, ['doc', 'docx']);
+                                $fileUrl = asset('storage/' . $selectedDetail->foto_masuk);
+                                $fileName = basename($selectedDetail->foto_masuk);
                             @endphp
 
-                            @if($isImage)
-                                <a href="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" target="_blank" class="block group relative rounded-xl overflow-hidden">
-                                    <img src="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" class="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-500">
-                                    <div class="absolute inset-0 bg-slate-900/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                        <span class="text-white font-bold text-xs bg-white/20 backdrop-blur-md px-4 py-2 rounded-full border border-white/30">Lihat Fullscreen</span>
+                            <!-- Inline Viewer -->
+                            <div class="mb-3 rounded-xl overflow-hidden border-2 border-slate-100 bg-slate-50">
+                                @if($isImage)
+                                    <img src="{{ $fileUrl }}" alt="Lampiran" class="w-full h-auto max-h-[500px] object-contain">
+                                @elseif($isPdf)
+                                    <iframe src="{{ $fileUrl }}#toolbar=0&navpanes=0" class="w-full h-[500px]" frameborder="0"></iframe>
+                                @elseif($isDoc)
+                                    <div class="p-12 text-center bg-gradient-to-br from-blue-50 to-indigo-50">
+                                        <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white shadow-md flex items-center justify-center">
+                                            <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                        </div>
+                                        <p class="text-sm font-black text-slate-700">{{ strtoupper($extension) }} Document</p>
+                                        <p class="text-[10px] font-bold text-slate-500 mt-1 mb-4">{{ $fileName }}</p>
+                                        <p class="text-[10px] text-slate-400 leading-relaxed max-w-xs mx-auto">File Word tidak bisa di-preview langsung. Silakan unduh untuk melihat.</p>
                                     </div>
+                                @else
+                                    <div class="p-12 text-center">
+                                        <p class="text-sm font-bold text-slate-500">Format file tidak didukung untuk preview</p>
+                                    </div>
+                                @endif
+                            </div>
+
+                            <!-- File Info & Download Button -->
+                            <div class="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl">
+                                <div class="flex items-center gap-2 min-w-0">
+                                    <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-slate-500 flex-shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                    </div>
+                                    <p class="text-[10px] font-bold text-slate-500 truncate uppercase tracking-tighter">{{ $fileName }}</p>
+                                </div>
+                                <a href="{{ $fileUrl }}" download="{{ $fileName }}" 
+                                    class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-sm flex-shrink-0">
+                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                                    Download
                                 </a>
-                            @else
-                                <a href="{{ asset('storage/' . $selectedDetail->foto_masuk) }}" target="_blank" 
-                                    class="flex items-center gap-4 p-4 bg-indigo-50 border border-indigo-100 rounded-xl hover:bg-indigo-100 transition-all group">
-                                    <div class="w-12 h-12 rounded-lg bg-white flex items-center justify-center text-indigo-600 shadow-sm group-hover:scale-110 transition-transform">
-                                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
-                                        </svg>
-                                    </div>
-                                    <div>
-                                        <p class="text-xs font-black text-indigo-700 uppercase tracking-widest">{{ strtoupper($extension) }} Document</p>
-                                        <p class="text-[10px] font-bold text-indigo-500">Klik untuk melihat atau mengunduh</p>
-                                    </div>
-                                </a>
-                            @endif
+                            </div>
                         </div>
                     @endif
 

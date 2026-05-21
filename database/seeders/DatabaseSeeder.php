@@ -17,9 +17,12 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             LokasiAbsensiSeeder::class,
             JadwalKerjaSeeder::class,
+            PengaturanSeeder::class,
+            StatusKepegawaianSeeder::class,
+            UnitKerjaSeeder::class,
             // PengaturanSeeder::class,
         ]);
-        
+
         $this->command->info('Memulai Sinkronisasi Data Master dari API...');
 
         try {
@@ -35,7 +38,7 @@ class DatabaseSeeder extends Seeder
             }
 
             $loginData = $loginResponse->json();
-            
+
             // Validasi apakah ada token
             if (!isset($loginData['token'])) {
                 $this->command->error('Token tidak ditemukan dari response login.');
@@ -48,14 +51,14 @@ class DatabaseSeeder extends Seeder
             // Fetch Data Fakultas
             $this->command->info('Mengambil data Fakultas...');
             $fakultasResponse = Http::withoutVerifying()->withToken($token)->get('http://sains.universitaspahlawan.ac.id/api/fakultas');
-            
+
             if ($fakultasResponse->successful() && isset($fakultasResponse->json()['data'])) {
                 $fakultasList = $fakultasResponse->json()['data'];
                 foreach ($fakultasList as $fakultasData) {
                     Fakultas::updateOrCreate(
                         ['kode' => $fakultasData['id_sms']],
                         [
-                            'nama' => $fakultasData['nm_lemb'], 
+                            'nama' => $fakultasData['nm_lemb'],
                             'aktif' => true
                         ]
                     );
@@ -70,13 +73,32 @@ class DatabaseSeeder extends Seeder
             $prodiResponse = Http::withoutVerifying()->withToken($token)->get('http://sains.universitaspahlawan.ac.id/api/prodi');
 
             $mappingJenjang = [
-                '86122' => 'S2', '46201' => 'S1', '61209' => 'S1', '60206' => 'S1', 
-                '13211' => 'S1', '74201' => 'S1', '14201' => 'S1', '15201' => 'S1', 
-                '13201' => 'S1', '94202' => 'S1', '88203' => 'S1', '86207' => 'S1', 
-                '86206' => 'S1', '85201' => 'S1', '84202' => 'S1', '61212' => 'S1', 
-                '54231' => 'S1', '26201' => 'S1', '55201' => 'S1', '22201' => 'S1', 
-                '15901' => 'Profesi', '86906' => 'Profesi', '14901' => 'Profesi', 
-                '15301' => 'D4', '15401' => 'D3', '14401' => 'D3'
+                '86122' => 'S2',
+                '46201' => 'S1',
+                '61209' => 'S1',
+                '60206' => 'S1',
+                '13211' => 'S1',
+                '74201' => 'S1',
+                '14201' => 'S1',
+                '15201' => 'S1',
+                '13201' => 'S1',
+                '94202' => 'S1',
+                '88203' => 'S1',
+                '86207' => 'S1',
+                '86206' => 'S1',
+                '85201' => 'S1',
+                '84202' => 'S1',
+                '61212' => 'S1',
+                '54231' => 'S1',
+                '26201' => 'S1',
+                '55201' => 'S1',
+                '22201' => 'S1',
+                '15901' => 'Profesi',
+                '86906' => 'Profesi',
+                '14901' => 'Profesi',
+                '15301' => 'D4',
+                '15401' => 'D3',
+                '14401' => 'D3'
             ];
 
             if ($prodiResponse->successful() && isset($prodiResponse->json()['data'])) {
@@ -86,7 +108,7 @@ class DatabaseSeeder extends Seeder
                 foreach ($prodiList as $prodiData) {
                     $kodeProdi = $prodiData['id_sms'];
                     $kodeInduk = $prodiData['id_induk_sms'] ?? null;
-                    
+
                     // Menentukan Jenjang berdasarkan mapping
                     $jenjang = $mappingJenjang[$kodeProdi] ?? null;
 
@@ -102,9 +124,9 @@ class DatabaseSeeder extends Seeder
                     Prodi::updateOrCreate(
                         ['kode' => $kodeProdi],
                         [
-                            'nama' => $prodiData['nm_lemb'], 
+                            'nama' => $prodiData['nm_lemb'],
                             'jenjang' => $jenjang,
-                            'fakultas_id' => $fakultasId, 
+                            'fakultas_id' => $fakultasId,
                             'aktif' => true
                         ]
                     );
