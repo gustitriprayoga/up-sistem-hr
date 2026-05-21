@@ -6,13 +6,13 @@
 
 ---
 
-## 🎯 Sesi Terakhir: Backup & Restore
+## 🎯 Sesi Terakhir: Sinkronisasi Master Data
 
 ### ✅ Task yang Selesai (Sesi Terakhir)
 
 | # | Task | Status | Detail |
 |---|------|--------|--------|
-| 1 | Backup & Restore | ✅ Selesai | Livewire component, view, artisan command, scheduling |
+| 1 | Sinkronisasi Master Data | ✅ Selesai | Artisan Command `sync:master-data`, penjadwalan otomatis, sinkronisasi massal Dosen & Pegawai, mapping Unit Kerja & Status Kepegawaian, penambahan tombol UI |
 
 ---
 
@@ -20,17 +20,16 @@
 
 ### Baru Dibuat
 ```
-app/Livewire/Dashboard/Pengaturan/Backup.php
-app/Console/Commands/BackupDatabase.php
-resources/views/livewire/dashboard/pengaturan/backup.blade.php
+app/Console/Commands/SyncMasterData.php
 ```
 
 ### Dimodifikasi
 ```
-routes/web.php (tambah route backup)
-resources/views/layouts/dashboard.blade.php (tambah menu backup)
-routes/console.php (tambah scheduling)
-Docs/Plan/PLAN-04-ADMIN.md (update checklist)
+app/Services/SainsApiService.php (tambah fungsi lookup dan wrapper syncAll)
+app/Livewire/Dashboard/MasterData/Sync.php (tambah method syncPegawai & syncDosen)
+resources/views/livewire/dashboard/master-data/sync.blade.php (tambah tombol UI Pegawai & Dosen, perbaikan grid)
+routes/console.php (tambah scheduling sync:master-data)
+Docs/Plan/PLAN-04-ADMIN.md (update checklist & fix typo)
 Docs/Plan/PLAN.MD (update statistik)
 ```
 
@@ -42,7 +41,7 @@ Docs/Plan/PLAN.MD (update statistik)
 
 | Section | Progress | Status |
 |---------|----------|--------|
-| 4.1 Master Data (Referensi) | 75% | Sinkronisasi API pending |
+| 4.1 Master Data (Referensi) | **100%** | ✅ **LENGKAP** |
 | 4.2 Struktur Organisasi | **100%** | ✅ **LENGKAP** |
 | 4.3 Manajemen Pengguna | **100%** | ✅ **LENGKAP** |
 | 4.4 Pengaturan Sistem | **100%** | ✅ **LENGKAP** |
@@ -50,29 +49,28 @@ Docs/Plan/PLAN.MD (update statistik)
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~95 fitur (**53%**)
-- **Dalam Proses:** ~6 fitur (3%)
+- **Selesai:** ~98 fitur (**54%**)
+- **Dalam Proses:** ~3 fitur (2%)
 - **Belum Dimulai:** ~79 fitur (44%)
 
 ---
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Sinkronisasi Master Data (4.1) - Recommended Next
-- Integrasi API Sains UP
-- Mapping external_id
-- Automasi sinkronisasi
-- **Estimasi:** 1-2 hari
-
-### 2. Lokasi Khusus per Unit (4.5)
+### 1. Lokasi Khusus per Unit (4.5) - Recommended Next
 - Relasi lokasi-unit kerja
 - Validasi lokasi berdasarkan unit
 - **Estimasi:** 0.5 hari
 
-### 3. Jam Operasional per Lokasi (4.5)
+### 2. Jam Operasional per Lokasi (4.5)
 - Jam valid per lokasi
 - Validasi waktu absensi
 - **Estimasi:** 0.5 hari
+
+### 3. Masuk ke Modul Baru (Presensi / Cuti)
+- Pembuatan antarmuka presensi harian untuk pengguna.
+- Pengajuan dan approval cuti.
+- **Estimasi:** Menyesuaikan kompleksitas modul.
 
 ---
 

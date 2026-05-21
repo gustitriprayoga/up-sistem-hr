@@ -4,11 +4,15 @@
 
 ---
 
-## 4.1 Manajemen Master Data (Referensi)
+## 4.1 Manajemen Master Data (Referensi Dasar)
 
-- [x] **Agama, Bank, Pendidikan:** CRUD dasar (Local fallback).
-- [ ] **Sinkronisasi Master Data:** Automasi penarikan data referensi dari API Sains UP.
-- [ ] **Mapping External ID:** Pastikan setiap data referensi memiliki `external_id` untuk sinkronisasi yang akurat.
+- [x] **Agama, Bank, Pendidikan Terakhir:** Pembuatan seeder dasar.
+- [x] **Sinkronisasi API Sains UP:**
+  - [x] Mapping `external_id` (NIP/NIDN/Username).
+  - [x] Artisan Command (`sync:master-data`) untuk tarikan data rutin.
+  - [x] Penjadwalan otomatis (Scheduler) setiap malam (jam 02:00).
+  - [x] Halaman UI untuk trigger sinkronisasi manual (Fakultas, Prodi, Jabatan, Pegawai, Dosen).
+  - [x] Mapping dinamis untuk Unit Kerja dan Status Kepegawaian.
 - [!] **BATASAN:** Data yang berasal dari API Sains **TIDAK BOLEH** diubah namanya secara manual di sistem lokal untuk menjaga integritas relasi data saat sinkronisasi ulang.
 
 ## 4.2 Struktur Organisasi & Kepegawaian

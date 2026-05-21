@@ -10,6 +10,8 @@ use App\Models\UserDetail;
 use App\Models\DetailDosen;
 use App\Models\DetailPegawai;
 use App\Models\DetailMahasiswa;
+use App\Models\UnitKerja;
+use App\Models\StatusKepegawaian;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\DB;
@@ -273,11 +275,16 @@ class SainsApiService
     protected function mapDosenData(array $data, string $userDetailId): array
     {
         $fak = $data['fakultas'] ?? $data['fakutlas'] ?? null;
+        $status_pegawai = $data['status_pegawai'] ?? $data['status'] ?? null;
+        $unit_kerja = $data['unit_kerja'] ?? $data['fakultas'] ?? null; // Seringkali dosen unit kerjanya adalah fakultas
+
         return array_filter([
             'user_detail_id' => $userDetailId,
             'nidn' => $data['nidn'] ?? null,
             'fakultas_id' => $fak ? $this->lookupFakultas($fak) : null,
             'prodi_id' => !empty($data['prodi']) ? $this->lookupProdi($data['prodi']) : null,
+            'status_kepegawaian_id' => $status_pegawai ? $this->lookupStatusKepegawaian($status_pegawai) : null,
+            'unit_kerja_id' => $unit_kerja ? $this->lookupUnitKerja($unit_kerja) : null,
         ], fn($v) => !is_null($v));
     }
 
@@ -285,6 +292,8 @@ class SainsApiService
     {
         $jabatanStruktural = $data['jabatan_struktural'] ?? null;
         $jabatanFungsional = $data['jabatan_fungsional'] ?? null;
+        $unitKerja = $data['unit_kerja'] ?? $data['biro'] ?? $data['lembaga'] ?? null;
+        $statusPegawai = $data['status_pegawai'] ?? $data['status'] ?? null;
 
         // Auto-discovery Jabatan
         if ($jabatanStruktural) $this->lookupJabatan($jabatanStruktural, 'struktural');
@@ -293,7 +302,8 @@ class SainsApiService
         return array_filter([
             'user_detail_id'      => $userDetailId,
             'nip'                 => $data['nip'] ?? null,
-            'unit_kerja'          => $data['unit_kerja'] ?? null,
+            'unit_kerja_id'       => $unitKerja ? $this->lookupUnitKerja($unitKerja) : null,
+            'status_kepegawaian_id' => $statusPegawai ? $this->lookupStatusKepegawaian($statusPegawai) : null,
             'divisi'              => $data['divisi'] ?? $data['devisi'] ?? null,
             'jabatan_struktural'  => $jabatanStruktural,
             'jabatan_fungsional'  => $jabatanFungsional,
@@ -335,6 +345,39 @@ class SainsApiService
             ['jenis' => $type, 'aktif' => true]
         );
         return $jabatan->id;
+    }
+
+    protected function lookupUnitKerja(string $name): ?string
+    {
+        $unit = UnitKerja::where('nama', 'like', '%' . $name . '%')
+            ->orWhere('singkatan', 'like', '%' . $name . '%')
+            ->first();
+            
+        if (!$unit) {
+            // Auto-create if not found to ensure data integrity, though manual categorization later might be needed.
+            $unit = UnitKerja::create([
+                'nama' => $name,
+                'singkatan' => strtoupper(substr($name, 0, 3)),
+                'level' => 'biro', // Default level
+            ]);
+        }
+        return $unit->id;
+    }
+
+    protected function lookupStatusKepegawaian(string $name): ?string
+    {
+        $status = StatusKepegawaian::where('nama', 'like', '%' . $name . '%')
+            ->orWhere('kode', 'like', '%' . substr($name, 0, 3) . '%')
+            ->first();
+            
+        if (!$status) {
+            $status = StatusKepegawaian::create([
+                'nama' => $name,
+                'kode' => strtoupper(substr($name, 0, 3)),
+                'aktif' => true,
+            ]);
+        }
+        return $status->id;
     }
 
     /**
@@ -608,5 +651,21 @@ class SainsApiService
         }
         
         return $this->massSync('listmahasiswa', 'nim', $onProgress);
+    }
+
+    /**
+     * Sinkronisasi data seluruh Pegawai.
+     */
+    public function syncAllPegawai(?callable $onProgress = null): array
+    {
+        return $this->massSync('listpegawai', 'nip', $onProgress);
+    }
+
+    /**
+     * Sinkronisasi data seluruh Dosen.
+     */
+    public function syncAllDosen(?callable $onProgress = null): array
+    {
+        return $this->massSync('listdosen', 'nidn', $onProgress);
     }
 }

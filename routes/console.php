@@ -28,3 +28,6 @@ switch ($frequency) {
         $event->dailyAt($time);
         break;
 }
+
+// Schedule automatic daily master data synchronization (runs at 2 AM)
+Schedule::command('sync:master-data')->dailyAt('02:00');
