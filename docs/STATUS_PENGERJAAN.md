@@ -45,32 +45,30 @@ Docs/Plan/PLAN.MD (update statistik)
 | 4.2 Struktur Organisasi | **100%** | ✅ **LENGKAP** |
 | 4.3 Manajemen Pengguna | **100%** | ✅ **LENGKAP** |
 | 4.4 Pengaturan Sistem | **100%** | ✅ **LENGKAP** |
-| 4.5 Lokasi Absensi | 75% | Fitur opsional pending |
+| 4.5 Lokasi Absensi | **100%** | ✅ **LENGKAP** |
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~98 fitur (**54%**)
-- **Dalam Proses:** ~3 fitur (2%)
-- **Belum Dimulai:** ~79 fitur (44%)
+- **Selesai:** ~102 fitur (**57%**)
+- **Dalam Proses:** ~0 fitur (0%)
+- **Belum Dimulai:** ~78 fitur (43%)
 
 ---
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Lokasi Khusus per Unit (4.5) - Recommended Next
-- Relasi lokasi-unit kerja
-- Validasi lokasi berdasarkan unit
-- **Estimasi:** 0.5 hari
+### 1. Manajemen Jadwal Kerja - Recommended Next
+- Pembuatan Master Shift (Pagi, Siang, Malam)
+- Penugasan jadwal ke Pegawai/Dosen
+- Kalender kerja instansi
 
-### 2. Jam Operasional per Lokasi (4.5)
-- Jam valid per lokasi
-- Validasi waktu absensi
-- **Estimasi:** 0.5 hari
+### 2. Manajemen Jadwal Kerja
+- Pembuatan Master Shift (Pagi, Siang, Malam)
+- Penugasan jadwal ke Pegawai/Dosen
 
-### 3. Masuk ke Modul Baru (Presensi / Cuti)
-- Pembuatan antarmuka presensi harian untuk pengguna.
-- Pengajuan dan approval cuti.
-- **Estimasi:** Menyesuaikan kompleksitas modul.
+### 3. Modul Penggajian (Payroll) Dasar
+- Setup komponen Gaji Pokok, Tunjangan
+- Hitung potongan dari keterlambatan presensi
 
 ---
 

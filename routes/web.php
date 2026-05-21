@@ -65,6 +65,7 @@ Route::middleware(['auth'])->group(function () {
     // Admin Presensi (Admin & Pimpinan HR)
     Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin/presensi')->group(function() {
         Route::get('/monitoring', \App\Livewire\Dashboard\Presensi\Monitoring::class)->name('admin.presensi.monitoring');
+        Route::get('/approval', \App\Livewire\Dashboard\Presensi\Approval::class)->name('admin.presensi.approval');
         
         // Pengaturan Jadwal (Admin Only)
         Route::middleware(['role:admin'])->group(function() {
