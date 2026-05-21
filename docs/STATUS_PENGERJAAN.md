@@ -6,18 +6,13 @@
 
 ---
 
-## 🎯 Sesi Terakhir: Maintenance Mode & Admin Module
+## 🎯 Sesi Terakhir: Backup & Restore
 
 ### ✅ Task yang Selesai (Sesi Terakhir)
 
 | # | Task | Status | Detail |
 |---|------|--------|--------|
-| 1 | Unit Kerja CRUD (Revisi UI) | ✅ Selesai | View index & tree-item matching design system |
-| 2 | Status Kepegawaian CRUD | ✅ Selesai | Migration, Model, Livewire, View, Seeder |
-| 3 | Audit Logs (Verifikasi) | ✅ Selesai | Menambahkan LogsActivity ke UnitKerja & StatusKepegawaian |
-| 4 | Security Dashboard | ✅ Selesai | Login stats, suspicious IP detection, IP blocking |
-| 5 | Maintenance Mode | ✅ Selesai | Toggle, custom message, IP whitelist, middleware |
-| 6 | Dokumentasi PLAN | ✅ Selesai | PLAN.MD & PLAN-04-ADMIN.md diperbarui |
+| 1 | Backup & Restore | ✅ Selesai | Livewire component, view, artisan command, scheduling |
 
 ---
 
@@ -25,28 +20,18 @@
 
 ### Baru Dibuat
 ```
-app/Livewire/Dashboard/MasterData/StatusKepegawaian/Index.php
-app/Livewire/Dashboard/Security/Dashboard.php
-app/Livewire/Dashboard/Pengaturan/Maintenance.php
-app/Http/Middleware/MaintenanceMode.php
-database/seeders/StatusKepegawaianSeeder.php
-resources/views/livewire/dashboard/master-data/status-kepegawaian/index.blade.php
-resources/views/livewire/dashboard/security/dashboard.blade.php
-resources/views/livewire/dashboard/pengaturan/maintenance.blade.php
-resources/views/errors/maintenance.blade.php
+app/Livewire/Dashboard/Pengaturan/Backup.php
+app/Console/Commands/BackupDatabase.php
+resources/views/livewire/dashboard/pengaturan/backup.blade.php
 ```
 
 ### Dimodifikasi
 ```
-app/Models/UnitKerja.php (tambah LogsActivity)
-app/Models/StatusKepegawaian.php (tambah LogsActivity)
-bootstrap/app.php (tambah middleware alias)
-resources/views/layouts/dashboard.blade.php (tambah menu sidebar)
-resources/views/livewire/dashboard/master-data/unit-kerja/index.blade.php (revisi UI)
-resources/views/livewire/dashboard/master-data/unit-kerja/tree-item.blade.php (revisi UI)
-routes/web.php (tambah route status-kepegawaian, security, maintenance)
-Docs/Plan/PLAN.MD (update statistik + section catatan AI)
+routes/web.php (tambah route backup)
+resources/views/layouts/dashboard.blade.php (tambah menu backup)
+routes/console.php (tambah scheduling)
 Docs/Plan/PLAN-04-ADMIN.md (update checklist)
+Docs/Plan/PLAN.MD (update statistik)
 ```
 
 ---
@@ -60,37 +45,31 @@ Docs/Plan/PLAN-04-ADMIN.md (update checklist)
 | 4.1 Master Data (Referensi) | 75% | Sinkronisasi API pending |
 | 4.2 Struktur Organisasi | **100%** | ✅ **LENGKAP** |
 | 4.3 Manajemen Pengguna | **100%** | ✅ **LENGKAP** |
-| 4.4 Pengaturan Sistem | **67%** | Backup & Restore pending |
+| 4.4 Pengaturan Sistem | **100%** | ✅ **LENGKAP** |
 | 4.5 Lokasi Absensi | 75% | Fitur opsional pending |
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~92 fitur (**51%**)
-- **Dalam Proses:** ~8 fitur (4%)
-- **Belum Dimulai:** ~80 fitur (45%)
+- **Selesai:** ~95 fitur (**53%**)
+- **Dalam Proses:** ~6 fitur (3%)
+- **Belum Dimulai:** ~79 fitur (44%)
 
 ---
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Backup & Restore (4.4) - Recommended Next
-- Scheduled backup otomatis
-- Download backup file
-- Restore functionality
-- **Estimasi:** 1 hari
-
-### 2. Sinkronisasi Master Data (4.1)
+### 1. Sinkronisasi Master Data (4.1) - Recommended Next
 - Integrasi API Sains UP
 - Mapping external_id
 - Automasi sinkronisasi
 - **Estimasi:** 1-2 hari
 
-### 3. Lokasi Khusus per Unit (4.5)
+### 2. Lokasi Khusus per Unit (4.5)
 - Relasi lokasi-unit kerja
 - Validasi lokasi berdasarkan unit
 - **Estimasi:** 0.5 hari
 
-### 4. Jam Operasional per Lokasi (4.5)
+### 3. Jam Operasional per Lokasi (4.5)
 - Jam valid per lokasi
 - Validasi waktu absensi
 - **Estimasi:** 0.5 hari

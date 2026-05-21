@@ -211,6 +211,14 @@
                     Mode Pemeliharaan
                 </a>
 
+                <a href="{{ route('admin.pengaturan.backup') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pengaturan.backup*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.backup*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3v-6"></path>
+                    </svg>
+                    Backup & Restore
+                </a>
+
                 <a href="{{ route('admin.logs') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.logs') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.logs') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"

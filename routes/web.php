@@ -32,6 +32,7 @@ Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin')->group(function()
         Route::get('/hak-akses', \App\Livewire\Dashboard\Pengaturan\HakAkses\Index::class)->name('hak-akses');
         Route::get('/presensi', \App\Livewire\Dashboard\Pengaturan\Presensi::class)->name('presensi');
         Route::get('/maintenance', \App\Livewire\Dashboard\Pengaturan\Maintenance::class)->name('maintenance');
+        Route::get('/backup', \App\Livewire\Dashboard\Pengaturan\Backup::class)->name('backup');
     });
 
     // Master Data (Admin Only)

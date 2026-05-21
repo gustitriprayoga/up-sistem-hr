@@ -10,13 +10,16 @@ Aplikasi ini masih dalam tahap pengembangan aktif. Berikut adalah modul dan fitu
 - **Autentikasi Terpusat:** Terintegrasi dengan API Sains Universitas Pahlawan untuk kemudahan login (SSO).
 - **Manajemen Role & Hak Akses (RBAC):** Sistem multi-level menggunakan `spatie/laravel-permission` (Admin, Dosen, Pegawai).
 - **Log Aktivitas:** Pencatatan riwayat perubahan data (CRUD) secara otomatis dengan `spatie/laravel-activitylog`.
-- **Artisan Console:** Fitur khusus admin untuk menjalankan perintah sistem langsung dari dashboard.
+- **Security Dashboard:** Monitoring statistik login, deteksi IP mencurigakan, dan fitur pemblokiran akses.
+- **Mode Pemeliharaan (Maintenance):** Kontrol akses sistem untuk pemeliharaan rutin dengan fitur IP Whitelist.
+- **Backup & Restore Otomatis:** Pencadangan database terjadwal (per jam/hari/minggu) dan manajemen file backup manual.
 
 ### 2. Modul Administrasi (Admin)
 - **Master Data Management:** Pengelolaan penuh (CRUD) untuk data referensi utama:
-  - Fakultas & Program Studi.
+  - Unit Kerja (Hirarki Organisasi: Rektorat, Biro, Lembaga, Fakultas, Prodi).
+  - Status Kepegawaian (PNS, Tetap Yayasan, Kontrak, Honor).
   - Jabatan (Struktural, Akademik, Fungsional).
-  - Golongan Kepangkatan.
+  - Golongan Kepangkatan & Pangkat Terkait.
 - **Manajemen Pegawai:**
   - Menampilkan daftar seluruh dosen dan pegawai dalam *datatable* interaktif.
   - Informasi statistik real-time terkait status dan jumlah pengguna.

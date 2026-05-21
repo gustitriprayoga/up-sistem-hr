@@ -66,7 +66,12 @@
   - [x] Middleware untuk blocking non-admin users
   - [x] Custom maintenance view (503)
   - [x] Menu sidebar di Pengaturan Sistem
-- [ ] **Backup & Restore:** Penjadwalan backup database otomatis.
+- [x] **Backup & Restore:** Penjadwalan backup database otomatis.
+  - [x] Livewire component untuk list, create, download, delete backup
+  - [x] View dengan stats cards dan list table
+  - [x] Artisan command `backup:run` untuk automated backup
+  - [x] Scheduling task harian otomatis
+  - [x] Menu sidebar di Pengaturan Sistem
 
 ## 4.5 Manajemen Lokasi Absensi (Multi-Location Geofencing)
 
