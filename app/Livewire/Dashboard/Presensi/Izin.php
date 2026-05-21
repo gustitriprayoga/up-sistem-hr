@@ -13,11 +13,19 @@ class Izin extends Component
 {
     use WithFileUploads;
 
+    // Form Properties
     public $kategori = 'izin';
     public $tanggal_mulai;
     public $tanggal_selesai;
     public $keterangan;
     public $lampiran;
+
+    // Filter & Detail Properties
+    public $filterStatus = 'all'; // all, pending, approved, rejected
+    public $selectedDetail = null;
+
+    // Konstanta Sisa Cuti
+    const TOTAL_CUTI_TAHUNAN = 12;
 
     public function mount()
     {
@@ -31,10 +39,11 @@ class Izin extends Component
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'keterangan' => 'required|min:10',
-            'lampiran' => 'nullable|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120', // Max 5MB, support PDF/Doc
+            'lampiran' => 'nullable|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
         ], [
             'lampiran.mimes' => 'Lampiran harus berupa gambar, PDF, atau dokumen Word.',
-            'lampiran.max' => 'Ukuran lampiran maksimal 5MB.'
+            'lampiran.max' => 'Ukuran lampiran maksimal 5MB.',
+            'keterangan.min' => 'Keterangan minimal 10 karakter.'
         ]);
 
         $user = Auth::user();
@@ -49,6 +58,35 @@ class Izin extends Component
 
         $startDate = Carbon::parse($this->tanggal_mulai);
         $endDate = $this->tanggal_selesai ? Carbon::parse($this->tanggal_selesai) : $startDate;
+        $totalDays = $startDate->diffInDays($endDate) + 1;
+
+        // Validasi sisa cuti untuk kategori cuti tahunan
+        if ($this->kategori === 'cuti') {
+            $sisaCuti = $this->getSisaCutiTahunan();
+            if ($totalDays > $sisaCuti) {
+                $this->dispatch('swal', [
+                    'title' => 'Cuti Tidak Cukup!',
+                    'text' => "Anda hanya memiliki sisa cuti {$sisaCuti} hari, tetapi mengajukan {$totalDays} hari.",
+                    'icon' => 'warning'
+                ]);
+                return;
+            }
+        }
+
+        // Validasi sudah ada pengajuan di tanggal yang sama
+        $existing = Presensi::where('user_detail_id', $user->user_detail_id)
+            ->whereBetween('tanggal', [$startDate->toDateString(), $endDate->toDateString()])
+            ->whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh'])
+            ->exists();
+
+        if ($existing) {
+            $this->dispatch('swal', [
+                'title' => 'Tanggal Sudah Diajukan!',
+                'text' => 'Anda sudah memiliki pengajuan di rentang tanggal ini.',
+                'icon' => 'warning'
+            ]);
+            return;
+        }
 
         $days = [];
         $current = $startDate->copy();
@@ -80,25 +118,102 @@ class Izin extends Component
 
         $this->dispatch('swal', [
             'title' => 'Berhasil!',
-            'text' => 'Permohonan ' . $this->kategori . ' telah diajukan.',
+            'text' => "Permohonan {$this->kategori} ({$totalDays} hari) telah diajukan dan menunggu persetujuan.",
             'icon' => 'success'
         ]);
 
         $this->reset(['tanggal_selesai', 'keterangan', 'lampiran']);
     }
 
+    public function cancelPengajuan($id)
+    {
+        try {
+            $presensi = Presensi::where('id', $id)
+                ->where('user_detail_id', Auth::user()->user_detail_id)
+                ->where('diverifikasi', false)
+                ->firstOrFail();
+
+            $presensi->delete();
+
+            $this->dispatch('swal', [
+                'title' => 'Dibatalkan!',
+                'text' => 'Pengajuan Anda telah dibatalkan.',
+                'icon' => 'success'
+            ]);
+        } catch (\Exception $e) {
+            $this->dispatch('swal', [
+                'title' => 'Gagal!',
+                'text' => 'Pengajuan tidak ditemukan atau sudah diverifikasi.',
+                'icon' => 'error'
+            ]);
+        }
+    }
+
+    public function showDetail($id)
+    {
+        $this->selectedDetail = Presensi::where('user_detail_id', Auth::user()->user_detail_id)
+            ->findOrFail($id);
+        $this->dispatch('open-modal', 'modal-detail-pengajuan');
+    }
+
+    public function getSisaCutiTahunan()
+    {
+        $user = Auth::user();
+        if (!$user->user_detail_id) return 0;
+
+        $cutiDigunakan = Presensi::where('user_detail_id', $user->user_detail_id)
+            ->where('status', 'cuti')
+            ->where('diverifikasi', true)
+            ->whereYear('tanggal', date('Y'))
+            ->count();
+
+        return max(0, self::TOTAL_CUTI_TAHUNAN - $cutiDigunakan);
+    }
+
+    public function getStatistik()
+    {
+        $user = Auth::user();
+        if (!$user->user_detail_id) return [];
+
+        $year = date('Y');
+        return [
+            'izin' => Presensi::where('user_detail_id', $user->user_detail_id)
+                ->where('status', 'izin')->whereYear('tanggal', $year)->count(),
+            'sakit' => Presensi::where('user_detail_id', $user->user_detail_id)
+                ->where('status', 'sakit')->whereYear('tanggal', $year)->count(),
+            'cuti' => Presensi::where('user_detail_id', $user->user_detail_id)
+                ->where('status', 'cuti')->whereYear('tanggal', $year)->count(),
+            'wfh' => Presensi::where('user_detail_id', $user->user_detail_id)
+                ->where('status', 'wfh')->whereYear('tanggal', $year)->count(),
+        ];
+    }
+
     #[Layout('layouts.dashboard')]
     public function render()
     {
         $user = Auth::user();
-        $riwayatIzin = Presensi::where('user_detail_id', $user->user_detail_id)
-            ->whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh'])
-            ->orderBy('tanggal', 'desc')
-            ->limit(10)
-            ->get();
+        
+        $query = Presensi::where('user_detail_id', $user->user_detail_id)
+            ->whereIn('status', ['izin', 'sakit', 'cuti', 'dinas_luar', 'wfh']);
+
+        // Filter berdasarkan status verifikasi
+        if ($this->filterStatus === 'pending') {
+            $query->where('diverifikasi', false);
+        } elseif ($this->filterStatus === 'approved') {
+            $query->where('diverifikasi', true)->where('status', '!=', 'alpa');
+        } elseif ($this->filterStatus === 'rejected') {
+            // Pengajuan yang ditolak akan ditandai dengan status alpa namun tetap diverifikasi
+            $query->where('diverifikasi', true)
+                  ->where('keterangan', 'like', 'Ditolak:%');
+        }
+
+        $riwayatIzin = $query->orderBy('tanggal', 'desc')->limit(20)->get();
 
         return view('livewire.dashboard.presensi.izin', [
-            'riwayatIzin' => $riwayatIzin
+            'riwayatIzin' => $riwayatIzin,
+            'sisaCuti' => $this->getSisaCutiTahunan(),
+            'statistik' => $this->getStatistik(),
+            'totalCutiTahunan' => self::TOTAL_CUTI_TAHUNAN,
         ]);
     }
 }
