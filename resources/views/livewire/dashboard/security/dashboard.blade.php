@@ -204,7 +204,7 @@
                                 <p class="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{{ \Carbon\Carbon::parse($activity->created_at)->format('H:i:s') }}</p>
                             </td>
                             <td class="px-6 py-5">
-                                <span class="text-sm font-black text-slate-800">{{ $activity->causer_name ?? 'System' }}</span>
+                                <span class="text-sm font-black text-slate-800">{{ $activity->causer->name ?? 'System' }}</span>
                             </td>
                             <td class="px-6 py-5">
                                 <span class="text-xs font-bold text-slate-600">{{ $activity->description }}</span>

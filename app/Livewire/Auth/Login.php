@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Log;
 use App\Models\User;
 use App\Services\SainsApiService;
 use Spatie\Permission\Models\Role;
+use Spatie\Activitylog\Models\Activity;
 
 class Login extends Component
 {
@@ -37,6 +38,18 @@ class Login extends Component
             )) {
                 if ($localUser->roles()->count() === 0) {
                     Auth::logout();
+                    
+                    // Log failed login - no role
+                    activity()
+                        ->causedBy($localUser)
+                        ->withProperties([
+                            'ip' => request()->ip(),
+                            'user_agent' => request()->userAgent(),
+                            'success' => false,
+                            'reason' => 'No role assigned'
+                        ])
+                        ->log('login attempt failed');
+                    
                     session()->flash('error', 'Akun Anda tidak memiliki hak akses (Role) yang terdaftar di Sistem HR.');
                     return;
                 }
@@ -44,6 +57,17 @@ class Login extends Component
                 // FIX BUG #1: Tetap sync nama dari API meski login lokal berhasil,
                 // agar nama yang tersimpan di DB selalu up-to-date dari Sains API.
                 $this->syncNamaFromApi($localUser, app(SainsApiService::class));
+
+                // Log successful login
+                activity()
+                    ->causedBy($localUser)
+                    ->withProperties([
+                        'ip' => request()->ip(),
+                        'user_agent' => request()->userAgent(),
+                        'success' => true,
+                        'method' => 'local'
+                    ])
+                    ->log('login successful');
 
                 return redirect()->intended(route('dashboard'));
             }
@@ -63,6 +87,17 @@ class Login extends Component
 
 
             if (!$loginResponse->successful()) {
+                // Log failed login - API error
+                activity()
+                    ->withProperties([
+                        'ip' => request()->ip(),
+                        'user_agent' => request()->userAgent(),
+                        'success' => false,
+                        'username' => $this->username,
+                        'reason' => 'Invalid credentials or API error'
+                    ])
+                    ->log('login attempt failed');
+                
                 session()->flash('error', 'Kredensial tidak cocok dengan data kami atau API Universitas Pahlawan.');
                 return;
             }
@@ -73,6 +108,17 @@ class Login extends Component
             Log::info("Login API Response for {$this->username}:", ['data' => $loginData]);
 
             if (!isset($loginData['isSuccess']) || $loginData['isSuccess'] != 200 || !isset($loginData['username'])) {
+                // Log failed login - invalid response
+                activity()
+                    ->withProperties([
+                        'ip' => request()->ip(),
+                        'user_agent' => request()->userAgent(),
+                        'success' => false,
+                        'username' => $this->username,
+                        'reason' => 'Invalid API response'
+                    ])
+                    ->log('login attempt failed');
+                
                 session()->flash('error', 'Kredensial tidak cocok dengan data kami atau API Universitas Pahlawan.');
                 return;
             }
@@ -153,6 +199,17 @@ class Login extends Component
 
             // Pengecekan Akses Role
             if ($user->roles()->count() === 0) {
+                // Log failed login - no role after API auth
+                activity()
+                    ->causedBy($user)
+                    ->withProperties([
+                        'ip' => request()->ip(),
+                        'user_agent' => request()->userAgent(),
+                        'success' => false,
+                        'reason' => 'No role assigned after API authentication'
+                    ])
+                    ->log('login attempt failed');
+                
                 session()->flash('error', 'Akun Anda tidak memiliki hak akses (Role) yang terdaftar di Sistem HR.');
                 return;
             }
@@ -170,6 +227,18 @@ class Login extends Component
             }
 
             Auth::login($user, $this->remember);
+            
+            // Log successful login via API
+            activity()
+                ->causedBy($user)
+                ->withProperties([
+                    'ip' => request()->ip(),
+                    'user_agent' => request()->userAgent(),
+                    'success' => true,
+                    'method' => 'api'
+                ])
+                ->log('login successful');
+            
             return redirect()->intended(route('dashboard'));
         } catch (\Exception $e) {
             session()->flash('error', 'Gagal terhubung ke API: ' . $e->getMessage());

@@ -59,7 +59,13 @@
 ## 4.4 Pengaturan Sistem
 
 - [x] **Konfigurasi Global:** Nama universitas, logo, alamat, dan kontak resmi (Sebagian via Pengaturan Presensi/Geofencing).
-- [ ] **Maintenance Mode:** Fitur untuk mengunci akses sistem saat pemeliharaan.
+- [x] **Maintenance Mode:** Fitur untuk mengunci akses sistem saat pemeliharaan.
+  - [x] Livewire component dengan toggle on/off
+  - [x] Custom maintenance message
+  - [x] IP whitelist untuk akses darurat
+  - [x] Middleware untuk blocking non-admin users
+  - [x] Custom maintenance view (503)
+  - [x] Menu sidebar di Pengaturan Sistem
 - [ ] **Backup & Restore:** Penjadwalan backup database otomatis.
 
 ## 4.5 Manajemen Lokasi Absensi (Multi-Location Geofencing)

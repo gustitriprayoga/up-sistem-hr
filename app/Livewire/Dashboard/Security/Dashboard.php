@@ -54,8 +54,8 @@ class Dashboard extends Component
             ->select(
                 DB::raw('DATE(created_at) as date'),
                 DB::raw('COUNT(*) as total'),
-                DB::raw('SUM(CASE WHEN properties->"$.success" = true THEN 1 ELSE 0 END) as success'),
-                DB::raw('SUM(CASE WHEN properties->"$.success" = false THEN 1 ELSE 0 END) as failed')
+                DB::raw("SUM(CASE WHEN JSON_EXTRACT(properties, '$.success') = true THEN 1 ELSE 0 END) as success"),
+                DB::raw("SUM(CASE WHEN JSON_EXTRACT(properties, '$.success') = false THEN 1 ELSE 0 END) as failed")
             )
             ->groupBy('date')
             ->orderBy('date')
@@ -71,18 +71,13 @@ class Dashboard extends Component
 
     protected function getRecentActivities(Carbon $startDate)
     {
-        return DB::table('activity_log')
-            ->leftJoin('users', 'activity_log.causer_id', '=', 'users.id')
-            ->where('activity_log.created_at', '>=', $startDate)
+        return \Spatie\Activitylog\Models\Activity::with('causer')
+            ->where('created_at', '>=', $startDate)
             ->where(function($q) {
-                $q->where('activity_log.description', 'like', '%login%')
-                  ->orWhere('activity_log.event', 'deleted');
+                $q->where('description', 'like', '%login%')
+                  ->orWhere('event', 'deleted');
             })
-            ->select(
-                'activity_log.*',
-                'users.name as causer_name'
-            )
-            ->orderBy('activity_log.created_at', 'desc')
+            ->orderBy('created_at', 'desc')
             ->paginate(15);
     }
 
@@ -91,10 +86,10 @@ class Dashboard extends Component
         // Find IPs with multiple failed login attempts
         $suspicious = DB::table('activity_log')
             ->where('description', 'like', '%login%')
-            ->where('properties->"$.success', false)
+            ->whereRaw("JSON_EXTRACT(properties, '$.success') = false")
             ->where('created_at', '>=', $startDate)
             ->select(
-                DB::raw("properties->>'$.ip' as ip"),
+                DB::raw("JSON_UNQUOTE(JSON_EXTRACT(properties, '$.ip')) as ip"),
                 DB::raw('COUNT(*) as attempts')
             )
             ->groupBy('ip')

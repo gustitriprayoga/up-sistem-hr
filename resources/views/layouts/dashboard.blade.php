@@ -201,6 +201,16 @@
                     Pengaturan Presensi
                 </a>
 
+                <a href="{{ route('admin.pengaturan.maintenance') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pengaturan.maintenance*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.pengaturan.maintenance*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path>
+                        <line x1="12" y1="9" x2="12" y2="13"></line>
+                        <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                    </svg>
+                    Mode Pemeliharaan
+                </a>
+
                 <a href="{{ route('admin.logs') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.logs') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.logs') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
