@@ -69,8 +69,8 @@ Route::middleware(['auth'])->group(function () {
         
         // Pengaturan Jadwal (Admin Only)
         Route::middleware(['role:admin'])->group(function() {
-            Route::get('/jadwal', \App\Livewire\Dashboard\Presensi\Jadwal\Index::class)->name('admin.presensi.jadwal');
-            Route::get('/jadwal/pegawai', \App\Livewire\Dashboard\Presensi\Jadwal\Pegawai::class)->name('admin.presensi.jadwal.pegawai');
+            Route::get('/jadwal', \App\Livewire\Dashboard\MasterData\Shift\Index::class)->name('admin.presensi.jadwal');
+            Route::get('/jadwal/pegawai', \App\Livewire\Dashboard\MasterData\Shift\Pegawai::class)->name('admin.presensi.jadwal.pegawai');
         });
     });
 

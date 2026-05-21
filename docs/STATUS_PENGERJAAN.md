@@ -2,7 +2,7 @@
 
 > Dokumen ini berisi ringkasan pengerjaan terakhir untuk memudahkan AI melanjutkan pekerjaan.
 
-**Terakhir diperbarui:** 2026-05-21 16:32 WIB
+**Terakhir diperbarui:** 2026-05-21 19:15 WIB
 
 ---
 
@@ -49,22 +49,23 @@ Docs/Plan/PLAN.MD (update statistik)
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~102 fitur (**57%**)
+- **Selesai:** ~108 fitur (**60%**)
 - **Dalam Proses:** ~0 fitur (0%)
-- **Belum Dimulai:** ~78 fitur (43%)
+- **Belum Dimulai:** ~72 fitur (40%)
 
 ---
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Manajemen Jadwal Kerja - Recommended Next
-- Pembuatan Master Shift (Pagi, Siang, Malam)
-- Penugasan jadwal ke Pegawai/Dosen
-- Kalender kerja instansi
+### 1. Modul Penggajian (Payroll) Dasar - Recommended Next
+- Setup komponen Gaji Pokok, Tunjangan
+- Hitung potongan dari keterlambatan presensi
+- Generate Slip Gaji PDF per pegawai
 
-### 2. Manajemen Jadwal Kerja
-- Pembuatan Master Shift (Pagi, Siang, Malam)
-- Penugasan jadwal ke Pegawai/Dosen
+### 2. Laporan & Export
+- Laporan Presensi Bulanan (Excel/PDF)
+- Rekap Keterlambatan per Unit Kerja
+- Dashboard analytics dengan chart
 
 ### 3. Modul Penggajian (Payroll) Dasar
 - Setup komponen Gaji Pokok, Tunjangan
