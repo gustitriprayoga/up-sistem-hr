@@ -40,15 +40,16 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Lampiran (Opsional)</label>
+                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Lampiran (Wajib: JPG, PNG, PDF, DOC)</label>
                         <div class="relative group">
                             <input type="file" wire:model="lampiran" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
                             <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center group-hover:border-indigo-400 transition-all">
                                 @if($lampiran)
-                                    <p class="text-xs font-bold text-indigo-600">{{ $lampiran->getClientOriginalName() }}</p>
+                                    <p class="text-xs font-bold text-indigo-600 truncate">{{ $lampiran->getClientOriginalName() }}</p>
                                 @else
                                     <svg class="w-8 h-8 text-slate-300 mx-auto mb-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
-                                    <p class="text-[10px] font-bold text-slate-400">Klik untuk upload bukti/surat</p>
+                                    <p class="text-[10px] font-bold text-slate-400">Klik untuk upload bukti (Surat Dokter/Dokumen)</p>
+                                    <p class="text-[8px] text-slate-400 mt-1 uppercase tracking-tighter">Format: JPG, PNG, PDF, DOC (Maks 5MB)</p>
                                 @endif
                             </div>
                         </div>

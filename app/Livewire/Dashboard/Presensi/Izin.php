@@ -31,7 +31,10 @@ class Izin extends Component
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'keterangan' => 'required|min:10',
-            'lampiran' => 'nullable|image|max:2048', // Max 2MB
+            'lampiran' => 'nullable|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120', // Max 5MB, support PDF/Doc
+        ], [
+            'lampiran.mimes' => 'Lampiran harus berupa gambar, PDF, atau dokumen Word.',
+            'lampiran.max' => 'Ukuran lampiran maksimal 5MB.'
         ]);
 
         $user = Auth::user();
