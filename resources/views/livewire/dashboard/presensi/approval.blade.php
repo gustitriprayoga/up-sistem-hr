@@ -171,7 +171,8 @@
 
     <!-- Modal Detail -->
     @if($showDetailModal && $selectedPengajuan)
-    <div class="fixed inset-0 z-50 overflow-y-auto" wire:keydown.escape="closeDetailModal">
+    <template x-teleport="body">
+    <div class="fixed inset-0 z-[55] overflow-y-auto" wire:keydown.escape="closeDetailModal">
         <div class="min-h-screen flex items-end sm:items-center justify-center sm:p-4">
             <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
             
@@ -279,6 +280,7 @@
             </div>
         </div>
     </div>
+    </template>
     @endif
 
     <!-- Fullscreen Document Viewer -->
@@ -291,7 +293,8 @@
             $vUrl = asset('storage/' . $selectedPengajuan->foto_masuk);
             $vName = basename($selectedPengajuan->foto_masuk);
         @endphp
-        <div class="fixed inset-0 z-[60] bg-slate-900/95 backdrop-blur-md flex flex-col animate-fade-in" wire:keydown.escape="closeDocumentViewer">
+        <template x-teleport="body">
+        <div class="fixed inset-0 z-[100] bg-slate-900 flex flex-col" wire:keydown.escape="closeDocumentViewer">
             <!-- Top Bar -->
             <div class="flex items-center justify-between p-4 sm:px-6 bg-slate-900/80 border-b border-white/10 flex-shrink-0">
                 <div class="flex items-center gap-3 min-w-0">
@@ -345,5 +348,6 @@
                 </div>
             </div>
         </div>
+        </template>
     @endif
 </div>
