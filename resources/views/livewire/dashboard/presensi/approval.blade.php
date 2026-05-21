@@ -175,7 +175,7 @@
         <div class="min-h-screen flex items-end sm:items-center justify-center sm:p-4">
             <div class="fixed inset-0 bg-black/60 backdrop-blur-sm transition-opacity" wire:click="closeDetailModal"></div>
             
-            <div class="relative bg-white sm:rounded-3xl shadow-2xl w-full sm:w-[95vw] sm:max-w-6xl h-screen sm:h-auto sm:max-h-[95vh] overflow-hidden flex flex-col">
+            <div class="relative bg-white sm:rounded-3xl shadow-2xl w-full sm:max-w-2xl h-screen sm:h-auto sm:max-h-[90vh] overflow-hidden flex flex-col">
                 <!-- Modal Header -->
                 <div class="bg-white border-b border-slate-100 px-4 sm:px-6 py-4 z-10 flex-shrink-0">
                     <div class="flex items-center justify-between">
@@ -228,44 +228,34 @@
                                 $isDoc = in_array($extension, ['doc', 'docx']);
                                 $fileUrl = asset('storage/' . $selectedPengajuan->foto_masuk);
                                 $fileName = basename($selectedPengajuan->foto_masuk);
+
+                                $fileIcon = match(true) {
+                                    $isImage => 'bg-emerald-100 text-emerald-600',
+                                    $isPdf => 'bg-rose-100 text-rose-600',
+                                    $isDoc => 'bg-blue-100 text-blue-600',
+                                    default => 'bg-slate-100 text-slate-600'
+                                };
                             @endphp
 
-                            <!-- Inline Viewer -->
-                            <div class="mb-3 rounded-xl overflow-hidden border-2 border-slate-100 bg-slate-50">
-                                @if($isImage)
-                                    <img src="{{ $fileUrl }}" alt="Lampiran" class="w-full h-auto max-h-[70vh] object-contain mx-auto">
-                                @elseif($isPdf)
-                                    <iframe src="{{ $fileUrl }}#toolbar=1&navpanes=0" class="w-full h-[60vh] sm:h-[70vh]" frameborder="0"></iframe>
-                                @elseif($isDoc)
-                                    <div class="p-12 text-center bg-gradient-to-br from-blue-50 to-indigo-50">
-                                        <div class="w-20 h-20 mx-auto mb-4 rounded-2xl bg-white shadow-md flex items-center justify-center">
-                                            <svg class="w-10 h-10 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                                        </div>
-                                        <p class="text-sm font-black text-slate-700">{{ strtoupper($extension) }} Document</p>
-                                        <p class="text-[10px] font-bold text-slate-500 mt-1 mb-4">{{ $fileName }}</p>
-                                        <p class="text-[10px] text-slate-400 leading-relaxed max-w-xs mx-auto">File Word tidak bisa di-preview langsung. Silakan unduh untuk melihat.</p>
-                                    </div>
-                                @else
-                                    <div class="p-12 text-center">
-                                        <p class="text-sm font-bold text-slate-500">Format file tidak didukung untuk preview</p>
-                                    </div>
-                                @endif
-                            </div>
-
-                            <!-- File Info & Download Button -->
-                            <div class="flex items-center justify-between gap-3 p-3 bg-slate-50 rounded-xl">
-                                <div class="flex items-center gap-2 min-w-0">
-                                    <div class="w-8 h-8 rounded-lg bg-white flex items-center justify-center text-slate-500 flex-shrink-0">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
-                                    </div>
-                                    <p class="text-[10px] font-bold text-slate-500 truncate uppercase tracking-tighter">{{ $fileName }}</p>
+                            <button wire:click="viewDocument" 
+                                class="w-full flex items-center gap-4 p-4 bg-gradient-to-br from-indigo-50 to-purple-50 border-2 border-indigo-100 rounded-2xl hover:border-indigo-300 hover:shadow-lg hover:shadow-indigo-200/40 transition-all group">
+                                <div class="w-14 h-14 rounded-2xl bg-white shadow-sm flex items-center justify-center {{ $fileIcon }} group-hover:scale-110 transition-transform">
+                                    @if($isImage)
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                                    @elseif($isPdf)
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                                    @else
+                                        <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 21h10a2 2 0 002-2V9.414a1 1 0 00-.293-.707l-5.414-5.414A1 1 0 0012.586 3H7a2 2 0 00-2 2v14a2 2 0 002 2z"/></svg>
+                                    @endif
                                 </div>
-                                <a href="{{ $fileUrl }}" download="{{ $fileName }}" 
-                                    class="flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-lg text-[10px] font-black uppercase tracking-widest transition-all shadow-sm flex-shrink-0">
-                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                                    Download
-                                </a>
-                            </div>
+                                <div class="flex-1 text-left min-w-0">
+                                    <p class="text-sm font-black text-slate-800 truncate">{{ $fileName }}</p>
+                                    <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mt-0.5">{{ strtoupper($extension) }} · Klik untuk membuka</p>
+                                </div>
+                                <div class="flex-shrink-0 w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center group-hover:scale-110 transition-transform">
+                                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                </div>
+                            </button>
                         </div>
                     @endif
                 </div>
@@ -289,5 +279,71 @@
             </div>
         </div>
     </div>
+    @endif
+
+    <!-- Fullscreen Document Viewer -->
+    @if($showDocumentViewer && $selectedPengajuan && $selectedPengajuan->foto_masuk)
+        @php
+            $vExt = strtolower(pathinfo($selectedPengajuan->foto_masuk, PATHINFO_EXTENSION));
+            $vIsImage = in_array($vExt, ['jpg', 'jpeg', 'png', 'gif', 'webp']);
+            $vIsPdf = $vExt === 'pdf';
+            $vIsDoc = in_array($vExt, ['doc', 'docx']);
+            $vUrl = asset('storage/' . $selectedPengajuan->foto_masuk);
+            $vName = basename($selectedPengajuan->foto_masuk);
+        @endphp
+        <div class="fixed inset-0 z-[60] bg-slate-900/95 backdrop-blur-md flex flex-col animate-fade-in" wire:keydown.escape="closeDocumentViewer">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between p-4 sm:px-6 bg-slate-900/80 border-b border-white/10 flex-shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white flex-shrink-0">
+                        @if($vIsImage)
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
+                        @else
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        @endif
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm sm:text-base font-black text-white truncate">{{ $vName }}</p>
+                        <p class="text-[10px] font-bold text-white/50 uppercase tracking-widest">{{ strtoupper($vExt) }} Document Viewer · {{ $selectedPengajuan->userDetail->user->name ?? 'Unknown' }}</p>
+                    </div>
+                </div>
+                <button wire:click="closeDocumentViewer" class="flex-shrink-0 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Document Area -->
+            <div class="flex-1 overflow-auto flex items-center justify-center p-2 sm:p-6">
+                @if($vIsImage)
+                    <img src="{{ $vUrl }}" alt="{{ $vName }}" class="max-w-full max-h-full object-contain rounded-xl shadow-2xl">
+                @elseif($vIsPdf)
+                    <iframe src="{{ $vUrl }}" class="w-full h-full bg-white rounded-xl shadow-2xl" frameborder="0"></iframe>
+                @elseif($vIsDoc)
+                    <div class="max-w-md w-full bg-white rounded-3xl p-8 sm:p-12 text-center shadow-2xl">
+                        <div class="w-24 h-24 mx-auto mb-6 rounded-3xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white shadow-xl shadow-blue-500/30">
+                            <svg class="w-12 h-12" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <p class="text-2xl font-black text-slate-800 mb-2">{{ strtoupper($vExt) }} Document</p>
+                        <p class="text-sm font-bold text-slate-500 mb-6 break-all">{{ $vName }}</p>
+                        <p class="text-sm text-slate-500 leading-relaxed">File Microsoft Word tidak bisa di-preview langsung di browser. Silakan unduh untuk melihatnya.</p>
+                    </div>
+                @endif
+            </div>
+
+            <!-- Bottom Action Bar -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 sm:px-6 bg-slate-900/80 border-t border-white/10 flex-shrink-0">
+                <p class="text-[10px] font-bold text-white/50 uppercase tracking-widest hidden sm:block">Tekan ESC untuk menutup</p>
+                <div class="flex items-center gap-2">
+                    <a href="{{ $vUrl }}" target="_blank" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold text-sm transition-all">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/></svg>
+                        Buka di Tab Baru
+                    </a>
+                    <a href="{{ $vUrl }}" download="{{ $vName }}" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-indigo-600/30">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Download
+                    </a>
+                </div>
+            </div>
+        </div>
     @endif
 </div>

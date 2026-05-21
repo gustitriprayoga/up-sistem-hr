@@ -17,6 +17,7 @@ class Approval extends Component
     public $statusFilter = 'pending';
     public $selectedPengajuan = null;
     public $showDetailModal = false;
+    public $showDocumentViewer = false;
 
     protected $listeners = ['refresh' => '$refresh'];
 
@@ -30,6 +31,18 @@ class Approval extends Component
     {
         $this->showDetailModal = false;
         $this->selectedPengajuan = null;
+    }
+
+    public function viewDocument()
+    {
+        if ($this->selectedPengajuan && $this->selectedPengajuan->foto_masuk) {
+            $this->showDocumentViewer = true;
+        }
+    }
+
+    public function closeDocumentViewer()
+    {
+        $this->showDocumentViewer = false;
     }
 
     public function approve($id)

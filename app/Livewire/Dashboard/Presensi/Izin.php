@@ -24,6 +24,7 @@ class Izin extends Component
     public $filterStatus = 'all'; // all, pending, approved, rejected
     public $selectedDetail = null;
     public $showDetailModal = false;
+    public $showDocumentViewer = false;
 
     // Konstanta Sisa Cuti
     const TOTAL_CUTI_TAHUNAN = 12;
@@ -161,6 +162,18 @@ class Izin extends Component
     {
         $this->showDetailModal = false;
         $this->selectedDetail = null;
+    }
+
+    public function viewDocument()
+    {
+        if ($this->selectedDetail && $this->selectedDetail->foto_masuk) {
+            $this->showDocumentViewer = true;
+        }
+    }
+
+    public function closeDocumentViewer()
+    {
+        $this->showDocumentViewer = false;
     }
 
     public function getSisaCutiTahunan()
