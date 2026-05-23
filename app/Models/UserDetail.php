@@ -154,4 +154,14 @@ class UserDetail extends Model
     {
         return $this->hasMany(RekapitulasiPresensi::class, "user_detail_id");
     }
+
+    public function pegawaiShifts()
+    {
+        return $this->hasMany(PegawaiShift::class, 'user_detail_id');
+    }
+
+    public function unitKerja()
+    {
+        return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
+    }
 }

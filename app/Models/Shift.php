@@ -24,12 +24,16 @@ class Shift extends Model
         'warna',
         'deskripsi',
         'aktif',
+        'is_ramadhan',
+        'config_harian',
     ];
 
     protected $casts = [
         'lintas_hari' => 'boolean',
         'aktif' => 'boolean',
+        'is_ramadhan' => 'boolean',
         'toleransi_terlambat' => 'integer',
+        'config_harian' => 'array',
     ];
 
     public function getActivitylogOptions(): LogOptions
@@ -70,5 +74,30 @@ class Shift extends Model
     public function getJamKerjaFormatAttribute(): string
     {
         return substr($this->jam_masuk, 0, 5) . ' - ' . substr($this->jam_keluar, 0, 5);
+    }
+
+    /**
+     * Get specific hours for a given date based on config_harian
+     */
+    public function getHoursForDate($date)
+    {
+        if (empty($this->config_harian)) {
+            return [
+                'masuk' => $this->jam_masuk,
+                'keluar' => $this->jam_keluar
+            ];
+        }
+
+        $checkDate = is_string($date) ? \Carbon\Carbon::parse($date) : $date;
+        $dayName = strtolower($checkDate->locale('id')->dayName);
+
+        if (isset($this->config_harian[$dayName])) {
+            return $this->config_harian[$dayName];
+        }
+
+        return [
+            'masuk' => $this->jam_masuk,
+            'keluar' => $this->jam_keluar
+        ];
     }
 }

@@ -154,13 +154,51 @@ class Pegawai extends Component
         ]);
     }
 
+    public function syncDefaultShifts()
+    {
+        $regulerShift = Shift::where('kode', 'SHIFT-REGULER')->first();
+        if (!$regulerShift) {
+            $this->dispatch('alert', ['type' => 'error', 'message' => 'Shift Reguler tidak ditemukan. Silakan jalankan seeder.']);
+            return;
+        }
+
+        $users = UserDetail::whereHas('user', function($q) {
+            $q->role(['dosen', 'pegawai']);
+        })->get();
+
+        $count = 0;
+        foreach ($users as $user) {
+            // Cek apakah sudah punya shift aktif
+            $hasShift = PegawaiShift::where('user_detail_id', $user->id)
+                ->where('aktif', true)
+                ->exists();
+
+            if (!$hasShift) {
+                PegawaiShift::create([
+                    'user_detail_id' => $user->id,
+                    'shift_id' => $regulerShift->id,
+                    'tanggal_mulai' => Carbon::today(),
+                    'aktif' => true,
+                    'catatan' => 'Auto-sync sistem reguler'
+                ]);
+                $count++;
+            }
+        }
+
+        $this->dispatch('swal', [
+            'title' => 'Sync Selesai!',
+            'text' => "$count pegawai berhasil diset ke Shift Reguler.",
+            'icon' => 'success'
+        ]);
+    }
+
     #[Layout('layouts.dashboard')]
     public function render()
     {
         $assignments = PegawaiShift::with(['userDetail.user', 'userDetail.unitKerja', 'shift'])
             ->when($this->search, function($q) {
                 $q->whereHas('userDetail.user', fn($u) => $u->where('name', 'like', "%{$this->search}%"))
-                  ->orWhereHas('userDetail', fn($u) => $u->where('nip', 'like', "%{$this->search}%"));
+                  ->orWhereHas('userDetail', fn($u) => $u->where('nik', 'like', "%{$this->search}%"));
             })
             ->when($this->filterUnit, fn($q) => $q->whereHas('userDetail', fn($u) => $u->where('unit_kerja_id', $this->filterUnit)))
             ->when($this->filterShift, fn($q) => $q->where('shift_id', $this->filterShift))
@@ -170,7 +208,7 @@ class Pegawai extends Component
 
         return view('livewire.dashboard.master-data.shift.pegawai', [
             'assignments' => $assignments,
-            'pegawaiList' => UserDetail::with('user')->whereHas('user')->orderBy('nip')->get(),
+            'pegawaiList' => UserDetail::with('user')->whereHas('user')->orderBy('nik')->get(),
             'shiftList' => Shift::where('aktif', true)->orderBy('jam_masuk')->get(),
             'unitList' => UnitKerja::where('aktif', true)->orderBy('nama')->get(),
             'totalAktif' => PegawaiShift::where('aktif', true)->count(),

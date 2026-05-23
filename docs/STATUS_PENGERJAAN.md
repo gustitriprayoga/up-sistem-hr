@@ -17,6 +17,8 @@
 | 3 | Fullscreen Document Viewer | ✅ Selesai | Modal terpisah untuk viewing PDF/Image, x-teleport untuk escape transform ancestor, tombol download di bawah |
 | 4 | Master Shift (Jadwal Kerja) | ✅ Selesai | CRUD shift dengan jam masuk/keluar, toleransi terlambat, lintas hari, color picker, 4 default shifts seeder |
 | 5 | Penugasan Shift ke Pegawai | ✅ Selesai | Assign shift per pegawai dengan periode tanggal, hari kerja multi-select, auto-deactivate penugasan lama |
+| 6 | Integrasi Shift ke Presensi | ✅ Selesai | Validasi keterlambatan pakai jam shift (PegawaiShift), fallback ke jadwal lama jika tidak ada penugasan baru. |
+| 7 | Maintenance Mode & Security | ✅ Selesai | Middleware & dashboard pengaturan maintenance, dashboard pemantauan keamanan. |
 
 ---
 
@@ -67,18 +69,13 @@ routes/web.php (route jadwal & jadwal/pegawai pointing ke MasterData\Shift names
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Integrasi Shift ke Presensi - Recommended Next
-- Validasi keterlambatan saat absen pakai jam shift pegawai (bukan jam global)
-- Resolver: ambil PegawaiShift aktif untuk tanggal absen, fallback ke jam global lokasi
-- Update perhitungan `terlambat` & `pulang_awal` di Livewire Presensi
-
-### 2. Modul Penggajian (Payroll) Dasar
+### 1. Modul Penggajian (Payroll) Dasar - Recommended Next
 - Setup komponen Gaji Pokok, Tunjangan, Potongan
-- Hitung potongan dari keterlambatan presensi (pakai data shift)
+- Hitung potongan dari keterlambatan presensi (pakai data shift baru)
 - Generate Slip Gaji PDF per pegawai
 
-### 3. Laporan & Export
-- Laporan Presensi Bulanan (Excel/PDF)
+### 2. Laporan & Export
+- Laporan Presensi Bulanan (Excel/PDF) menggunakan data shift yang akurat
 - Rekap Keterlambatan per Unit Kerja
 - Dashboard analytics dengan chart
 

@@ -5,11 +5,20 @@
             <h1 class="text-2xl sm:text-3xl font-black text-slate-800 uppercase tracking-tighter">Penugasan Shift</h1>
             <p class="text-slate-500 text-sm mt-1">Kelola penugasan jadwal kerja untuk setiap pegawai.</p>
         </div>
-        <button wire:click="openModal" 
-            class="flex items-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-indigo-600/20 transition-all">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
-            Tugaskan Pegawai
-        </button>
+        <div class="flex items-center gap-2">
+            <button wire:click="syncDefaultShifts" wire:loading.attr="disabled"
+                class="flex items-center gap-2 px-5 py-3 bg-white border border-slate-200 hover:bg-slate-50 text-slate-700 rounded-2xl font-black uppercase tracking-widest text-xs shadow-sm transition-all">
+                <svg wire:loading.remove class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <svg wire:loading class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+                <span wire:loading.remove>Sync Default</span>
+                <span wire:loading>Syncing...</span>
+            </button>
+            <button wire:click="openModal" 
+                class="flex items-center gap-2 px-5 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-indigo-600/20 transition-all">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
+                Tugaskan Pegawai
+            </button>
+        </div>
     </div>
 
     <!-- Statistik -->
@@ -34,7 +43,7 @@
     <!-- Filters -->
     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6">
         <div class="relative">
-            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIP..." 
+            <input type="text" wire:model.live.debounce.300ms="search" placeholder="Cari nama atau NIK..." 
                 class="w-full bg-white border border-slate-200 rounded-2xl px-4 py-3 pl-11 text-sm focus:ring-2 focus:ring-indigo-500 focus:border-transparent">
             <svg class="w-4 h-4 text-slate-400 absolute left-4 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         </div>
@@ -76,7 +85,7 @@
                                     </div>
                                     <div>
                                         <p class="font-bold text-slate-800 text-sm">{{ $a->userDetail->user->name ?? '-' }}</p>
-                                        <p class="text-[10px] text-slate-400 font-bold">{{ $a->userDetail->nip ?? '-' }}</p>
+                                        <p class="text-[10px] text-slate-400 font-bold">{{ $a->userDetail->nik ?? '-' }}</p>
                                     </div>
                                 </div>
                             </td>
@@ -159,7 +168,7 @@
                             <select wire:model="user_detail_id" class="w-full bg-slate-50 border-transparent rounded-xl text-sm font-bold focus:bg-white focus:ring-indigo-500" {{ $editMode ? 'disabled' : '' }}>
                                 <option value="">-- Pilih Pegawai --</option>
                                 @foreach($pegawaiList as $p)
-                                    <option value="{{ $p->id }}">{{ $p->user->name ?? '-' }} ({{ $p->nip }})</option>
+                                    <option value="{{ $p->id }}">{{ $p->user->name ?? '-' }} ({{ $p->nik }})</option>
                                 @endforeach
                             </select>
                             @error('user_detail_id') <p class="text-rose-500 text-[10px] font-bold mt-1">{{ $message }}</p> @enderror

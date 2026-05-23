@@ -123,15 +123,36 @@
         <div class="space-y-8">
              <div class="bg-white/80 backdrop-blur-xl border border-white/50 p-8 rounded-3xl shadow-xl shadow-slate-200/40">
                 <h3 class="text-xl font-black text-slate-800 mb-6">Informasi Jadwal</h3>
-                @if($jadwal && $jadwal->jadwalKerja)
+                @if($jadwal)
                     <div class="space-y-4">
+                        @php
+                            $namaShift = '-';
+                            $jamKerja = '-';
+                            $warna = 'slate';
+                            
+                            if (isset($jadwal->shift)) {
+                                $namaShift = $jadwal->shift->nama;
+                                $hours = $jadwal->shift->getHoursForDate(now());
+                                $jamKerja = substr($hours['masuk'], 0, 5) . ' - ' . substr($hours['keluar'], 0, 5);
+                                $warna = $jadwal->shift->warna ?? 'indigo';
+                            } elseif (isset($jadwal->jadwalKerja)) {
+                                $namaShift = $jadwal->jadwalKerja->nama;
+                                $jamKerja = $jadwal->jadwalKerja->jam_masuk . ' - ' . $jadwal->jadwalKerja->jam_keluar;
+                            }
+                        @endphp
+
                         <div class="flex items-center justify-between py-3 border-b border-slate-100">
                             <span class="text-slate-500 font-bold text-sm">Shift</span>
-                            <span class="text-slate-800 font-black">{{ $jadwal->jadwalKerja->nama }}</span>
+                            <div class="flex items-center gap-2">
+                                @if(isset($jadwal->shift))
+                                    <div class="w-3 h-3 rounded-full" style="background-color: {{ $warna }}"></div>
+                                @endif
+                                <span class="text-slate-800 font-black">{{ $namaShift }}</span>
+                            </div>
                         </div>
                         <div class="flex items-center justify-between py-3 border-b border-slate-100">
                             <span class="text-slate-500 font-bold text-sm">Jam Kerja</span>
-                            <span class="text-slate-800 font-black">{{ $jadwal->jadwalKerja->jam_masuk }} - {{ $jadwal->jadwalKerja->jam_keluar }}</span>
+                            <span class="text-slate-800 font-black">{{ $jamKerja }}</span>
                         </div>
                     </div>
                 @else

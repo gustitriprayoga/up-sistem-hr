@@ -116,10 +116,26 @@ class Index extends Component
             $this->namaLibur = $libur->nama;
         }
 
-        $this->jadwal = JadwalPegawai::with("jadwalKerja")
-            ->where("user_detail_id", $user->user_detail_id)
-            ->where("tanggal", $this->today->toDateString())
+        // Cari shift dari penugasan PegawaiShift (Sistem Baru)
+        $this->jadwal = \App\Models\PegawaiShift::with('shift')
+            ->where('user_detail_id', $user->user_detail_id)
+            ->where('aktif', true)
+            ->where('tanggal_mulai', '<=', $this->today->toDateString())
+            ->where(function($q) {
+                $q->whereNull('tanggal_selesai')
+                  ->orWhere('tanggal_selesai', '>=', $this->today->toDateString());
+            })
+            ->get()
+            ->filter(fn($ps) => $ps->isActiveOnDate($this->today))
             ->first();
+
+        // Jika tidak ada PegawaiShift, fallback ke JadwalPegawai (Sistem Lama)
+        if (!$this->jadwal) {
+            $this->jadwal = JadwalPegawai::with("jadwalKerja")
+                ->where("user_detail_id", $user->user_detail_id)
+                ->where("tanggal", $this->today->toDateString())
+                ->first();
+        }
 
         $this->presensi = Presensi::where("user_detail_id", $user->user_detail_id)
             ->where("tanggal", $this->today->toDateString())
@@ -264,18 +280,32 @@ class Index extends Component
         $status = "hadir";
 
         // 2. Hitung Keterlambatan jika ada jadwal
-        if ($this->jadwal && $this->jadwal->jadwalKerja) {
-            $jk = $this->jadwal->jadwalKerja;
-            $jamMasuk = Carbon::createFromFormat('H:i:s', $jk->jam_masuk);
-            $jamMasuk->setDate($now->year, $now->month, $now->day);
-            
-            // Gunakan toleransi dari jadwal kerja, jika tidak ada baru gunakan global grace period
-            $toleransi = $jk->toleransi_terlambat ?? $this->gracePeriod;
-            $batasToleransi = (clone $jamMasuk)->addMinutes($toleransi);
+        if ($this->jadwal) {
+            $hours = null;
 
-            if ($now->greaterThan($batasToleransi)) {
-                $terlambat = $now->diffInMinutes($jamMasuk);
-                $status = "terlambat";
+            if (isset($this->jadwal->shift)) {
+                // Dari sistem baru (PegawaiShift -> Shift dengan config_harian)
+                $hours = $this->jadwal->shift->getHoursForDate($now);
+                $toleransi = $this->jadwal->shift->toleransi_terlambat ?? $this->gracePeriod;
+            } elseif (isset($this->jadwal->jadwalKerja)) {
+                // Dari sistem lama (JadwalPegawai -> JadwalKerja)
+                $hours = [
+                    'masuk' => $this->jadwal->jadwalKerja->jam_masuk,
+                    'keluar' => $this->jadwal->jadwalKerja->jam_keluar
+                ];
+                $toleransi = $this->jadwal->jadwalKerja->toleransi_terlambat ?? $this->gracePeriod;
+            }
+
+            if ($hours && isset($hours['masuk'])) {
+                $jamMasuk = Carbon::createFromFormat('H:i:s', $hours['masuk']);
+                $jamMasuk->setDate($now->year, $now->month, $now->day);
+                
+                $batasToleransi = (clone $jamMasuk)->addMinutes($toleransi);
+
+                if ($now->greaterThan($batasToleransi)) {
+                    $terlambat = $now->diffInMinutes($jamMasuk);
+                    $status = "terlambat";
+                }
             }
         }
 
