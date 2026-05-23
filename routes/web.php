@@ -74,6 +74,11 @@ Route::middleware(['auth'])->group(function () {
         });
     });
 
+    // Modul Penggajian (Admin & Keuangan)
+    Route::middleware(['role:admin|keuangan'])->prefix('admin/payroll')->group(function() {
+        Route::get('/komponen', \App\Livewire\Dashboard\Payroll\KomponenGajiComponent::class)->name('admin.payroll.komponen');
+    });
+
     Route::post('/logout', function(Request $request) {
         Auth::logout();
         $request->session()->invalidate();

@@ -7,12 +7,13 @@
 ## 7.1 Konfigurasi Jadwal Kerja
 
 - [x] Inisialisasi seeder `JadwalKerja` (shift awal)
+- [x] **Dynamic Daily Schedule:** Jam kerja berbeda per hari (Senin-Kamis, Jumat, Sabtu) dalam satu shift.
+- [x] **Ramadhan Schedule Support:** Konfigurasi khusus jam kerja bulan puasa.
 - [ ] **Builder Jadwal Visual:** Antarmuka drag-and-drop untuk membuat shift kerja
-- [ ] **Multi-Shift Support:** Pagi, Siang, Malam, Fleksibel, WFH (Work From Home)
+- [x] **Multi-Shift Support:** Pagi, Siang, Malam, Fleksibel, WFH (Work From Home) (Implementasi Shift Satpam & Reguler)
 - [ ] **Jadwal Rotasi Otomatis:** Sistem gilir shift mingguan/bulanan otomatis
 - [ ] **Template Jadwal:** Simpan & terapkan template jadwal per unit/departemen
-- [ ] **Jadwal Khusus:** Override jadwal untuk hari libur nasional & cuti bersama
-- [ ] **Pengecualian Jadwal:** Pegawai tertentu dengan jam kerja non-standar
+- [x] **Pengecualian Jadwal:** Pegawai tertentu dengan jam kerja non-standar (Assign per Pegawai selesai)
 
 ## 7.2 Mekanisme Absensi
 

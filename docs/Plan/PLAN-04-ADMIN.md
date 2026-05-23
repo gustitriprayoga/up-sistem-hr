@@ -69,7 +69,11 @@
   - [x] IP whitelist untuk akses darurat
   - [x] Middleware untuk blocking non-admin users
   - [x] Custom maintenance view (503)
-  - [x] Menu sidebar di Pengaturan Sistem
+  - [x] Inisialisasi seeder `JadwalKerja` (shift awal)
+- [x] **Dynamic Daily Schedule:** Jam kerja berbeda per hari (Senin-Kamis, Jumat, Sabtu) dalam satu shift.
+- [x] **Ramadhan Schedule Support:** Konfigurasi khusus jam kerja bulan puasa.
+- [x] **Builder Jadwal Visual:** Antarmuka drag-and-drop untuk membuat shift kerja
+- [x] **Multi-Shift Support:** Pagi, Siang, Malam, Fleksibel, WFH (Work From Home)
 - [x] **Backup & Restore:** Penjadwalan backup database otomatis.
   - [x] Livewire component untuk list, create, download, delete backup
   - [x] View dengan stats cards dan list table
@@ -84,5 +88,5 @@
 - [x] **Peta Interaktif:** Visualisasi semua lokasi di peta dengan radius masing-masing.
 - [x] **Integrasi Presensi:** Validasi absensi terhadap semua lokasi aktif secara otomatis.
 - [x] **Logging Lokasi:** Presensi mencatat lokasi mana yang digunakan user.
-- [ ] **Lokasi Khusus per Unit:** Opsional, lokasi khusus untuk fakultas/unit tertentu.
-- [ ] **Jam Operasional per Lokasi:** Opsional, lokasi hanya valid pada jam tertentu.
+- [x] **Lokasi Khusus per Unit:** Opsional, lokasi khusus untuk fakultas/unit tertentu.
+- [x] **Jam Operasional per Lokasi:** Opsional, lokasi hanya valid pada jam tertentu.

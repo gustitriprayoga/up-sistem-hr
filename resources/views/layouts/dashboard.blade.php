@@ -219,6 +219,45 @@
                 </div>
                 @endrole
 
+                <!-- Payroll Section -->
+                @hasanyrole('admin|keuangan')
+                <button @click="toggleSection('payroll')" 
+                        class="w-full flex items-center justify-between px-4 py-2 mt-8 mb-3 text-[10px] font-black text-slate-600 hover:text-indigo-600 uppercase tracking-[0.2em] transition-colors rounded-lg hover:bg-slate-50">
+                    <span>Manajemen Gaji</span>
+                    <svg class="w-4 h-4 transition-transform duration-200" 
+                         :class="sections.payroll ? 'rotate-180' : ''"
+                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+
+                <div x-show="sections.payroll" 
+                     x-transition:enter="transition ease-out duration-200"
+                     x-transition:enter-start="opacity-0 -translate-y-2"
+                     x-transition:enter-end="opacity-100 translate-y-0"
+                     x-transition:leave="transition ease-in duration-150"
+                     x-transition:leave-start="opacity-100 translate-y-0"
+                     x-transition:leave-end="opacity-0 -translate-y-2"
+                     class="space-y-1">
+
+                    <a href="{{ route('admin.payroll.komponen') }}"
+                        class="flex items-center px-4 py-3 {{ request()->routeIs('admin.payroll.komponen*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.payroll.komponen*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                        </svg>
+                        Komponen Gaji
+                    </a>
+
+                    <a href="{{ route('coming-soon') }}"
+                        class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                        </svg>
+                        Proses Payroll
+                    </a>
+                </div>
+                @endhasanyrole
+
                 <!-- Sistem Section -->
                 @role('admin')
                 <button @click="toggleSection('pengaturanSistem')" 

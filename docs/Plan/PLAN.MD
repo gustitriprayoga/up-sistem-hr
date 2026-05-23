@@ -59,6 +59,7 @@ Q1 2026 ░░░░░░░░░░░░░░░░████ Keamanan La
 - ✅ Security Dashboard: Monitoring login & IP blocking
 - ✅ Maintenance Mode: Toggle, message, IP whitelist
 - ✅ Backup & Restore: Jadwal otomatis & manajemen manual
+- ✅ Auto-Sync Penugasan: Sinkronisasi otomatis Dosen/Pegawai ke Shift Reguler
 
 ---
 
@@ -164,6 +165,9 @@ git push origin main
 
 ### 📋 Checklist Lainnya
 
+- [x] **Lokasi Khusus per Unit:** Opsional, lokasi khusus untuk fakultas/unit tertentu.
+- [x] **Jam Operasional per Lokasi:** Opsional, lokasi hanya valid pada jam tertentu. (Sudah diimplementasikan via Operasional Hours di Lokasi)
+- [x] **Automated Shift Assignment:** Fitur Auto-Sync untuk Dosen & Pegawai ke jadwal Reguler.
 - [ ] Pastikan UI konsisten dengan komponen MaryUI / Tailwind
 - [ ] Selalu periksa apakah ada update pada tabel database, jika iya buatkan migration baru (hindari mengubah yang lama jika sudah production)
 - [ ] Gunakan Livewire 3 features (#[Rule], #[Layout], dst) sebisa mungkin

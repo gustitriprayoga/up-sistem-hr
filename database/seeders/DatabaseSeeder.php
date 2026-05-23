@@ -17,10 +17,11 @@ class DatabaseSeeder extends Seeder
             RoleSeeder::class,
             LokasiAbsensiSeeder::class,
             JadwalKerjaSeeder::class,
+            ShiftSeeder::class,
+            KomponenGajiSeeder::class,
             PengaturanSeeder::class,
             StatusKepegawaianSeeder::class,
             UnitKerjaSeeder::class,
-            // PengaturanSeeder::class,
         ]);
 
         $this->command->info('Memulai Sinkronisasi Data Master dari API...');
