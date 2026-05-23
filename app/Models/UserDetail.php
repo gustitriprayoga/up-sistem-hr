@@ -164,4 +164,9 @@ class UserDetail extends Model
     {
         return $this->belongsTo(UnitKerja::class, 'unit_kerja_id');
     }
+
+    public function konfigurasiGaji()
+    {
+        return $this->hasMany(KonfigurasiGajiPegawai::class, 'user_detail_id');
+    }
 }

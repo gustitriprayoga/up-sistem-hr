@@ -4,13 +4,14 @@ namespace Database\Seeders;
 
 use App\Models\KomponenGaji;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Str;
 
 class KomponenGajiSeeder extends Seeder
 {
     public function run(): void
     {
-        $komponens = [
-            // --- PENDAPATAN (INCOME) ---
+        $komponen = [
+            // Pendapatan Tetap
             [
                 'kode' => 'GAPOK',
                 'nama' => 'Gaji Pokok',
@@ -22,8 +23,8 @@ class KomponenGajiSeeder extends Seeder
                 'urutan' => 1,
             ],
             [
-                'kode' => 'TJ_STR',
-                'nama' => 'Tunjangan Struktural',
+                'kode' => 'TUNJ_JAB',
+                'nama' => 'Tunjangan Jabatan',
                 'jenis' => 'pendapatan',
                 'tipe' => 'tetap',
                 'nilai_default' => 0,
@@ -32,8 +33,8 @@ class KomponenGajiSeeder extends Seeder
                 'urutan' => 2,
             ],
             [
-                'kode' => 'TJ_FUNG',
-                'nama' => 'Tunjangan Fungsional',
+                'kode' => 'TUNJ_KEL',
+                'nama' => 'Tunjangan Keluarga',
                 'jenis' => 'pendapatan',
                 'tipe' => 'tetap',
                 'nilai_default' => 0,
@@ -41,95 +42,62 @@ class KomponenGajiSeeder extends Seeder
                 'kena_bpjs' => true,
                 'urutan' => 3,
             ],
+            // Pendapatan Variabel
             [
-                'kode' => 'TJ_KEL',
-                'nama' => 'Tunjangan Keluarga',
+                'kode' => 'TUNJ_TRANS',
+                'nama' => 'Tunjangan Transportasi',
                 'jenis' => 'pendapatan',
-                'tipe' => 'tetap',
-                'nilai_default' => 0,
-                'kena_pajak' => true,
-                'kena_bpjs' => true,
-                'urutan' => 4,
-            ],
-            [
-                'kode' => 'TJ_TRANS',
-                'nama' => 'Tunjangan Transport',
-                'jenis' => 'pendapatan',
-                'tipe' => 'variabel',
-                'nilai_default' => 20000, // Per hari masuk
-                'kena_pajak' => false,
-                'kena_bpjs' => false,
-                'urutan' => 5,
-            ],
-            [
-                'kode' => 'TJ_MAKAN',
-                'nama' => 'Tunjangan Makan',
-                'jenis' => 'pendapatan',
-                'tipe' => 'variabel',
-                'nilai_default' => 25000, // Per hari masuk
-                'kena_pajak' => false,
-                'kena_bpjs' => false,
-                'urutan' => 6,
-            ],
-
-            // --- POTONGAN (DEDUCTION) ---
-            [
-                'kode' => 'POT_LATE',
-                'nama' => 'Potongan Keterlambatan',
-                'jenis' => 'potongan',
-                'tipe' => 'variabel',
-                'nilai_default' => 2000, // Per menit terlambat
-                'kena_pajak' => false,
-                'kena_bpjs' => false,
-                'urutan' => 20,
-            ],
-            [
-                'kode' => 'BPJS_KES',
-                'nama' => 'BPJS Kesehatan (Pegawai)',
-                'jenis' => 'potongan',
-                'tipe' => 'persentase',
-                'nilai_default' => 1, // 1% dari upah
-                'kena_pajak' => false,
-                'kena_bpjs' => true,
-                'urutan' => 21,
-            ],
-            [
-                'kode' => 'BPJS_TK',
-                'nama' => 'BPJS Ketenagakerjaan (Pegawai)',
-                'jenis' => 'potongan',
-                'tipe' => 'persentase',
-                'nilai_default' => 2, // 2% dari upah (JHT)
-                'kena_pajak' => false,
-                'kena_bpjs' => true,
-                'urutan' => 22,
-            ],
-            [
-                'kode' => 'PPH21',
-                'nama' => 'Pajak PPh 21',
-                'jenis' => 'potongan',
                 'tipe' => 'variabel',
                 'nilai_default' => 0,
                 'kena_pajak' => true,
                 'kena_bpjs' => false,
-                'urutan' => 23,
+                'urutan' => 10,
             ],
             [
-                'kode' => 'POT_ABSEN',
-                'nama' => 'Potongan Tidak Masuk',
+                'kode' => 'TUNJ_MAKAN',
+                'nama' => 'Uang Makan',
+                'jenis' => 'pendapatan',
+                'tipe' => 'variabel',
+                'nilai_default' => 0,
+                'kena_pajak' => true,
+                'kena_bpjs' => false,
+                'urutan' => 11,
+            ],
+            // Potongan
+            [
+                'kode' => 'POT_BPJS_KES',
+                'nama' => 'BPJS Kesehatan (1%)',
+                'jenis' => 'potongan',
+                'tipe' => 'persentase',
+                'nilai_default' => 1,
+                'kena_pajak' => false,
+                'kena_bpjs' => false,
+                'urutan' => 50,
+            ],
+            [
+                'kode' => 'POT_BPJS_TK',
+                'nama' => 'BPJS Ketenagakerjaan (2%)',
+                'jenis' => 'potongan',
+                'tipe' => 'persentase',
+                'nilai_default' => 2,
+                'kena_pajak' => false,
+                'kena_bpjs' => false,
+                'urutan' => 51,
+            ],
+            [
+                'kode' => 'POT_PPH21',
+                'nama' => 'PPh 21',
                 'jenis' => 'potongan',
                 'tipe' => 'variabel',
                 'nilai_default' => 0,
                 'kena_pajak' => false,
                 'kena_bpjs' => false,
-                'urutan' => 24,
+                'urutan' => 99,
             ],
         ];
 
-        foreach ($komponens as $komponen) {
-            KomponenGaji::updateOrCreate(
-                ['kode' => $komponen['kode']],
-                $komponen
-            );
+        foreach ($komponen as $item) {
+            KomponenGaji::create($item);
         }
     }
 }

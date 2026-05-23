@@ -6,21 +6,17 @@
 
 ---
 
-## 🎯 Sesi Terakhir: Manajemen Jadwal Kerja (Master Shift)
+## 🎯 Sesi Terakhir: Modul Penggajian (Payroll) Dasar
 
 ### ✅ Task yang Selesai (Sesi Terakhir)
 
 | # | Task | Status | Detail |
 |---|------|--------|--------|
-| 1 | Approval Cuti & Izin - UI Enhancement | ✅ Selesai | Statistik cards (Pending/Hari Ini/Minggu Ini/Bulan Ini), inline document viewer, support PDF/Image/DOC, tombol approve+reject |
-| 2 | Pengajuan Izin/Sakit/Cuti - Pegawai | ✅ Selesai | Sisa kuota cuti tahunan (12 hari), statistik personal, validasi double, pembatalan pending, support upload doc/docx |
-| 3 | Fullscreen Document Viewer | ✅ Selesai | Modal terpisah untuk viewing PDF/Image, x-teleport untuk escape transform ancestor, tombol download di bawah |
-| 4 | Master Shift (Jadwal Kerja) | ✅ Selesai | CRUD shift dengan jam masuk/keluar, toleransi terlambat, lintas hari, color picker, 4 default shifts seeder |
-| 5 | Penugasan Shift ke Pegawai | ✅ Selesai | Assign shift per pegawai dengan periode tanggal, hari kerja multi-select, auto-deactivate penugasan lama |
-| 6 | Integrasi Shift ke Presensi | ✅ Selesai | Validasi keterlambatan pakai jam shift harian (config_harian), support jam berbeda per hari. |
-| 7 | Auto Sync Jadwal Reguler | ✅ Selesai | Fitur sinkronisasi otomatis Dosen/Pegawai ke Shift Reguler (Senin-Sabtu) via tombol Sync. |
-| 8 | Jadwal Ramadhan Support | ✅ Selesai | Dukungan jam kerja khusus Ramadhan yang bisa diaktifkan/ditukar dengan mudah. |
-| 9 | Maintenance Mode & Security | ✅ Selesai | Middleware & dashboard pengaturan maintenance, dashboard pemantauan keamanan. |
+| 1 | Master Komponen Gaji | ✅ Selesai | Seeder komponen dasar (Gapok, Tunjangan, BPJS, PPh21) & UI Manajemen Komponen |
+| 2 | Konfigurasi Gaji Pegawai | ✅ Selesai | CRUD, Salin Konfigurasi, Aksi Massal, & Statistik per Peran |
+| 3 | Payroll Engine (Service) | ✅ Selesai | Logic kalkulasi otomatis pendapatan, potongan, dan gaji bersih |
+| 4 | Siklus Penggajian (Processing) | ✅ Selesai | UI untuk membuka periode gaji bulanan dan menjalankan kalkulasi massal |
+| 5 | Integrasi Navigasi Payroll | ✅ Selesai | Penambahan rute dan menu sidebar untuk Komponen, Konfigurasi, dan Proses Gaji |
 
 ---
 
@@ -28,58 +24,52 @@
 
 ### Baru Dibuat
 ```
-app/Models/Shift.php
-app/Models/PegawaiShift.php
-app/Livewire/Dashboard/MasterData/Shift/Index.php
-app/Livewire/Dashboard/MasterData/Shift/Pegawai.php
-resources/views/livewire/dashboard/master-data/shift/index.blade.php
-resources/views/livewire/dashboard/master-data/shift/pegawai.blade.php
-database/migrations/2026_05_21_190000_create_shifts_tables.php
-database/seeders/ShiftSeeder.php
+app/Services/PayrollService.php
+app/Livewire/Dashboard/Payroll/KonfigurasiGajiComponent.php
+app/Livewire/Dashboard/Payroll/PayrollProcessComponent.php
+resources/views/livewire/dashboard/payroll/konfigurasi-gaji.blade.php
+resources/views/livewire/dashboard/payroll/payroll-process.blade.php
+database/seeders/KomponenGajiSeeder.php
 ```
 
 ### Dimodifikasi
 ```
-app/Livewire/Dashboard/Presensi/Approval.php (statistik, document viewer state)
-app/Livewire/Dashboard/Presensi/Izin.php (sisa cuti, statistik, document viewer state)
-resources/views/livewire/dashboard/presensi/approval.blade.php (full revisi UI + viewer)
-resources/views/livewire/dashboard/presensi/izin.blade.php (full revisi UI + viewer)
-routes/web.php (route jadwal & jadwal/pegawai pointing ke MasterData\Shift namespace)
+app/Models/UserDetail.php (relasi konfigurasiGaji)
+routes/web.php (payroll routes)
+resources/views/layouts/dashboard.blade.php (sidebar menu)
+Docs/Plan/PLAN-08-PENGGAJIAN.md (progress update)
 ```
 
 ---
 
 ## 📊 Progress Saat Ini
 
-### PLAN-04: Modul Administrasi & Master Data
+### PLAN-08: Modul Penggajian & Finansial
 
 | Section | Progress | Status |
 |---------|----------|--------|
-| 4.1 Master Data (Referensi) | **100%** | ✅ **LENGKAP** |
-| 4.2 Struktur Organisasi | **100%** | ✅ **LENGKAP** |
-| 4.3 Manajemen Pengguna | **100%** | ✅ **LENGKAP** |
-| 4.4 Pengaturan Sistem | **100%** | ✅ **LENGKAP** |
-| 4.5 Lokasi Absensi | **100%** | ✅ **LENGKAP** |
+| 8.1 Struktur Komponen Gaji | **100%** | ✅ **LENGKAP** |
+| 8.2 Potongan & Kewajiban | **80%** | 🟡 **SEDANG JALAN** |
+| 8.3 Proses Penggajian (Engine) | **50%** | 🟡 **SEDANG JALAN** |
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~112 fitur (**62%**)
-- **Dalam Proses:** ~0 fitur (0%)
-- **Belum Dimulai:** ~72 fitur (40%)
+- **Selesai:** ~125 fitur (**69%**)
+- **Dalam Proses:** ~5 fitur (3%)
+- **Belum Dimulai:** ~50 fitur (28%)
 
 ---
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Modul Penggajian (Payroll) Dasar - Recommended Next
-- Setup komponen Gaji Pokok, Tunjangan, Potongan
-- Hitung potongan dari keterlambatan presensi (pakai data shift baru)
-- Generate Slip Gaji PDF per pegawai
+### 1. Detail & Slip Gaji (Payroll Detail)
+- Halaman detail per periode gaji (daftar slip gaji semua pegawai)
+- Preview Slip Gaji PDF per individu
+- Tombol "Lock/Finalisasi" untuk mengunci data gaji
 
-### 2. Laporan & Export
-- Laporan Presensi Bulanan (Excel/PDF) menggunakan data shift yang akurat
-- Rekap Keterlambatan per Unit Kerja
-- Dashboard analytics dengan chart
+### 2. Laporan & Integrasi
+- Laporan Bulanan (Excel)
+- Integrasi pemotongan otomatis dari data keterlambatan presensi
 
 ---
 
@@ -87,8 +77,9 @@ routes/web.php (route jadwal & jadwal/pegawai pointing ke MasterData\Shift names
 
 | Route | Component | Deskripsi |
 |-------|-----------|-----------|
-| `/admin/master/status-kepegawaian` | `MasterData\StatusKepegawaian\Index` | CRUD status kepegawaian |
-| `/admin/security` | `Security\Dashboard` | Security dashboard |
+| `/admin/payroll/komponen` | `Payroll\KomponenGajiComponent` | Master komponen gaji |
+| `/admin/payroll/konfigurasi` | `Payroll\KonfigurasiGajiComponent` | Setting gaji per pegawai |
+| `/admin/payroll/proses` | `Payroll\PayrollProcessComponent` | Siklus & kalkulasi gaji |
 | `/admin/pengaturan/maintenance` | `Pengaturan\Maintenance` | Mode pemeliharaan |
 
 ---
