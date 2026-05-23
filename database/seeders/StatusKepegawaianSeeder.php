@@ -14,14 +14,7 @@ class StatusKepegawaianSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            [
-                'id' => Str::uuid()->toString(),
-                'kode' => 'PNS',
-                'nama' => 'Pegawai Negeri Sipil',
-                'deskripsi' => 'Pegawai yang telah diangkat sebagai Pegawai Negeri Sipil oleh pejabat yang berwenang.',
-                'created_at' => now(),
-                'updated_at' => now(),
-            ],
+            
             [
                 'id' => Str::uuid()->toString(),
                 'kode' => 'TTY',
