@@ -43,4 +43,9 @@ class ItemPenggajian extends Model
     {
         return $this->belongsTo(KomponenGaji::class, 'komponen_gaji_id');
     }
+
+    public function komponenGaji()
+    {
+        return $this->belongsTo(KomponenGaji::class, 'komponen_gaji_id');
+    }
 }
