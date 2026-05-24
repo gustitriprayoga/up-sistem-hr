@@ -24,7 +24,7 @@
 - [ ] **Potongan Iuran Pensiun:** Untuk ASN / Tapera
 - [ ] **Potongan Koperasi / Pinjaman:** Manajemen cicilan potong gaji
 - [ ] **Potongan Sanksi / Disiplin:** Terhubung ke modul sanksi
-- [ ] **Potongan Ketidakhadiran:** Potong gaji berdasarkan alpha/tanpa keterangan
+- [x] **Potongan Ketidakhadiran:** Potong gaji berdasarkan denda keterlambatan presensi otomatis (Rp1.000/menit terlambat)
 
 ## 8.3 Proses Penggajian (Payroll Engine)
 
@@ -38,7 +38,7 @@
 
 ## 8.4 Slip Gaji Digital
 
-- [ ] **Generate Slip PDF:** Slip gaji per pegawai dengan template berlogo universitas
+- [x] **Generate Slip PDF:** Slip gaji per pegawai dengan template berlogo universitas (Fullscreen Interactive Preview Modal)
 - [ ] **Portal Slip Mandiri:** Pegawai akses & download slip sendiri kapan saja
 - [ ] **Kirim Slip via Email:** Distribusi otomatis ke email pegawai saat payroll dikunci
 - [ ] **Kirim Slip via WhatsApp:** Integrasi WhatsApp Business API
@@ -63,4 +63,4 @@
 
 ---
 
-_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen & Payroll Engine Dasar Selesai)_
+_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine Dasar, Integrasi Denda Presensi, dan Preview Slip PDF Selesai)_

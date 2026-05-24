@@ -17,7 +17,8 @@
 | 3 | Payroll Engine (Service) | ✅ Selesai | Logic kalkulasi otomatis pendapatan, potongan, dan gaji bersih |
 | 4 | Siklus Penggajian (Processing) | ✅ Selesai | UI untuk membuka periode gaji bulanan dan menjalankan kalkulasi massal |
 | 5 | Integrasi Navigasi Payroll | ✅ Selesai | Penambahan rute dan menu sidebar untuk Komponen, Konfigurasi, dan Proses Gaji |
-| 6 | Detail & Slip Gaji | ✅ Selesai | Halaman detail per periode dan preview data slip gaji |
+| 6 | Detail & Slip Gaji | ✅ Selesai | Halaman detail per periode dan preview data slip gaji via Fullscreen Modal |
+| 7 | Integrasi Potongan Presensi | ✅ Selesai | Otomasi pemotongan denda keterlambatan presensi (POT_LATE) dari data rekap presensi |
 
 ---
 
@@ -31,14 +32,20 @@ app/Livewire/Dashboard/Payroll/PayrollProcessComponent.php
 resources/views/livewire/dashboard/payroll/konfigurasi-gaji.blade.php
 resources/views/livewire/dashboard/payroll/payroll-process.blade.php
 database/seeders/KomponenGajiSeeder.php
+app/Http/Controllers/PayrollController.php
+resources/views/pdf/slip-gaji.blade.php
+app/Helpers/Terbilang.php
 ```
 
 ### Dimodifikasi
 ```
 app/Models/UserDetail.php (relasi konfigurasiGaji)
-routes/web.php (payroll routes)
+routes/web.php (payroll routes, stream & download)
 resources/views/layouts/dashboard.blade.php (sidebar menu)
 Docs/Plan/PLAN-08-PENGGAJIAN.md (progress update)
+resources/views/livewire/dashboard/payroll/payroll-detail.blade.php (modal preview)
+database/seeders/PengaturanSeeder.php (denda keterlambatan)
+app/Models/DetailPenggajian.php (fillable pdf_path)
 ```
 
 ---
@@ -50,27 +57,23 @@ Docs/Plan/PLAN-08-PENGGAJIAN.md (progress update)
 | Section | Progress | Status |
 |---------|----------|--------|
 | 8.1 Struktur Komponen Gaji | **100%** | ✅ **LENGKAP** |
-| 8.2 Potongan & Kewajiban | **80%** | 🟡 **SEDANG JALAN** |
-| 8.3 Proses Penggajian (Engine) | **50%** | 🟡 **SEDANG JALAN** |
+| 8.2 Potongan & Kewajiban | **90%** | 🟡 **SEDANG JALAN** |
+| 8.3 Proses Penggajian (Engine) | **80%** | 🟡 **SEDANG JALAN** |
+| 8.4 Slip Gaji Digital | **40%** | 🟡 **SEDANG JALAN** |
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~125 fitur (**69%**)
-- **Dalam Proses:** ~5 fitur (3%)
-- **Belum Dimulai:** ~50 fitur (28%)
+- **Selesai:** ~128 fitur (**71%**)
+- **Dalam Proses:** ~3 fitur (2%)
+- **Belum Dimulai:** ~49 fitur (27%)
 
 ---
 
 ## 🚀 Next Steps (Prioritas)
 
-### 1. Detail & Slip Gaji (Payroll Detail)
-- Halaman detail per periode gaji (daftar slip gaji semua pegawai)
-- Preview Slip Gaji PDF per individu
-- Tombol "Lock/Finalisasi" untuk mengunci data gaji
-
-### 2. Laporan & Integrasi
-- Laporan Bulanan (Excel)
-- Integrasi pemotongan otomatis dari data keterlambatan presensi
+### 1. Laporan & Integrasi
+- Laporan Bulanan (Excel) menggunakan Maatwebsite\Excel
+- Portal slip gaji mandiri untuk diakses oleh setiap pegawai (View Detail)
 
 ---
 
