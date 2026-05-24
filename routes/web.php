@@ -79,6 +79,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/komponen', \App\Livewire\Dashboard\Payroll\KomponenGajiComponent::class)->name('admin.payroll.komponen');
         Route::get('/konfigurasi', \App\Livewire\Dashboard\Payroll\KonfigurasiGajiComponent::class)->name('admin.payroll.konfigurasi');
         Route::get('/proses', \App\Livewire\Dashboard\Payroll\PayrollProcessComponent::class)->name('admin.payroll.proses');
+        Route::get('/proses/{id}', \App\Livewire\Dashboard\Payroll\PayrollDetailComponent::class)->name('admin.payroll.detail');
     });
 
     Route::post('/logout', function(Request $request) {

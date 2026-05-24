@@ -30,8 +30,8 @@
 
 - [x] **Inisialisasi Periode Gaji:** Buka/tutup periode penggajian per bulan
 - [x] **Kalkulasi Otomatis:** Generate slip gaji semua pegawai dalam satu klik (Basic Implementation)
-- [ ] **Preview Sebelum Finalisasi:** Review total pengeluaran sebelum dikunci
-- [ ] **Lock Payroll:** Kunci data gaji agar tidak bisa diubah setelah disetujui
+- [x] **Preview Sebelum Finalisasi:** Review total pengeluaran sebelum dikunci
+- [x] **Lock Payroll:** Kunci data gaji agar tidak bisa diubah setelah disetujui
 - [ ] **Koreksi Gaji:** Mekanisme penyesuaian/koreksi setelah payroll berjalan
 - [ ] **Gaji Rapel:** Hitung kenaikan gaji yang berlaku surut (rapel)
 - [ ] **THR (Tunjangan Hari Raya):** Kalkulasi & distribusi THR Lebaran/Natal

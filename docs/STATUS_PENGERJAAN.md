@@ -17,6 +17,7 @@
 | 3 | Payroll Engine (Service) | ✅ Selesai | Logic kalkulasi otomatis pendapatan, potongan, dan gaji bersih |
 | 4 | Siklus Penggajian (Processing) | ✅ Selesai | UI untuk membuka periode gaji bulanan dan menjalankan kalkulasi massal |
 | 5 | Integrasi Navigasi Payroll | ✅ Selesai | Penambahan rute dan menu sidebar untuk Komponen, Konfigurasi, dan Proses Gaji |
+| 6 | Detail & Slip Gaji | ✅ Selesai | Halaman detail per periode dan preview data slip gaji |
 
 ---
 
