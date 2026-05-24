@@ -44,10 +44,11 @@
 - [x] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas (Format CSV dengan statistik lengkap)
 - [x] **Export Excel/PDF:** Unduh rekap presensi untuk keperluan penggajian (Format CSV, bisa dibuka di Excel)
 - [x] **Laporan Keterlambatan:** Ranking keterlambatan & frekuensi per pegawai dengan export CSV
+- [x] **Robust Data Handling:** Penyeragaman casing status (lowercase) dan inisialisasi default stats untuk stabilitas dashboard.
 
 ## 7.5 Fitur Lanjutan (Next Phase)
 - [ ] **Integrasi API WhatsApp:** Notifikasi absen & reminder otomatis via WA
-- [ ] **Laporan Keterlambatan:** Ranking keterlambatan & frekuensi per pegawai
+- [ ] **Workflow Approval Lanjutan:** Verifikasi pengajuan izin/sakit dengan notifikasi real-time.
 - [ ] **Anomali Deteksi:** Tandai pola absen mencurigakan (GPS jauh, jam aneh)
 
 ## 7.5 Integrasi Mesin Absensi Fisik
@@ -58,4 +59,4 @@
 
 ---
 
-_Modul: Presensi & Jadwal · Status: 🟡 Sedang Berjalan (Fitur Inti: Shift, Geofencing, Riwayat, & Izin Selesai)_
+_Modul: Presensi & Jadwal · Status: 🟡 Sedang Berjalan (Fitur Inti: Shift, Geofencing, Riwayat, Izin, & Reporting Selesai)_

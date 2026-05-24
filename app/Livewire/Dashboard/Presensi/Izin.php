@@ -201,9 +201,17 @@ class Izin extends Component
     public function getStatistik()
     {
         $user = Auth::user();
-        if (!$user->user_detail_id) return [];
-
         $year = date('Y');
+        
+        $defaultStats = [
+            'izin' => 0,
+            'sakit' => 0,
+            'cuti' => 0,
+            'wfh' => 0,
+        ];
+
+        if (!$user->user_detail_id) return $defaultStats;
+
         return [
             'izin' => Presensi::where('user_detail_id', $user->user_detail_id)
                 ->where('status', 'izin')->whereYear('tanggal', $year)->count(),

@@ -27,4 +27,5 @@
 ## 5.4 Layanan Mandiri (Self-Service)
 
 - [x] **Update Profil Mandiri:** Pegawai dapat mengusulkan perubahan data (butuh verifikasi Admin HR).
+- [x] **Interactive Profile Enforcement:** Sistem kunci sidebar (SweetAlert2) untuk mewajibkan kelengkapan data sebelum akses modul inti.
 - [x] **Unduh Kartu Pegawai:** Fitur cetak kartu pegawai digital.

@@ -12,8 +12,8 @@
 | `PLAN-01-FONDASI.md`    | Fondasi Sistem & Keamanan          | 🟢 Selesai       |
 | `PLAN-02-UI.md`         | Antarmuka Pengguna (UI/UX)         | 🟢 Selesai       |
 | `PLAN-03-DATABASE.md`   | Arsitektur Database                | 🟢 Selesai       |
-| `PLAN-04-ADMIN.md`      | Modul Administrasi                 | 🟡 Dalam Proses  |
-| `PLAN-05-PERSONAL.md`   | Modul Personal (Pegawai & Dosen)   | 🟡 Dalam Proses  |
+| `PLAN-04-ADMIN.md`      | Modul Administrasi                 | ✅ Selesai       |
+| `PLAN-05-PERSONAL.md`   | Modul Personal (Pegawai & Dosen)   | ✅ Selesai       |
 | `PLAN-06-AKADEMIK.md`   | Modul Akademik                     | 🔴 Belum Dimulai |
 | `PLAN-07-PRESENSI.md`   | Modul Presensi & Jadwal Lanjutan   | 🟡 Dalam Proses  |
 | `PLAN-08-PENGGAJIAN.md` | Modul Penggajian & Finansial       | 🟡 Dalam Proses  |
@@ -42,8 +42,8 @@ Q1 2026 ░░░░░░░░░░░░░░░░████ Keamanan La
 ## 🎯 Ringkasan Statistik
 
 - **Total Fitur Direncanakan:** ~180+ fitur
-- **Sudah Selesai & WIP:** ~131 fitur (73%)
-- **Belum Dimulai:** ~49 fitur (27%)
+- **Sudah Selesai & WIP:** ~142 fitur (79%)
+- **Belum Dimulai:** ~38 fitur (21%)
 
 ### 📊 Progress Modul Admin (PLAN-04)
 - ✅ Master Data Dasar: Agama, Bank, Pendidikan

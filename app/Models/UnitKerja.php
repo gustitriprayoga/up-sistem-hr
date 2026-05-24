@@ -107,4 +107,10 @@ class UnitKerja extends Model
 
         return $descendants;
     }
+
+    // Relationship: User Details
+    public function userDetails(): HasMany
+    {
+        return $this->hasMany(UserDetail::class, 'unit_kerja_id');
+    }
 }

@@ -38,6 +38,7 @@ class UserDetail extends Model
         "email",
         "email_kampus",
         "alamat_ktp",
+        "unit_kerja_id",
         "provinsi_id",
         "provinsi",
         "kabupaten_id",
