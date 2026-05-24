@@ -116,10 +116,20 @@
                     </div>
 
                     <div>
-                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">Lampiran Dokumen</label>
+                        <label class="block text-xs font-black text-slate-500 uppercase tracking-widest mb-2">
+                            @if($kategori === 'sakit')
+                                🤒 Upload Surat Dokter
+                            @elseif($kategori === 'dinas_luar')
+                                ✈️ Upload Surat Tugas
+                            @elseif($kategori === 'wfh')
+                                🏠 Foto Kegiatan WFH
+                            @else
+                                📎 Lampiran Dokumen
+                            @endif
+                        </label>
                         <div class="relative group">
                             <input type="file" wire:model="lampiran" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer z-10">
-                            <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center group-hover:border-indigo-400 transition-all">
+                            <div class="bg-slate-50 border-2 border-dashed border-slate-200 rounded-2xl p-6 text-center group-hover:border-indigo-400 transition-all @error('lampiran') border-rose-300 bg-rose-50/30 @enderror">
                                 <div wire:loading wire:target="lampiran" class="flex flex-col items-center">
                                     <div class="animate-spin h-8 w-8 border-4 border-indigo-500 border-t-transparent rounded-full mb-2"></div>
                                     <p class="text-[10px] font-bold text-indigo-500">Uploading...</p>
@@ -137,7 +147,7 @@
                                 </div>
                             </div>
                         </div>
-                        @error('lampiran') <span class="text-rose-500 text-[10px] font-bold">{{ $message }}</span> @enderror
+                        @error('lampiran') <span class="text-rose-500 text-[10px] font-bold mt-1 block">{{ $message }}</span> @enderror
                     </div>
 
                     <button type="submit" 

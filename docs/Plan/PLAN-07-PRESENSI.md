@@ -31,9 +31,9 @@
 ## 7.3 Manajemen Ketidakhadiran
 
 - [x] **Kategori Ketidakhadiran:** Sakit, Izin, Alpha, Dinas Luar, WFH, Cuti
-- [ ] **Upload Bukti Sakit:** Lampirkan surat dokter langsung dari form presensi
-- [ ] **Konfirmasi Ketidakhadiran via WA/Email:** Notifikasi otomatis ke atasan
-- [ ] **Rekonsiliasi Data:** Sinkronisasi data absen dengan data cuti yang disetujui
+- [x] **Upload Bukti Dukung:** Lampirkan foto surat dokter (Sakit) atau surat tugas (Dinas Luar)
+- [ ] **Workflow Approval:** Notifikasi ke atasan via WA/Email saat ada pengajuan baru
+- [ ] **Sinkronisasi Cuti:** Pengurangan jatah cuti otomatis saat pengajuan disetujui
 
 ## 7.4 Monitoring & Rekapitulasi
 
@@ -41,10 +41,13 @@
 - [x] **Rekap Harian Admin:** Dashboard real-time siapa yang hadir/tidak hari ini
 - [x] **Detail Presensi Modal:** Modal detail dengan foto presensi & peta lokasi akurat (marker user + lokasi terdaftar)
 - [x] **Pengaturan Multi-Lokasi Terpusat:** Kelola semua lokasi absensi dari halaman Pengaturan Presensi
-- [ ] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas
+- [ ] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas (Format Excel)
+- [ ] **Export Excel/PDF:** Unduh rekap presensi untuk keperluan penggajian
+
+## 7.5 Fitur Lanjutan (Next Phase)
+- [ ] **Integrasi API WhatsApp:** Notifikasi absen & reminder otomatis via WA
 - [ ] **Laporan Keterlambatan:** Ranking keterlambatan & frekuensi per pegawai
 - [ ] **Anomali Deteksi:** Tandai pola absen mencurigakan (GPS jauh, jam aneh)
-- [ ] **Export Excel/PDF:** Unduh rekap presensi untuk keperluan penggajian
 
 ## 7.5 Integrasi Mesin Absensi Fisik
 
@@ -54,4 +57,4 @@
 
 ---
 
-_Modul: Presensi & Jadwal · Status: 🟡 Sedang Berjalan (Shift & Geofencing Selesai)_
+_Modul: Presensi & Jadwal · Status: 🟡 Sedang Berjalan (Fitur Inti: Shift, Geofencing, Riwayat, & Izin Selesai)_

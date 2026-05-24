@@ -49,7 +49,9 @@
 
 - [x] **Rekapitulasi Gaji Bulanan:** Total pengeluaran gaji per departemen/fakultas (Format Excel Spreadsheet dengan Header & Layout yang Terformat Rapi)
 - [ ] **Laporan Pajak PPh 21:** Generate laporan untuk pelaporan e-SPT
-- [ ] **Laporan BPJS:** Data iuran untuk disetor ke BPJS Kesehatan & Ketenagakerjaan
+- [ ] **Laporan BPJS:** 
+  - [ ] **BPJS Kesehatan:** Data iuran 1% (pegawai) & 4% (pemberi kerja) beserta ekspor format standar
+  - [ ] **BPJS Ketenagakerjaan:** Data iuran JHT, JKK, JKM, dan JP sesuai regulasi terbaru
 - [ ] **Bukti Potong 1721-A1:** Generate otomatis untuk seluruh pegawai
 - [ ] **Rekonsiliasi Bank:** Upload konfirmasi transfer dari bank, cocokkan dengan data
 - [ ] **Dashboard Tren Penggajian:** Grafik tren biaya SDM per kuartal/tahun
@@ -60,6 +62,12 @@
 - [ ] **Multi-Bank Support:** BRI, BNI, Mandiri, BTN, BSI, dll
 - [ ] **File Transfer Bank:** Generate file transfer massal format bank (BRI HOST-TO-HOST, dll)
 - [ ] **Verifikasi Rekening:** Validasi nomor rekening sebelum proses transfer
+
+---
+
+## 8.7 Fitur Tambahan (Next Phase)
+- [ ] **Integrasi API WhatsApp:** Kirim notifikasi slip gaji otomatis via WA
+- [ ] **Slip Gaji Terenkripsi:** PDF slip diproteksi password (misal: tanggal lahir pegawai)
 
 ---
 

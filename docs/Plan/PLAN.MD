@@ -15,8 +15,8 @@
 | `PLAN-04-ADMIN.md`      | Modul Administrasi                 | 🟡 Dalam Proses  |
 | `PLAN-05-PERSONAL.md`   | Modul Personal (Pegawai & Dosen)   | 🟡 Dalam Proses  |
 | `PLAN-06-AKADEMIK.md`   | Modul Akademik                     | 🔴 Belum Dimulai |
-| `PLAN-07-PRESENSI.md`   | Modul Presensi & Jadwal Lanjutan   | 🔴 Belum Dimulai |
-| `PLAN-08-PENGGAJIAN.md` | Modul Penggajian & Finansial       | 🔴 Belum Dimulai |
+| `PLAN-07-PRESENSI.md`   | Modul Presensi & Jadwal Lanjutan   | 🟡 Dalam Proses  |
+| `PLAN-08-PENGGAJIAN.md` | Modul Penggajian & Finansial       | 🟡 Dalam Proses  |
 | `PLAN-09-KINERJA.md`    | Modul Kinerja (SKP & Evaluasi)     | 🔴 Belum Dimulai |
 | `PLAN-10-REKRUTMEN.md`  | Modul Rekrutmen & Onboarding       | 🔴 Belum Dimulai |
 | `PLAN-11-PELATIHAN.md`  | Modul Pelatihan & Pengembangan SDM | 🔴 Belum Dimulai |
@@ -42,9 +42,8 @@ Q1 2026 ░░░░░░░░░░░░░░░░████ Keamanan La
 ## 🎯 Ringkasan Statistik
 
 - **Total Fitur Direncanakan:** ~180+ fitur
-- **Sudah Selesai:** ~98 fitur (54%)
-- **Dalam Proses:** ~3 fitur (2%)
-- **Belum Dimulai:** ~79 fitur (44%)
+- **Sudah Selesai & WIP:** ~131 fitur (73%)
+- **Belum Dimulai:** ~49 fitur (27%)
 
 ### 📊 Progress Modul Admin (PLAN-04)
 - ✅ Master Data Dasar: Agama, Bank, Pendidikan

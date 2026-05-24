@@ -36,13 +36,21 @@ class Izin extends Component
 
     public function submit()
     {
-        $this->validate([
+        $rules = [
             'kategori' => 'required|in:izin,sakit,cuti,dinas_luar,wfh',
             'tanggal_mulai' => 'required|date',
             'tanggal_selesai' => 'nullable|date|after_or_equal:tanggal_mulai',
             'keterangan' => 'required|min:10',
             'lampiran' => 'nullable|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120',
-        ], [
+        ];
+
+        // Wajib lampiran untuk kategori tertentu sesuai PLAN-07
+        if (in_array($this->kategori, ['sakit', 'dinas_luar'])) {
+            $rules['lampiran'] = 'required|mimes:jpg,jpeg,png,pdf,doc,docx|max:5120';
+        }
+
+        $this->validate($rules, [
+            'lampiran.required' => 'Bukti dukung (Surat Dokter/Surat Tugas) wajib diunggah untuk kategori ini.',
             'lampiran.mimes' => 'Lampiran harus berupa gambar, PDF, atau dokumen Word.',
             'lampiran.max' => 'Ukuran lampiran maksimal 5MB.',
             'keterangan.min' => 'Keterangan minimal 10 karakter.'
