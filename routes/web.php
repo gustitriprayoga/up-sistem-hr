@@ -62,6 +62,10 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/izin', \App\Livewire\Dashboard\Presensi\Izin::class)->name('presensi.izin');
     });
 
+    Route::prefix('payroll')->group(function() {
+        Route::get('/slip', \App\Livewire\Dashboard\Payroll\SlipMandiriComponent::class)->name('payroll.slip');
+    });
+
     // Admin Presensi (Admin & Pimpinan HR)
     Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin/presensi')->group(function() {
         Route::get('/monitoring', \App\Livewire\Dashboard\Presensi\Monitoring::class)->name('admin.presensi.monitoring');

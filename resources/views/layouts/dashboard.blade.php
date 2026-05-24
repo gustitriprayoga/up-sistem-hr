@@ -417,9 +417,9 @@
                     Pengajuan Cuti
                 </a>
 
-                <a href="{{ route('coming-soon') }}"
-                    class="flex items-center px-4 py-3 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-500" fill="none"
+                <a href="{{ route('payroll.slip') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('payroll.slip*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('payroll.slip*') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z">

@@ -87,7 +87,7 @@ class PayrollController extends Controller
         $payroll = \App\Models\Penggajian::with([
             'details.userDetail.user',
             'details.userDetail.unitKerja',
-            'details.items.komponenGaji',
+            'details.items.komponen',
             'pembuat',
             'penyetuju'
         ])->findOrFail($id);
@@ -98,10 +98,10 @@ class PayrollController extends Controller
         $allComponents = [];
         foreach ($details as $detail) {
             foreach ($detail->items as $item) {
-                if ($item->komponenGaji) {
-                    $allComponents[$item->komponenGaji->id] = [
-                        'nama' => $item->komponenGaji->nama,
-                        'tipe' => $item->komponenGaji->tipe, // pendapatan atau potongan
+                if ($item->komponen) {
+                    $allComponents[$item->komponen->id] = [
+                        'nama' => $item->komponen->nama,
+                        'tipe' => $item->komponen->tipe, // pendapatan atau potongan
                     ];
                 }
             }

@@ -30,8 +30,10 @@
 app/Services/PayrollService.php
 app/Livewire/Dashboard/Payroll/KonfigurasiGajiComponent.php
 app/Livewire/Dashboard/Payroll/PayrollProcessComponent.php
+app/Livewire/Dashboard/Payroll/SlipMandiriComponent.php
 resources/views/livewire/dashboard/payroll/konfigurasi-gaji.blade.php
 resources/views/livewire/dashboard/payroll/payroll-process.blade.php
+resources/views/livewire/dashboard/payroll/slip-mandiri.blade.php
 database/seeders/KomponenGajiSeeder.php
 app/Http/Controllers/PayrollController.php
 resources/views/pdf/slip-gaji.blade.php
@@ -41,7 +43,8 @@ app/Helpers/Terbilang.php
 ### Dimodifikasi
 ```
 app/Models/UserDetail.php (relasi konfigurasiGaji)
-routes/web.php (payroll routes, stream & download, export excel)
+app/Models/ItemPenggajian.php (relasi komponenGaji alias)
+routes/web.php (payroll routes, stream & download, export excel, portal slip)
 resources/views/layouts/dashboard.blade.php (sidebar menu)
 Docs/Plan/PLAN-08-PENGGAJIAN.md (progress update)
 resources/views/livewire/dashboard/payroll/payroll-detail.blade.php (modal preview, tombol export excel)
@@ -60,13 +63,11 @@ app/Models/DetailPenggajian.php (fillable pdf_path)
 | 8.1 Struktur Komponen Gaji | **100%** | ✅ **LENGKAP** |
 | 8.2 Potongan & Kewajiban | **90%** | 🟡 **SEDANG JALAN** |
 | 8.3 Proses Penggajian (Engine) | **80%** | 🟡 **SEDANG JALAN** |
-| 8.4 Slip Gaji Digital | **40%** | 🟡 **SEDANG JALAN** |
-| 8.5 Laporan Keuangan Penggajian| **30%** | 🟡 **SEDANG JALAN** |
+| 8.4 Slip Gaji Digital | **80%** | 🟡 **SEDANG JALAN** |
+| 8.5 Laporan Keuangan Penggajian| **60%** | 🟡 **SEDANG JALAN** |
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~129 fitur (**72%**)
-- **Dalam Proses:** ~2 fitur (1%)
 - **Belum Dimulai:** ~49 fitur (27%)
 
 ---

@@ -39,10 +39,10 @@
 ## 8.4 Slip Gaji Digital
 
 - [x] **Generate Slip PDF:** Slip gaji per pegawai dengan template berlogo universitas (Fullscreen Interactive Preview Modal)
-- [ ] **Portal Slip Mandiri:** Pegawai akses & download slip sendiri kapan saja
+- [x] **Portal Slip Mandiri:** Pegawai akses & download slip sendiri kapan saja (Akses Mandiri/Self-Service untuk Pegawai)
 - [ ] **Kirim Slip via Email:** Distribusi otomatis ke email pegawai saat payroll dikunci
 - [ ] **Kirim Slip via WhatsApp:** Integrasi WhatsApp Business API
-- [ ] **Riwayat Slip 5 Tahun:** Akses arsip slip gaji hingga 5 tahun ke belakang
+- [x] **Riwayat Slip 5 Tahun:** Akses arsip slip gaji hingga 5 tahun ke belakang (Filter Tahun Terintegrasi di Portal Mandiri)
 - [ ] **Tanda Tangan Digital:** Slip gaji dengan e-signature pejabat berwenang
 
 ## 8.5 Laporan Keuangan Penggajian
@@ -63,4 +63,4 @@
 
 ---
 
-_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine Dasar, Integrasi Denda Presensi, Preview Slip PDF, dan Ekspor Rekapitulasi Excel Selesai)_
+_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine Dasar, Integrasi Denda Presensi, Preview Slip PDF, Ekspor Excel, dan Portal Slip Mandiri Selesai)_
