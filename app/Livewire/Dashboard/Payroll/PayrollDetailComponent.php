@@ -90,4 +90,19 @@ class PayrollDetailComponent extends Component
             'icon' => 'success'
         ]);
     }
+
+    public function exportBpjsKesehatan()
+    {
+        return redirect()->route('admin.payroll.export-bpjs-kesehatan', ['penggajian_id' => $this->payrollId]);
+    }
+
+    public function exportBpjsKetenagakerjaan()
+    {
+        return redirect()->route('admin.payroll.export-bpjs-ketenagakerjaan', ['penggajian_id' => $this->payrollId]);
+    }
+
+    public function exportPph21()
+    {
+        return redirect()->route('admin.payroll.export-pph21', ['penggajian_id' => $this->payrollId]);
+    }
 }

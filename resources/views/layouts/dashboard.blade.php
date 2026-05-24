@@ -104,6 +104,22 @@
                     Approval Izin/Cuti
                 </a>
 
+                <a href="{{ route('admin.presensi.rekap-unit') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.rekap-unit*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.rekap-unit*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                    </svg>
+                    Rekap Per Unit
+                </a>
+
+                <a href="{{ route('admin.presensi.laporan-keterlambatan') }}"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.laporan-keterlambatan*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.laporan-keterlambatan*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                    Laporan Keterlambatan
+                </a>
+
                 @role('admin')
                 <a href="{{ route('admin.presensi.jadwal') }}"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.jadwal') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">

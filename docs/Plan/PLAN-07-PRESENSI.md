@@ -41,8 +41,9 @@
 - [x] **Rekap Harian Admin:** Dashboard real-time siapa yang hadir/tidak hari ini
 - [x] **Detail Presensi Modal:** Modal detail dengan foto presensi & peta lokasi akurat (marker user + lokasi terdaftar)
 - [x] **Pengaturan Multi-Lokasi Terpusat:** Kelola semua lokasi absensi dari halaman Pengaturan Presensi
-- [ ] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas (Format Excel)
-- [ ] **Export Excel/PDF:** Unduh rekap presensi untuk keperluan penggajian
+- [x] **Rekap Bulanan Per Unit:** Laporan presensi per departemen/fakultas (Format CSV dengan statistik lengkap)
+- [x] **Export Excel/PDF:** Unduh rekap presensi untuk keperluan penggajian (Format CSV, bisa dibuka di Excel)
+- [x] **Laporan Keterlambatan:** Ranking keterlambatan & frekuensi per pegawai dengan export CSV
 
 ## 7.5 Fitur Lanjutan (Next Phase)
 - [ ] **Integrasi API WhatsApp:** Notifikasi absen & reminder otomatis via WA

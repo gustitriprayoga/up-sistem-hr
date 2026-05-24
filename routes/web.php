@@ -70,6 +70,13 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin/presensi')->group(function() {
         Route::get('/monitoring', \App\Livewire\Dashboard\Presensi\Monitoring::class)->name('admin.presensi.monitoring');
         Route::get('/approval', \App\Livewire\Dashboard\Presensi\Approval::class)->name('admin.presensi.approval');
+        Route::get('/rekap-unit', \App\Livewire\Dashboard\Presensi\RekapPerUnit::class)->name('admin.presensi.rekap-unit');
+        Route::get('/laporan-keterlambatan', \App\Livewire\Dashboard\Presensi\LaporanKeterlambatan::class)->name('admin.presensi.laporan-keterlambatan');
+        
+        // Export Routes
+        Route::get('/export/csv', [\App\Http\Controllers\PresensiExportController::class, 'exportCsv'])->name('admin.presensi.export.csv');
+        Route::get('/export/per-unit', [\App\Http\Controllers\PresensiExportController::class, 'exportPerUnit'])->name('admin.presensi.export.per-unit');
+        Route::get('/export/laporan', [\App\Http\Controllers\PresensiExportController::class, 'exportLaporan'])->name('admin.presensi.export.laporan');
         
         // Pengaturan Jadwal (Admin Only)
         Route::middleware(['role:admin'])->group(function() {
@@ -87,6 +94,11 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/download-slip/{id}', [\App\Http\Controllers\PayrollController::class, 'downloadSlip'])->name('admin.payroll.download-slip');
         Route::get('/stream-slip/{id}', [\App\Http\Controllers\PayrollController::class, 'streamSlip'])->name('admin.payroll.stream-slip');
         Route::get('/export-excel/{id}', [\App\Http\Controllers\PayrollController::class, 'exportExcel'])->name('admin.payroll.export-excel');
+        
+        // Export Reports
+        Route::get('/export-bpjs-kesehatan', [\App\Http\Controllers\PayrollReportController::class, 'exportBpjsKesehatan'])->name('admin.payroll.export-bpjs-kesehatan');
+        Route::get('/export-bpjs-ketenagakerjaan', [\App\Http\Controllers\PayrollReportController::class, 'exportBpjsKetenagakerjaan'])->name('admin.payroll.export-bpjs-ketenagakerjaan');
+        Route::get('/export-pph21', [\App\Http\Controllers\PayrollReportController::class, 'exportPph21'])->name('admin.payroll.export-pph21');
     });
 
     Route::post('/logout', function(Request $request) {

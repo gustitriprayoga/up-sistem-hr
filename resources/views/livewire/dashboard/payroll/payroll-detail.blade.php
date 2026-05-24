@@ -18,7 +18,7 @@
                 <p class="text-slate-500 text-sm mt-1">Periode: <span class="font-bold text-indigo-600">{{ $listBulan[sprintf('%02d', $payroll->bulan)] }} {{ $payroll->tahun }}</span></p>
             </div>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex flex-wrap items-center gap-3">
             @if($payroll->status === 'draft')
                 <button wire:click="finalize" wire:confirm="Yakin ingin memfinalisasi payroll ini? Data tidak dapat diubah lagi."
                     class="px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-emerald-600/20 transition-all flex items-center gap-2">
@@ -26,11 +26,75 @@
                     Finalisasi & Kunci
                 </button>
             @endif
-            <a href="{{ route('admin.payroll.export-excel', $payroll->id) }}"
-                class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                Export Excel
-            </a>
+            
+            <!-- Export Dropdown -->
+            <div x-data="{ open: false }" class="relative">
+                <button @click="open = !open" @click.away="open = false"
+                    class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-2xl font-black uppercase tracking-widest text-xs shadow-lg shadow-indigo-600/20 transition-all flex items-center gap-2">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    Export Laporan
+                    <svg class="w-3 h-3" :class="open ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+                </button>
+                
+                <div x-show="open" 
+                     x-transition:enter="transition ease-out duration-100"
+                     x-transition:enter-start="transform opacity-0 scale-95"
+                     x-transition:enter-end="transform opacity-100 scale-100"
+                     x-transition:leave="transition ease-in duration-75"
+                     x-transition:leave-start="transform opacity-100 scale-100"
+                     x-transition:leave-end="transform opacity-0 scale-95"
+                     class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50"
+                     style="display: none;">
+                    
+                    <div class="px-4 py-2 border-b border-slate-100">
+                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Pilih Jenis Laporan</p>
+                    </div>
+                    
+                    <a href="{{ route('admin.payroll.export-excel', $payroll->id) }}"
+                       class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <p class="text-sm font-bold text-slate-800">Rekap Gaji</p>
+                            <p class="text-xs text-slate-500">Excel - Semua pegawai</p>
+                        </div>
+                    </a>
+                    
+                    <button wire:click="exportBpjsKesehatan"
+                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 text-left">
+                            <p class="text-sm font-bold text-slate-800">BPJS Kesehatan</p>
+                            <p class="text-xs text-slate-500">CSV - Iuran 1% + 4%</p>
+                        </div>
+                    </button>
+                    
+                    <button wire:click="exportBpjsKetenagakerjaan"
+                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 text-left">
+                            <p class="text-sm font-bold text-slate-800">BPJS Ketenagakerjaan</p>
+                            <p class="text-xs text-slate-500">CSV - JHT, JKK, JKM, JP</p>
+                        </div>
+                    </button>
+                    
+                    <button wire:click="exportPph21"
+                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 text-left">
+                            <p class="text-sm font-bold text-slate-800">Laporan PPh 21</p>
+                            <p class="text-xs text-slate-500">CSV - Pajak penghasilan</p>
+                        </div>
+                    </button>
+                </div>
+            </div>
         </div>
     </div>
 

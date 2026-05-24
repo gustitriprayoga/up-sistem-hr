@@ -52,6 +52,12 @@ class Monitoring extends Component
         }
     }
 
+    public function exportCsv()
+    {
+        $bulan = Carbon::parse($this->date)->format('Y-m');
+        return redirect()->route('admin.presensi.export.csv', ['bulan' => $bulan]);
+    }
+
     #[Layout('layouts.dashboard')]
     public function render()
     {

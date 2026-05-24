@@ -48,10 +48,9 @@
 ## 8.5 Laporan Keuangan Penggajian
 
 - [x] **Rekapitulasi Gaji Bulanan:** Total pengeluaran gaji per departemen/fakultas (Format Excel Spreadsheet dengan Header & Layout yang Terformat Rapi)
-- [ ] **Laporan Pajak PPh 21:** Generate laporan untuk pelaporan e-SPT
-- [ ] **Laporan BPJS:** 
-  - [ ] **BPJS Kesehatan:** Data iuran 1% (pegawai) & 4% (pemberi kerja) beserta ekspor format standar
-  - [ ] **BPJS Ketenagakerjaan:** Data iuran JHT, JKK, JKM, dan JP sesuai regulasi terbaru
+- [x] **Laporan BPJS Kesehatan:** Data iuran 1% (pegawai) & 4% (pemberi kerja) beserta ekspor format CSV
+- [x] **Laporan BPJS Ketenagakerjaan:** Data iuran JHT, JKK, JKM, dan JP sesuai regulasi terbaru dengan ekspor CSV
+- [x] **Laporan Pajak PPh 21:** Generate laporan untuk pelaporan e-SPT (Format CSV)
 - [ ] **Bukti Potong 1721-A1:** Generate otomatis untuk seluruh pegawai
 - [ ] **Rekonsiliasi Bank:** Upload konfirmasi transfer dari bank, cocokkan dengan data
 - [ ] **Dashboard Tren Penggajian:** Grafik tren biaya SDM per kuartal/tahun

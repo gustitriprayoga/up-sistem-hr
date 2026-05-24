@@ -3,9 +3,9 @@
 namespace App\Http\Controllers;
 
 use App\Models\DetailPenggajian;
-use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use PDF;
 
 class PayrollController extends Controller
 {
