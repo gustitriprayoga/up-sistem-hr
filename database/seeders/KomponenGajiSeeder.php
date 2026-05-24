@@ -94,10 +94,20 @@ class KomponenGajiSeeder extends Seeder
                 'kena_bpjs' => false,
                 'urutan' => 99,
             ],
+            [
+                'kode' => 'POT_LATE',
+                'nama' => 'Potongan Keterlambatan',
+                'jenis' => 'potongan',
+                'tipe' => 'variabel',
+                'nilai_default' => 0,
+                'kena_pajak' => false,
+                'kena_bpjs' => false,
+                'urutan' => 40,
+            ],
         ];
 
         foreach ($komponen as $item) {
-            KomponenGaji::create($item);
+            KomponenGaji::updateOrCreate(['kode' => $item['kode']], $item);
         }
     }
 }

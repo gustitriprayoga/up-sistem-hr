@@ -2,6 +2,13 @@
 <div class="p-6 animate-fade-in-up">
     <!-- Header -->
     <div class="mb-8 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        @if(session('info'))
+            <div class="fixed top-24 right-8 z-50 animate-bounce">
+                <div class="bg-indigo-600 text-white px-6 py-3 rounded-2xl shadow-2xl font-bold text-sm flex items-center gap-3">
+                    {{ session('info') }}
+                </div>
+            </div>
+        @endif
         <div class="flex items-center gap-4">
             <a href="{{ route('admin.payroll.proses') }}" class="p-3 rounded-2xl bg-white border border-slate-100 text-slate-400 hover:text-indigo-600 transition-all shadow-sm">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"/></svg>
@@ -112,8 +119,9 @@
                                 </div>
                             </td>
                             <td class="px-8 py-4 text-right">
-                                <button class="p-2 rounded-xl bg-slate-100 hover:bg-indigo-600 text-slate-400 hover:text-white transition-all shadow-sm group/btn" title="Lihat Slip">
-                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z"/></svg>
+                                <button wire:click="openPreview('{{ $detail->id }}')"
+                                   class="inline-flex p-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-all shadow-sm group/btn border border-indigo-100" title="Pratinjau Slip Gaji">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
                                 </button>
                             </td>
                         </tr>
@@ -132,4 +140,51 @@
             </div>
         @endif
     </div>
+
+    <!-- Fullscreen Document Viewer / Preview Slip Gaji -->
+    @if($showPreviewModal && $selectedDetailId)
+        @php
+            $previewUrl = route('admin.payroll.stream-slip', $selectedDetailId);
+            $downloadUrl = route('admin.payroll.download-slip', $selectedDetailId);
+            $selectedDetail = \App\Models\DetailPenggajian::find($selectedDetailId);
+        @endphp
+        <template x-teleport="body">
+        <div class="fixed inset-0 z-[100] bg-slate-900 flex flex-col" wire:keydown.escape="closePreview">
+            <!-- Top Bar -->
+            <div class="flex items-center justify-between p-4 sm:px-6 bg-slate-900/80 border-b border-white/10 flex-shrink-0">
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="w-10 h-10 rounded-xl bg-white/10 backdrop-blur-md flex items-center justify-center text-white flex-shrink-0">
+                        <svg class="w-5 h-5 text-indigo-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-sm sm:text-base font-black text-white truncate">Slip_Gaji_{{ Str::slug($selectedDetail->userDetail->nama_lengkap ?? 'Pegawai') }}.pdf</p>
+                        <p class="text-[10px] font-bold text-white/50 uppercase tracking-widest">Format PDF · Pratinjau Slip Gaji Karyawan</p>
+                    </div>
+                </div>
+                <button wire:click="closePreview" class="flex-shrink-0 p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                </button>
+            </div>
+
+            <!-- Document Area -->
+            <div class="flex-1 overflow-auto flex items-center justify-center p-2 sm:p-6 bg-slate-800">
+                <iframe src="{{ $previewUrl }}" class="w-full h-full bg-white rounded-2xl shadow-2xl" frameborder="0"></iframe>
+            </div>
+
+            <!-- Bottom Action Bar -->
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 p-4 sm:px-6 bg-slate-900/80 border-t border-white/10 flex-shrink-0">
+                <p class="text-[10px] font-bold text-white/50 uppercase tracking-widest hidden sm:block">Tekan ESC untuk menutup halaman pratinjau</p>
+                <div class="flex items-center gap-2">
+                    <button wire:click="closePreview" class="flex-1 sm:flex-none px-6 py-3 bg-white/10 hover:bg-white/20 text-white rounded-xl font-bold text-sm transition-all">
+                        Tutup
+                    </button>
+                    <a href="{{ $downloadUrl }}" target="_blank" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-6 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-emerald-600/30">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                        Download PDF
+                    </a>
+                </div>
+            </div>
+        </div>
+        </template>
+    @endif
 </div>

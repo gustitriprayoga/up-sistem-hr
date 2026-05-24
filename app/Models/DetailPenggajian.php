@@ -27,6 +27,7 @@ class DetailPenggajian extends Model
         'sudah_ditransfer',
         'no_rekening_tujuan',
         'bank_tujuan',
+        'pdf_path',
     ];
 
     protected $casts = [

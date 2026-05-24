@@ -14,58 +14,49 @@ class StatusKepegawaianSeeder extends Seeder
     public function run(): void
     {
         $statuses = [
-            
             [
-                'id' => Str::uuid()->toString(),
                 'kode' => 'TTY',
                 'nama' => 'Tenaga Tetap Yayasan',
                 'deskripsi' => 'Pegawai tetap yang diangkat oleh Yayasan Universitas Pahlawan.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
-                'id' => Str::uuid()->toString(),
                 'kode' => 'TKT',
                 'nama' => 'Tenaga Kontrak',
                 'deskripsi' => 'Pegawai kontrak dengan perjanjian kerja waktu tertentu.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
-                'id' => Str::uuid()->toString(),
                 'kode' => 'HNR',
                 'nama' => 'Tenaga Honor',
                 'deskripsi' => 'Pegawai honorarium yang dibayar berdasarkan kehadiran atau pekerjaan.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
-                'id' => Str::uuid()->toString(),
                 'kode' => 'CPNS',
                 'nama' => 'Calon Pegawai Negeri Sipil',
                 'deskripsi' => 'Pegawai yang sedang dalam masa percobaan sebagai CPNS.',
-                'created_at' => now(),
-                'updated_at' => now(),
             ],
             [
-                'id' => Str::uuid()->toString(),
-                'kode' => 'DPK',
-                'nama' => 'Dosen Tidak Tetap',
-                'deskripsi' => 'Dosen luar biasa atau dosen tamu yang tidak memiliki status tetap.',
-                'created_at' => now(),
-                'updated_at' => now(),
+                'kode' => 'PNS',
+                'nama' => 'Pegawai Negeri Sipil (DPK)',
+                'deskripsi' => 'Pegawai Negeri Sipil yang dipekerjakan di lingkungan universitas.',
             ],
             [
-                'id' => Str::uuid()->toString(),
                 'kode' => 'DTT',
                 'nama' => 'Dosen Tetap',
                 'deskripsi' => 'Dosen dengan status tetap di universitas.',
-                'created_at' => now(),
-                'updated_at' => now(),
+            ],
+            [
+                'kode' => 'DLB',
+                'nama' => 'Dosen Luar Biasa',
+                'deskripsi' => 'Dosen tamu atau luar biasa yang tidak memiliki status tetap.',
             ],
         ];
 
-        DB::table('status_kepegawaian')->insert($statuses);
+        foreach ($statuses as $status) {
+            \App\Models\StatusKepegawaian::updateOrCreate(
+                ['kode' => $status['kode']],
+                ['nama' => $status['nama'], 'deskripsi' => $status['deskripsi']]
+            );
+        }
 
         $this->command->info('Status Kepegawaian seeded successfully!');
     }

@@ -7,6 +7,8 @@ use App\Models\DetailPenggajian;
 use App\Models\ItemPenggajian;
 use App\Models\UserDetail;
 use App\Models\KonfigurasiGajiPegawai;
+use App\Models\Pengaturan;
+use App\Models\RekapitulasiPresensi;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
@@ -106,6 +108,35 @@ class PayrollService
                 }
             }
         }
+
+        // --- Logika Potongan Presensi (Otomatis) ---
+        $rekap = RekapitulasiPresensi::where('user_detail_id', $pegawai->id)
+            ->where('bulan', $penggajian->bulan)
+            ->where('tahun', $penggajian->tahun)
+            ->first();
+
+        if ($rekap && $rekap->total_menit_terlambat > 0) {
+            $dendaPerMenit = (float) Pengaturan::getValue('late_fee_per_minute', 0);
+            $totalDenda = $rekap->total_menit_terlambat * $dendaPerMenit;
+
+            if ($totalDenda > 0) {
+                // Cari komponen POT_LATE
+                $komponenLate = \App\Models\KomponenGaji::where('kode', 'POT_LATE')->first();
+                
+                if ($komponenLate) {
+                    ItemPenggajian::create([
+                        'detail_penggajian_id' => $detail->id,
+                        'komponen_gaji_id' => $komponenLate->id,
+                        'nama_komponen' => $komponenLate->nama . ' (' . $rekap->total_menit_terlambat . ' menit)',
+                        'jenis' => $komponenLate->jenis,
+                        'nilai' => $totalDenda,
+                    ]);
+
+                    $totalPotongan += $totalDenda;
+                }
+            }
+        }
+        // --- End Logika Potongan Presensi ---
 
         // Update detail totals
         $detail->update([

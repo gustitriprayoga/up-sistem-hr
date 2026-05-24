@@ -35,18 +35,6 @@ class MasterDataSeeder extends Seeder
             Bank::firstOrCreate(['kode' => $bank['kode']], ['nama' => $bank['nama']]);
         }
 
-        // Status Kepegawaian
-        $statuses = [
-            ['kode' => 'PNS', 'nama' => 'Pegawai Negeri Sipil (PNS DPK)'],
-            ['kode' => 'PTY', 'nama' => 'Pegawai Tetap Yayasan'],
-            ['kode' => 'PTT', 'nama' => 'Pegawai Tidak Tetap'],
-            ['kode' => 'KONTRAK', 'nama' => 'Pegawai Kontrak'],
-            ['kode' => 'HONORER', 'nama' => 'Pegawai Honorer'],
-        ];
-        foreach ($statuses as $status) {
-            StatusKepegawaian::firstOrCreate(['kode' => $status['kode']], ['nama' => $status['nama']]);
-        }
-
         // Jabatan
         $jabatans = [
             ['kode' => 'REKTOR', 'nama' => 'Rektor', 'jenis' => 'struktural'],

@@ -22,6 +22,8 @@ class DatabaseSeeder extends Seeder
             PengaturanSeeder::class,
             StatusKepegawaianSeeder::class,
             UnitKerjaSeeder::class,
+            PegawaiDummySeeder::class,
+            PayrollDummySeeder::class,
         ]);
 
         $this->command->info('Memulai Sinkronisasi Data Master dari API...');

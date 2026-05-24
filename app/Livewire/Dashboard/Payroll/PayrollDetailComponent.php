@@ -18,9 +18,25 @@ class PayrollDetailComponent extends Component
     public $payrollId;
     public $search = '';
     
+    // Preview Modal
+    public $showPreviewModal = false;
+    public $selectedDetailId = null;
+    
     public function mount($id)
     {
         $this->payrollId = $id;
+    }
+
+    public function openPreview($id)
+    {
+        $this->selectedDetailId = $id;
+        $this->showPreviewModal = true;
+    }
+
+    public function closePreview()
+    {
+        $this->showPreviewModal = false;
+        $this->selectedDetailId = null;
     }
 
     #[Layout('layouts.dashboard')]

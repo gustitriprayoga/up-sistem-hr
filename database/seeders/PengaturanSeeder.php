@@ -18,6 +18,7 @@ class PengaturanSeeder extends Seeder
             ['key' => 'campus_longitude', 'value' => '101.025305', 'grup' => 'presensi'],
             ['key' => 'campus_radius', 'value' => '200', 'grup' => 'presensi'], // Radius 200m untuk toleransi GPS error
             ['key' => 'grace_period', 'value' => '15', 'grup' => 'presensi'],
+            ['key' => 'late_fee_per_minute', 'value' => '1000', 'grup' => 'payroll'],
         ];
 
         foreach ($settings as $setting) {
