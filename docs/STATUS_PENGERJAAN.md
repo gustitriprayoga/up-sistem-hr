@@ -19,6 +19,7 @@
 | 5 | Integrasi Navigasi Payroll | ✅ Selesai | Penambahan rute dan menu sidebar untuk Komponen, Konfigurasi, dan Proses Gaji |
 | 6 | Detail & Slip Gaji | ✅ Selesai | Halaman detail per periode dan preview data slip gaji via Fullscreen Modal |
 | 7 | Integrasi Potongan Presensi | ✅ Selesai | Otomasi pemotongan denda keterlambatan presensi (POT_LATE) dari data rekap presensi |
+| 8 | Ekspor Rekap Gaji Excel | ✅ Selesai | Ekspor rekapitulasi penggajian bulanan lengkap beserta seluruh rincian komponen ke format spreadsheet Excel |
 
 ---
 
@@ -40,10 +41,10 @@ app/Helpers/Terbilang.php
 ### Dimodifikasi
 ```
 app/Models/UserDetail.php (relasi konfigurasiGaji)
-routes/web.php (payroll routes, stream & download)
+routes/web.php (payroll routes, stream & download, export excel)
 resources/views/layouts/dashboard.blade.php (sidebar menu)
 Docs/Plan/PLAN-08-PENGGAJIAN.md (progress update)
-resources/views/livewire/dashboard/payroll/payroll-detail.blade.php (modal preview)
+resources/views/livewire/dashboard/payroll/payroll-detail.blade.php (modal preview, tombol export excel)
 database/seeders/PengaturanSeeder.php (denda keterlambatan)
 app/Models/DetailPenggajian.php (fillable pdf_path)
 ```
@@ -60,11 +61,12 @@ app/Models/DetailPenggajian.php (fillable pdf_path)
 | 8.2 Potongan & Kewajiban | **90%** | 🟡 **SEDANG JALAN** |
 | 8.3 Proses Penggajian (Engine) | **80%** | 🟡 **SEDANG JALAN** |
 | 8.4 Slip Gaji Digital | **40%** | 🟡 **SEDANG JALAN** |
+| 8.5 Laporan Keuangan Penggajian| **30%** | 🟡 **SEDANG JALAN** |
 
 ### Statistik Global
 - **Total Fitur:** ~180+
-- **Selesai:** ~128 fitur (**71%**)
-- **Dalam Proses:** ~3 fitur (2%)
+- **Selesai:** ~129 fitur (**72%**)
+- **Dalam Proses:** ~2 fitur (1%)
 - **Belum Dimulai:** ~49 fitur (27%)
 
 ---
@@ -72,8 +74,8 @@ app/Models/DetailPenggajian.php (fillable pdf_path)
 ## 🚀 Next Steps (Prioritas)
 
 ### 1. Laporan & Integrasi
-- Laporan Bulanan (Excel) menggunakan Maatwebsite\Excel
 - Portal slip gaji mandiri untuk diakses oleh setiap pegawai (View Detail)
+- Laporan iuran BPJS Bulanan (Kesehatan & Ketenagakerjaan)
 
 ---
 

@@ -47,7 +47,7 @@
 
 ## 8.5 Laporan Keuangan Penggajian
 
-- [ ] **Rekapitulasi Gaji Bulanan:** Total pengeluaran gaji per departemen/fakultas
+- [x] **Rekapitulasi Gaji Bulanan:** Total pengeluaran gaji per departemen/fakultas (Format Excel Spreadsheet dengan Header & Layout yang Terformat Rapi)
 - [ ] **Laporan Pajak PPh 21:** Generate laporan untuk pelaporan e-SPT
 - [ ] **Laporan BPJS:** Data iuran untuk disetor ke BPJS Kesehatan & Ketenagakerjaan
 - [ ] **Bukti Potong 1721-A1:** Generate otomatis untuk seluruh pegawai
@@ -63,4 +63,4 @@
 
 ---
 
-_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine Dasar, Integrasi Denda Presensi, dan Preview Slip PDF Selesai)_
+_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine Dasar, Integrasi Denda Presensi, Preview Slip PDF, dan Ekspor Rekapitulasi Excel Selesai)_

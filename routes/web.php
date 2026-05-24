@@ -82,6 +82,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/proses/{id}', \App\Livewire\Dashboard\Payroll\PayrollDetailComponent::class)->name('admin.payroll.detail');
         Route::get('/download-slip/{id}', [\App\Http\Controllers\PayrollController::class, 'downloadSlip'])->name('admin.payroll.download-slip');
         Route::get('/stream-slip/{id}', [\App\Http\Controllers\PayrollController::class, 'streamSlip'])->name('admin.payroll.stream-slip');
+        Route::get('/export-excel/{id}', [\App\Http\Controllers\PayrollController::class, 'exportExcel'])->name('admin.payroll.export-excel');
     });
 
     Route::post('/logout', function(Request $request) {
