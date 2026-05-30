@@ -93,6 +93,32 @@
                             <p class="text-xs text-slate-500">CSV - Pajak penghasilan</p>
                         </div>
                     </button>
+                    
+                    <button wire:click="exportBankTransfer"
+                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
+                        <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
+                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                        </div>
+                        <div class="flex-1 min-w-0 text-left">
+                            <p class="text-sm font-bold text-slate-800">Transfer Bank</p>
+                            <p class="text-xs text-slate-500">CSV - File transfer massal</p>
+                        </div>
+                    </button>
+
+                    @if(in_array($payroll->status, ['disetujui', 'dibayar']))
+                    <div class="mt-2 pt-2 border-t border-slate-100">
+                        <button wire:click="sendAllSlipEmail" wire:confirm="Kirim slip gaji ke SEMUA pegawai via email?"
+                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-indigo-50 transition-colors">
+                            <div class="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                                <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                            </div>
+                            <div class="flex-1 min-w-0 text-left">
+                                <p class="text-sm font-black text-indigo-600">Kirim Semua Slip</p>
+                                <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Via Email Pegawai</p>
+                            </div>
+                        </button>
+                    </div>
+                    @endif
                 </div>
             </div>
         </div>
@@ -183,7 +209,13 @@
                                     <span class="text-xs font-black text-slate-800 italic">Rp {{ number_format($detail->gaji_bersih, 0, ',', '.') }}</span>
                                 </div>
                             </td>
-                            <td class="px-8 py-4 text-right">
+                            <td class="px-8 py-4 text-right flex items-center justify-end gap-2">
+                                @if(in_array($payroll->status, ['disetujui', 'dibayar']))
+                                    <button wire:click="sendSlipEmail('{{ $detail->id }}')"
+                                       class="inline-flex p-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-all shadow-sm group/btn border border-indigo-100" title="Kirim Slip via Email">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+                                    </button>
+                                @endif
                                 <button wire:click="openPreview('{{ $detail->id }}')"
                                    class="inline-flex p-2 rounded-xl bg-indigo-50 hover:bg-indigo-600 text-indigo-600 hover:text-white transition-all shadow-sm group/btn border border-indigo-100" title="Pratinjau Slip Gaji">
                                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>

@@ -105,4 +105,60 @@ class PayrollDetailComponent extends Component
     {
         return redirect()->route('admin.payroll.export-pph21', ['penggajian_id' => $this->payrollId]);
     }
+
+    public function exportBankTransfer()
+    {
+        return redirect()->route('admin.payroll.export-bank-transfer', ['penggajian_id' => $this->payrollId]);
+    }
+
+    /**
+     * Kirim slip gaji via email ke SATU pegawai.
+     */
+    public function sendSlipEmail($detailId)
+    {
+        $detail = DetailPenggajian::with('userDetail.user')->find($detailId);
+        $email = $detail?->userDetail?->user?->email;
+
+        if (!$email) {
+            $this->dispatch('swal', [
+                'title' => 'Gagal!',
+                'text' => 'Pegawai ini tidak memiliki alamat email.',
+                'icon' => 'error'
+            ]);
+            return;
+        }
+
+        \App\Jobs\SendSlipGajiEmailJob::dispatch($this->payrollId, $detailId);
+
+        $this->dispatch('swal', [
+            'title' => 'Dikirim!',
+            'text' => "Slip gaji sedang dikirim ke {$email}",
+            'icon' => 'success'
+        ]);
+    }
+
+    /**
+     * Kirim slip gaji via email ke SEMUA pegawai di periode ini.
+     */
+    public function sendAllSlipEmail()
+    {
+        $payroll = \App\Models\Penggajian::findOrFail($this->payrollId);
+
+        if (!in_array($payroll->status, ['disetujui', 'dibayar'])) {
+            $this->dispatch('swal', [
+                'title' => 'Gagal!',
+                'text' => 'Slip hanya bisa dikirim untuk payroll yang sudah difinalisasi.',
+                'icon' => 'error'
+            ]);
+            return;
+        }
+
+        \App\Jobs\SendSlipGajiEmailJob::dispatch($this->payrollId);
+
+        $this->dispatch('swal', [
+            'title' => 'Proses Dimulai!',
+            'text' => 'Slip gaji sedang dikirim ke semua pegawai via email. Proses berjalan di background.',
+            'icon' => 'success'
+        ]);
+    }
 }

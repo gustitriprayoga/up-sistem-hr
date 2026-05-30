@@ -313,4 +313,18 @@ class PayrollReportController extends Controller
 
         return Response::stream($callback, 200, $headers);
     }
+
+    /**
+     * Export Bank Transfer File (CSV)
+     */
+    public function exportBankTransfer(Request $request, \App\Services\Payroll\BankTransferService $bankTransferService)
+    {
+        $penggajianId = $request->input('penggajian_id');
+        
+        if (!$penggajianId) {
+            abort(404, 'Penggajian ID is required');
+        }
+
+        return $bankTransferService->generateCsv($penggajianId);
+    }
 }

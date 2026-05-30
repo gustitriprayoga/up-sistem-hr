@@ -84,9 +84,28 @@ class KonfigurasiGajiComponent extends Component
 
     public function configure($userId)
     {
-        $this->selectedUser = UserDetail::with('konfigurasiGaji.komponenGaji')->findOrFail($userId);
+        $this->selectedUser = UserDetail::with(['konfigurasiGaji.komponenGaji', 'golongan'])->findOrFail($userId);
         $this->loadKonfigurasi();
         $this->showModal = true;
+    }
+
+    public function updatedNewKomponenId($value)
+    {
+        if (!$value) {
+            $this->newNilai = 0;
+            return;
+        }
+
+        $komponen = KomponenGaji::find($value);
+        
+        // Logika Auto-fill untuk Gaji Pokok (GAPOK)
+        if ($komponen && $komponen->kode === 'GAPOK') {
+            if ($this->selectedUser && $this->selectedUser->golongan) {
+                $this->newNilai = $this->selectedUser->golongan->gaji_pokok_min ?? 0;
+            }
+        } else {
+            $this->newNilai = $komponen->nilai_default ?? 0;
+        }
     }
 
     public function loadKonfigurasi()

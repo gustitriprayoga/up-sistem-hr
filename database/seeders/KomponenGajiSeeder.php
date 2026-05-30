@@ -104,6 +104,37 @@ class KomponenGajiSeeder extends Seeder
                 'kena_bpjs' => false,
                 'urutan' => 40,
             ],
+            // Komponen Auto-Calculate dari Presensi
+            [
+                'kode' => 'UANG_MAKAN',
+                'nama' => 'Uang Makan (Kehadiran)',
+                'jenis' => 'pendapatan',
+                'tipe' => 'variabel',
+                'nilai_default' => 25000,
+                'kena_pajak' => true,
+                'kena_bpjs' => false,
+                'urutan' => 12,
+            ],
+            [
+                'kode' => 'UANG_TRANSPORT',
+                'nama' => 'Uang Transportasi (Kehadiran)',
+                'jenis' => 'pendapatan',
+                'tipe' => 'variabel',
+                'nilai_default' => 20000,
+                'kena_pajak' => true,
+                'kena_bpjs' => false,
+                'urutan' => 13,
+            ],
+            [
+                'kode' => 'POT_ALPHA',
+                'nama' => 'Potongan Alpha',
+                'jenis' => 'potongan',
+                'tipe' => 'variabel',
+                'nilai_default' => 100000,
+                'kena_pajak' => false,
+                'kena_bpjs' => false,
+                'urutan' => 41,
+            ],
         ];
 
         foreach ($komponen as $item) {

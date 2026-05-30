@@ -361,8 +361,8 @@
                 </a>
 
                 <a href="{{ route('admin.security') }}"
-                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.security') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
-                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.security') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.security') ? 'bg-indigo-50 text-indigo-700 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.security') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-600' }}" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z">
@@ -370,6 +370,56 @@
                     </svg>
                     Security Dashboard
                 </a>
+                </div>
+                @endrole
+
+                <!-- Pengembangan & Kinerja -->
+                @hasanyrole('admin|pimpinan_hr|dosen|pegawai')
+                <button @click="toggleSection('kinerja')" 
+                        class="w-full flex items-center justify-between px-4 py-2 mt-8 mb-3 text-[10px] font-black text-slate-600 hover:text-indigo-600 uppercase tracking-[0.2em] transition-colors rounded-lg hover:bg-slate-50">
+                    <span>Kinerja & Kompetensi</span>
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="sections.kinerja ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div x-show="sections.kinerja" class="space-y-1">
+                    <a href="{{ route('admin.kinerja.skp') }}" class="flex items-center px-4 py-3 {{ request()->routeIs('admin.kinerja.skp') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"/></svg>
+                        Target SKP
+                    </a>
+                    <a href="{{ route('admin.kinerja.evaluasi') }}" class="flex items-center px-4 py-3 {{ request()->routeIs('admin.kinerja.evaluasi') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                        Evaluasi Kinerja
+                    </a>
+                    <a href="{{ route('admin.pelatihan.katalog') }}" class="flex items-center px-4 py-3 {{ request()->routeIs('admin.pelatihan.katalog') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/></svg>
+                        Katalog Pelatihan
+                    </a>
+                </div>
+                @endhasanyrole
+
+                <!-- Operasional Lanjutan -->
+                @role('admin')
+                <button @click="toggleSection('operasional')" 
+                        class="w-full flex items-center justify-between px-4 py-2 mt-8 mb-3 text-[10px] font-black text-slate-600 hover:text-indigo-600 uppercase tracking-[0.2em] transition-colors rounded-lg hover:bg-slate-50">
+                    <span>Manajemen Operasional</span>
+                    <svg class="w-4 h-4 transition-transform duration-200" :class="sections.operasional ? 'rotate-180' : ''" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path>
+                    </svg>
+                </button>
+                <div x-show="sections.operasional" class="space-y-1">
+                    <a href="{{ route('admin.akademik.beban-mengajar') }}" class="flex items-center px-4 py-3 {{ request()->routeIs('admin.akademik.beban-mengajar') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.052 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z"/></svg>
+                        Beban Mengajar
+                    </a>
+                    <a href="{{ route('admin.rekrutmen.lowongan') }}" class="flex items-center px-4 py-3 {{ request()->routeIs('admin.rekrutmen.lowongan') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                        <svg class="w-5 h-5 mr-3 text-slate-400 group-hover:text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2-2v10a2 2 0 002 2z"/></svg>
+                        Lowongan Kerja
+                    </a>
+                    <a href="{{ route('admin.laporan.analytics') }}" class="flex items-center px-4 py-3 {{ request()->routeIs('admin.laporan.analytics') ? 'bg-indigo-50 text-indigo-700 shadow-sm' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group border-2 border-indigo-100 border-dashed mt-2">
+                        <svg class="w-5 h-5 mr-3 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 3.055A9.001 9.001 0 1020.945 13H11V3.055z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.488 9H15V3.512A9.025 9.001 0 0120.488 9z"/></svg>
+                        SDM Analytics (BI)
+                    </a>
                 </div>
                 @endrole
             @endhasanyrole
@@ -605,11 +655,14 @@
             Alpine.data('sidebarAccordion', (isLockedStatus = false) => ({
                 isLocked: isLockedStatus,
                 sections: {
-                    kepegawaian: true,
-                    masterAkademik: true,
-                    pengaturanSistem: true,
-                    layananMandiri: true
-                },
+                        kepegawaian: localStorage.getItem('sidebar_section_kepegawaian') === 'true',
+                        masterAkademik: localStorage.getItem('sidebar_section_masterAkademik') === 'true',
+                        payroll: localStorage.getItem('sidebar_section_payroll') === 'true',
+                        pengaturanSistem: localStorage.getItem('sidebar_section_pengaturanSistem') === 'true',
+                        layananMandiri: localStorage.getItem('sidebar_section_layananMandiri') === 'true',
+                        kinerja: localStorage.getItem('sidebar_section_kinerja') === 'true',
+                        operasional: localStorage.getItem('sidebar_section_operasional') === 'true',
+                    },
                 
                 init() {
                     // Load saved accordion states dari localStorage

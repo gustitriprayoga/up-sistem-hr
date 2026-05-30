@@ -99,7 +99,36 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/export-bpjs-kesehatan', [\App\Http\Controllers\PayrollReportController::class, 'exportBpjsKesehatan'])->name('admin.payroll.export-bpjs-kesehatan');
         Route::get('/export-bpjs-ketenagakerjaan', [\App\Http\Controllers\PayrollReportController::class, 'exportBpjsKetenagakerjaan'])->name('admin.payroll.export-bpjs-ketenagakerjaan');
         Route::get('/export-pph21', [\App\Http\Controllers\PayrollReportController::class, 'exportPph21'])->name('admin.payroll.export-pph21');
+        Route::get('/export-bank-transfer', [\App\Http\Controllers\PayrollReportController::class, 'exportBankTransfer'])->name('admin.payroll.export-bank-transfer');
     });
+
+    // Modul Kinerja (Admin & Pegawai)
+    Route::prefix('admin/kinerja')->group(function() {
+        Route::get('/skp', \App\Livewire\Dashboard\Kinerja\SkpComponent::class)->name('admin.kinerja.skp');
+        Route::get('/evaluasi', \App\Livewire\Dashboard\Kinerja\EvaluasiComponent::class)->name('admin.kinerja.evaluasi');
+    });
+
+    // Modul Akademik (Admin & Dosen)
+    Route::prefix('admin/akademik')->group(function() {
+        Route::get('/beban-mengajar', \App\Livewire\Dashboard\Akademik\BebanMengajarComponent::class)->name('admin.akademik.beban-mengajar');
+    });
+
+    // Modul Rekrutmen
+    Route::prefix('admin/rekrutmen')->group(function() {
+        Route::get('/lowongan', \App\Livewire\Dashboard\Rekrutmen\LowonganComponent::class)->name('admin.rekrutmen.lowongan');
+        Route::get('/pelamar', \App\Livewire\Dashboard\UnderDevelopment::class)->name('admin.rekrutmen.pelamar');
+    });
+
+    // Modul Pelatihan
+    Route::prefix('admin/pelatihan')->group(function() {
+        Route::get('/katalog', \App\Livewire\Dashboard\Pelatihan\KatalogComponent::class)->name('admin.pelatihan.katalog');
+    });
+
+    // Modul Laporan & BI
+    Route::prefix('admin/laporan')->group(function() {
+        Route::get('/analytics', \App\Livewire\Dashboard\Laporan\AnalyticsDashboard::class)->name('admin.laporan.analytics');
+    });
+
 
     Route::post('/logout', function(Request $request) {
         Auth::logout();

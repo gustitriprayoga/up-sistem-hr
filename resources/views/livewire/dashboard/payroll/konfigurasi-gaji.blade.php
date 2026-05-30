@@ -243,7 +243,7 @@
                             <div class="grid grid-cols-1 sm:grid-cols-12 gap-4 items-end">
                                 <div class="sm:col-span-6">
                                     <label class="block text-[9px] font-black text-slate-500 uppercase tracking-widest mb-2 px-1">Pilih Komponen</label>
-                                    <select wire:model="newKomponenId" class="w-full bg-white border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-4 focus:ring-indigo-500/5 transition-all">
+                                    <select wire:model.live="newKomponenId" class="w-full bg-white border-slate-200 rounded-xl px-4 py-3 text-sm font-bold focus:ring-4 focus:ring-indigo-500/5 transition-all">
                                         <option value="">-- Pilih Komponen --</option>
                                         @foreach($allKomponens as $ak)
                                             <option value="{{ $ak->id }}">{{ $ak->nama }} ({{ $ak->kode }})</option>

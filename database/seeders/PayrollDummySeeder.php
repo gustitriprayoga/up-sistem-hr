@@ -34,21 +34,14 @@ class PayrollDummySeeder extends Seeder
                     case 'GAPOK':
                         $nilai = $isDosen ? 4500000 : 3000000;
                         break;
-                    case 'TNJ_JABATAN':
+                    case 'TUNJ_JAB':
                         $nilai = $isDosen ? 1000000 : 500000;
                         break;
-                    case 'TNJ_MAKAN':
+                    case 'TUNJ_MAKAN':
                         $nilai = 500000;
                         break;
-                    case 'POT_BPJS_KES':
-                        $nilai = 150000;
-                        break;
-                    case 'POT_BPJS_TK':
-                        $nilai = 200000;
-                        break;
-                    case 'POT_PPH21':
-                        $nilai = 50000;
-                        break;
+                    // POT_BPJS_KES, POT_BPJS_TK, POT_PPH21 sekarang auto-calculated oleh PayrollService
+                    // UANG_MAKAN, UANG_TRANSPORT, POT_ALPHA juga auto-calculated dari presensi
                     default:
                         $aktif = false;
                         break;

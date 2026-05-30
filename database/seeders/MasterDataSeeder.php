@@ -54,22 +54,24 @@ class MasterDataSeeder extends Seeder
             ]);
         }
 
-        // Golongan (Contoh sebagian)
+        // Golongan (Standar Gaji Pokok)
         $golongans = [
-            ['kode' => 'III/a', 'nama' => 'Penata Muda', 'pangkat' => 'Asisten Ahli'],
-            ['kode' => 'III/b', 'nama' => 'Penata Muda Tingkat I', 'pangkat' => 'Asisten Ahli'],
-            ['kode' => 'III/c', 'nama' => 'Penata', 'pangkat' => 'Lektor'],
-            ['kode' => 'III/d', 'nama' => 'Penata Tingkat I', 'pangkat' => 'Lektor'],
-            ['kode' => 'IV/a', 'nama' => 'Pembina', 'pangkat' => 'Lektor Kepala'],
-            ['kode' => 'IV/b', 'nama' => 'Pembina Tingkat I', 'pangkat' => 'Lektor Kepala'],
-            ['kode' => 'IV/c', 'nama' => 'Pembina Utama Muda', 'pangkat' => 'Lektor Kepala'],
-            ['kode' => 'IV/d', 'nama' => 'Pembina Utama Madya', 'pangkat' => 'Guru Besar'],
-            ['kode' => 'IV/e', 'nama' => 'Pembina Utama', 'pangkat' => 'Guru Besar'],
+            ['kode' => 'III/a', 'nama' => 'Penata Muda', 'pangkat' => 'Asisten Ahli', 'min' => 2579400, 'max' => 4236400],
+            ['kode' => 'III/b', 'nama' => 'Penata Muda Tingkat I', 'pangkat' => 'Asisten Ahli', 'min' => 2688500, 'max' => 4415600],
+            ['kode' => 'III/c', 'nama' => 'Penata', 'pangkat' => 'Lektor', 'min' => 2802300, 'max' => 4602400],
+            ['kode' => 'III/d', 'nama' => 'Penata Tingkat I', 'pangkat' => 'Lektor', 'min' => 2920800, 'max' => 4797000],
+            ['kode' => 'IV/a', 'nama' => 'Pembina', 'pangkat' => 'Lektor Kepala', 'min' => 3044300, 'max' => 5000000],
+            ['kode' => 'IV/b', 'nama' => 'Pembina Tingkat I', 'pangkat' => 'Lektor Kepala', 'min' => 3173100, 'max' => 5211500],
+            ['kode' => 'IV/c', 'nama' => 'Pembina Utama Muda', 'pangkat' => 'Lektor Kepala', 'min' => 3307300, 'max' => 5431900],
+            ['kode' => 'IV/d', 'nama' => 'Pembina Utama Madya', 'pangkat' => 'Guru Besar', 'min' => 3447200, 'max' => 5661700],
+            ['kode' => 'IV/e', 'nama' => 'Pembina Utama', 'pangkat' => 'Guru Besar', 'min' => 3593100, 'max' => 5901200],
         ];
         foreach ($golongans as $golongan) {
-            Golongan::firstOrCreate(['kode' => $golongan['kode']], [
+            Golongan::updateOrCreate(['kode' => $golongan['kode']], [
                 'nama' => $golongan['nama'],
-                'pangkat' => $golongan['pangkat']
+                'pangkat' => $golongan['pangkat'],
+                'gaji_pokok_min' => $golongan['min'],
+                'gaji_pokok_max' => $golongan['max'],
             ]);
         }
 

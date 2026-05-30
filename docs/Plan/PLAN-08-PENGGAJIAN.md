@@ -11,20 +11,20 @@
 - [ ] **Tunjangan Keluarga:** Tunjangan istri/suami & tunjangan anak (max 2 anak)
 - [ ] **Tunjangan Kemahalan / Beras:** Sesuai regulasi ASN / kebijakan universitas
 - [ ] **Tunjangan Kinerja (Tukin):** Berdasarkan hasil evaluasi SKP
-- [ ] **Uang Makan & Transportasi:** Berdasarkan kehadiran aktual per bulan
+- [x] **Uang Makan & Transportasi:** Auto-calculate berdasarkan kehadiran aktual per bulan (dari RekapitulasiPresensi)
 - [ ] **Tunjangan Sertifikasi Dosen:** Tunjangan profesi dosen (TPD) / BOPTN
 - [ ] **Honorarium Mengajar:** Kalkulasi otomatis dari data beban mengajar (SKS)
 - [ ] **Lembur:** Hitung otomatis lembur berdasarkan data presensi vs jadwal
 
 ## 8.2 Potongan & Kewajiban
 
-- [ ] **Potongan BPJS Kesehatan:** 1% dari gaji pokok (sesuai regulasi)
-- [ ] **Potongan BPJS Ketenagakerjaan (JHT, JP):** Sesuai persentase berlaku
-- [ ] **Potongan PPh 21:** Kalkulasi pajak penghasilan otomatis (TER / tarif progresif)
+- [x] **Potongan BPJS Kesehatan:** Auto-calculate 1% dari gaji pokok (konfigurabel via Pengaturan)
+- [x] **Potongan BPJS Ketenagakerjaan (JHT, JP):** Auto-calculate JHT 2% + JP 1% dari gaji pokok
+- [x] **Potongan PPh 21:** Kalkulasi otomatis dengan metode TER (PP 58/2023, Kategori A)
 - [ ] **Potongan Iuran Pensiun:** Untuk ASN / Tapera
 - [ ] **Potongan Koperasi / Pinjaman:** Manajemen cicilan potong gaji
 - [ ] **Potongan Sanksi / Disiplin:** Terhubung ke modul sanksi
-- [x] **Potongan Ketidakhadiran:** Potong gaji berdasarkan denda keterlambatan presensi otomatis (Rp1.000/menit terlambat)
+- [x] **Potongan Ketidakhadiran:** Denda keterlambatan (Rp1.000/menit) + Potongan Alpha (Rp100.000/hari)
 
 ## 8.3 Proses Penggajian (Payroll Engine)
 
@@ -40,8 +40,8 @@
 
 - [x] **Generate Slip PDF:** Slip gaji per pegawai dengan template berlogo universitas (Fullscreen Interactive Preview Modal)
 - [x] **Portal Slip Mandiri:** Pegawai akses & download slip sendiri kapan saja (Akses Mandiri/Self-Service untuk Pegawai)
-- [ ] **Kirim Slip via Email:** Distribusi otomatis ke email pegawai saat payroll dikunci
-- [ ] **Kirim Slip via WhatsApp:** Integrasi WhatsApp Business API
+- [x] **Kirim Slip via Email:** Queue job otomatis dengan attachment PDF
+- [ ] **Kirim Slip via WhatsApp:** Integrasi API WA Gateway (Fonnte/Wablas)
 - [x] **Riwayat Slip 5 Tahun:** Akses arsip slip gaji hingga 5 tahun ke belakang (Filter Tahun Terintegrasi di Portal Mandiri)
 - [ ] **Tanda Tangan Digital:** Slip gaji dengan e-signature pejabat berwenang
 
@@ -70,4 +70,4 @@
 
 ---
 
-_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine Dasar, Integrasi Denda Presensi, Preview Slip PDF, Ekspor Excel, dan Portal Slip Mandiri Selesai)_
+_Modul: Penggajian & Finansial · Status: 🟡 Sedang Berjalan (Komponen, Payroll Engine + Auto BPJS/PPh21/Presensi, Preview Slip PDF, Ekspor Excel/CSV, dan Portal Slip Mandiri Selesai)_

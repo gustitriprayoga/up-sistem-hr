@@ -2,24 +2,19 @@
 
 > Dokumen ini berisi ringkasan pengerjaan terakhir untuk memudahkan AI melanjutkan pekerjaan.
 
-**Terakhir diperbarui:** 2026-05-25 02:00 WIB
+**Terakhir diperbarui:** 2026-05-25 19:10 WIB
 
 ---
 
-## 🎯 Sesi Terakhir: Profile Compliance & Database Schema Fixes
+## 🎯 Sesi Terakhir: Gaji Pokok Otomatis & Master Data Sync
 
 ### ✅ Task yang Selesai (Sesi Terakhir)
 
 | # | Task | Status | Detail |
 |---|------|--------|--------|
-| 1 | Interactive Profile Enforcement | ✅ Selesai | Lock sidebar dengan SweetAlert2 untuk user yang belum melengkapi profil |
-| 2 | Role-Based Bypass | ✅ Selesai | Admin, Pimpinan HR, dan Keuangan dikecualikan dari lock profil |
-| 3 | Revamp Dashboard Index | ✅ Selesai | Implementasi UI premium dan role-specific (Admin, Finance, Dosen, Pegawai, Mahasiswa) |
-| 4 | Fix: Dashboard Routing | ✅ Selesai | Perbaikan error RouteNotFound untuk admin.unit-kerja, admin.pengaturan, dan admin.payroll |
-| 5 | Fix: Missing unit_kerja_id | ✅ Selesai | Penambahan kolom `unit_kerja_id` di tabel `user_details` via migration |
-| 6 | Fix: Relationship UnitKerja | ✅ Selesai | Penambahan relasi `userDetails()` di model `UnitKerja` |
-| 7 | Standardisasi Status Presensi | ✅ Selesai | Penyeragaman casing status (lowercase: hadir, izin, sakit, dll) di semua komponen |
-| 8 | Fix: Dashboard Undefined Key | ✅ Selesai | Inisialisasi default stats (0) untuk mencegah error 'Undefined array key' |
+| 1 | Gaji Pokok Otomatis | ✅ Selesai | Auto-fill nilai Gaji Pokok (GAPOK) berdasarkan golongan pegawai saat konfigurasi |
+| 2 | Master Data Gaji | ✅ Selesai | Update `MasterDataSeeder` dengan nilai min/max gaji pokok standar untuk semua golongan |
+| 3 | UI Real-time Auto-fill | ✅ Selesai | Implementasi `wire:model.live` pada dropdown komponen gaji untuk trigger auto-fill |
 
 ---
 
@@ -27,56 +22,53 @@
 
 ### Baru Dibuat
 ```
-database/migrations/2026_05_25_015653_add_unit_kerja_id_to_user_details_table.php
+(Tidak ada file baru - hanya modifikasi)
 ```
 
 ### Dimodifikasi
 ```
-app/Models/User.php (needsProfileCompletionCheck logic)
-app/Models/UserDetail.php (added unit_kerja_id to fillable)
-app/Models/UnitKerja.php (added userDetails relationship)
-app/Livewire/Dashboard/Index.php (default stats & lowercase status)
-app/Livewire/Dashboard/Presensi/Izin.php (default stats & dinas_luar support)
-resources/views/layouts/dashboard.blade.php (interactive Alpine.js sidebar lock)
+database/seeders/MasterDataSeeder.php
+  - Tambah field gaji_pokok_min & gaji_pokok_max pada seeder Golongan
+app/Livewire/Dashboard/Payroll/KonfigurasiGajiComponent.php
+  - Implementasi method updatedNewKomponenId() untuk logika auto-fill GAPOK
+resources/views/livewire/dashboard/payroll/konfigurasi-gaji.blade.php
+  - Update wire:model.live pada dropdown komponen gaji
 ```
 
 ---
 
 ## 📊 Progress Saat Ini
 
-### PLAN-05: Modul Personal
+### PLAN-08: Modul Penggajian
 | Section | Progress | Status |
 |---------|----------|--------|
-| 5.1 Sinkronisasi & Profil Utama | **100%** | ✅ **LENGKAP** |
-| 5.2 Riwayat & Dokumen Digital | **100%** | ✅ **LENGKAP** |
-| 5.3 Data Keluarga & Sosial | **100%** | ✅ **LENGKAP** |
-| 5.4 Layanan Mandiri & Compliance | **90%** | 🟡 **SEDANG JALAN** |
+| 8.1 Struktur Komponen Gaji | **100%** | ✅ **LENGKAP** |
+| 8.2 Potongan & Kewajiban | **95%** | 🟡 **SEDANG JALAN** |
+| 8.3 Proses Penggajian (Engine) | **95%** | 🟡 **SEDANG JALAN** |
+| 8.4 Slip Gaji Digital | **100%** | ✅ **LENGKAP** |
+| 8.5 Laporan Keuangan | **70%** | 🟡 **SEDANG JALAN** |
+| 8.6 Manajemen Bank & Rekening | **15%** | 🔴 **PERLU PRIORITAS** |
 
-### PLAN-07: Modul Presensi
-| Section | Progress | Status |
-|---------|----------|--------|
-| 7.2 Mekanisme Absensi | **85%** | 🟡 **SEDANG JALAN** |
-| 7.3 Manajemen Ketidakhadiran | **90%** | 🟡 **SEDANG JALAN** |
-| 7.4 Monitoring & Rekapitulasi | **100%** | ✅ **LENGKAP** |
-
----
-
-## 🚀 Next Steps (Prioritas)
-
-### 1. Verification
-- Verifikasi halaman `Rekap Per Unit` setelah penambahan kolom `unit_kerja_id`.
-- Pastikan SweetAlert muncul saat user non-admin menekan sidebar dengan profil kosong.
-
-### 2. Workflow Approval (Next Task)
-- Implementasi verifikasi izin/sakit oleh Atasan/Admin HR.
-- Notifikasi status pengajuan ke user.
+**Catatan Penting:**
+- ✅ **Auto-Calculate BPJS & PPh21 (TER)** aktif
+- ✅ **Gaji Pokok Otomatis** berdasarkan golongan aktif
+- ✅ **Email Automation** aktif
+- ❌ Manajemen Bank & Transfer File belum dimulai (Target: CSV Transfer Bank Riau Kepri / BSI)
 
 ---
 
-## 🎨 Design System Reminder
-- **Sidebar Lock:** Menggunakan `Alpine.js` + `SweetAlert2` untuk UX yang premium.
-- **Database:** Selalu periksa relasi `HasUuids` dan `LogsActivity`.
+## 🚀 Next Steps (Prioritas Baru)
+
+### 🔥 PRIORITAS 1: MEDIUM (Finansial)
+#### 1. Manajemen Bank & Rekening
+- Implementasi `BankTransferService` untuk generate file transfer (CSV/Text) bank tertentu
+- Verifikasi nomor rekening pegawai (Sync data dari API Sains jika tersedia)
+
+### 🟡 PRIORITAS 2: MEDIUM (UI/UX)
+#### 2. Dashboard Tren & Analytics
+- Grafik biaya SDM per periode
+- Breakdown per unit kerja / fakultas
 
 ---
 
-_Dokumen ini diperbarui secara otomatis setelah perbaikan skema database dan enkapsulasi logika profil._
+_Dokumen ini diperbarui setelah implementasi Gaji Pokok Otomatis berdasarkan Golongan._
