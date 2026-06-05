@@ -73,10 +73,10 @@ class PayrollReportController extends Controller
                     $detail->userDetail->user->name ?? '-',
                     $detail->userDetail->nip ?? $detail->userDetail->nidn ?? '-',
                     $detail->userDetail->unitKerja->nama ?? '-',
-                    'Rp ' . number_format($gajiPokok, 0, ',', '.'),
-                    'Rp ' . number_format($iuranPegawai, 0, ',', '.'),
-                    'Rp ' . number_format($iuranPemberiKerja, 0, ',', '.'),
-                    'Rp ' . number_format($totalIuran, 0, ',', '.'),
+                    'Rp ' . number_format((float)$gajiPokok, 0, ',', '.'),
+                    'Rp ' . number_format((float)$iuranPegawai, 0, ',', '.'),
+                    'Rp ' . number_format((float)$iuranPemberiKerja, 0, ',', '.'),
+                    'Rp ' . number_format((float)$totalIuran, 0, ',', '.'),
                     Carbon::create($penggajian->tahun, $penggajian->bulan, 1)->format('F Y')
                 ]);
             }
@@ -88,10 +88,10 @@ class PayrollReportController extends Controller
                 'TOTAL',
                 '',
                 '',
-                'Rp ' . number_format($totalGajiPokok, 0, ',', '.'),
-                'Rp ' . number_format($totalIuranPegawai, 0, ',', '.'),
-                'Rp ' . number_format($totalIuranPemberiKerja, 0, ',', '.'),
-                'Rp ' . number_format($totalIuranPegawai + $totalIuranPemberiKerja, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalGajiPokok, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalIuranPegawai, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalIuranPemberiKerja, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalIuranPegawai + $totalIuranPemberiKerja, 0, ',', '.'),
                 ''
             ]);
 
@@ -181,14 +181,14 @@ class PayrollReportController extends Controller
                     $detail->userDetail->user->name ?? '-',
                     $detail->userDetail->nip ?? $detail->userDetail->nidn ?? '-',
                     $detail->userDetail->unitKerja->nama ?? '-',
-                    'Rp ' . number_format($gajiPokok, 0, ',', '.'),
-                    'Rp ' . number_format($jhtPegawai, 0, ',', '.'),
-                    'Rp ' . number_format($jhtPemberiKerja, 0, ',', '.'),
-                    'Rp ' . number_format($jkk, 0, ',', '.'),
-                    'Rp ' . number_format($jkm, 0, ',', '.'),
-                    'Rp ' . number_format($jpPegawai, 0, ',', '.'),
-                    'Rp ' . number_format($jpPemberiKerja, 0, ',', '.'),
-                    'Rp ' . number_format($totalIuran, 0, ',', '.'),
+                    'Rp ' . number_format((float)$gajiPokok, 0, ',', '.'),
+                    'Rp ' . number_format((float)$jhtPegawai, 0, ',', '.'),
+                    'Rp ' . number_format((float)$jhtPemberiKerja, 0, ',', '.'),
+                    'Rp ' . number_format((float)$jkk, 0, ',', '.'),
+                    'Rp ' . number_format((float)$jkm, 0, ',', '.'),
+                    'Rp ' . number_format((float)$jpPegawai, 0, ',', '.'),
+                    'Rp ' . number_format((float)$jpPemberiKerja, 0, ',', '.'),
+                    'Rp ' . number_format((float)$totalIuran, 0, ',', '.'),
                     Carbon::create($penggajian->tahun, $penggajian->bulan, 1)->format('F Y')
                 ]);
             }
@@ -200,13 +200,13 @@ class PayrollReportController extends Controller
                 'TOTAL',
                 '',
                 '',
-                'Rp ' . number_format($totalGajiPokok, 0, ',', '.'),
-                'Rp ' . number_format($totalJhtPegawai, 0, ',', '.'),
-                'Rp ' . number_format($totalJhtPemberiKerja, 0, ',', '.'),
-                'Rp ' . number_format($totalJkk, 0, ',', '.'),
-                'Rp ' . number_format($totalJkm, 0, ',', '.'),
-                'Rp ' . number_format($totalJpPegawai, 0, ',', '.'),
-                'Rp ' . number_format($totalJpPemberiKerja, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalGajiPokok, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalJhtPegawai, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalJhtPemberiKerja, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalJkk, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalJkm, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalJpPegawai, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalJpPemberiKerja, 0, ',', '.'),
                 'Rp ' . number_format(
                     $totalJhtPegawai + $totalJhtPemberiKerja + $totalJkk + $totalJkm + $totalJpPegawai + $totalJpPemberiKerja,
                     0, ',', '.'
@@ -283,11 +283,11 @@ class PayrollReportController extends Controller
                     $detail->userDetail->nip ?? $detail->userDetail->nidn ?? '-',
                     $detail->userDetail->npwp ?? '-',
                     $detail->userDetail->unitKerja->nama ?? '-',
-                    'Rp ' . number_format($detail->gaji_pokok, 0, ',', '.'),
-                    'Rp ' . number_format($detail->total_pendapatan, 0, ',', '.'),
-                    'Rp ' . number_format($detail->total_potongan, 0, ',', '.'),
-                    'Rp ' . number_format($penghasilanNeto, 0, ',', '.'),
-                    'Rp ' . number_format($detail->pajak_pph21, 0, ',', '.'),
+                    'Rp ' . number_format((float)$detail->gaji_pokok, 0, ',', '.'),
+                    'Rp ' . number_format((float)$detail->total_pendapatan, 0, ',', '.'),
+                    'Rp ' . number_format((float)$detail->total_potongan, 0, ',', '.'),
+                    'Rp ' . number_format((float)$penghasilanNeto, 0, ',', '.'),
+                    'Rp ' . number_format((float)$detail->pajak_pph21, 0, ',', '.'),
                     Carbon::create($penggajian->tahun, $penggajian->bulan, 1)->format('F Y')
                 ]);
             }
@@ -300,11 +300,11 @@ class PayrollReportController extends Controller
                 '',
                 '',
                 '',
-                'Rp ' . number_format($totalGajiPokok, 0, ',', '.'),
-                'Rp ' . number_format($totalPendapatan, 0, ',', '.'),
-                'Rp ' . number_format($totalPotongan, 0, ',', '.'),
-                'Rp ' . number_format($totalPendapatan - $totalPotongan + $totalPph21, 0, ',', '.'),
-                'Rp ' . number_format($totalPph21, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalGajiPokok, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalPendapatan, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalPotongan, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalPendapatan - $totalPotongan + $totalPph21, 0, ',', '.'),
+                'Rp ' . number_format((float)$totalPph21, 0, ',', '.'),
                 ''
             ]);
 
