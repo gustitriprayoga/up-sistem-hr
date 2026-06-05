@@ -91,6 +91,7 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/konfigurasi', \App\Livewire\Dashboard\Payroll\KonfigurasiGajiComponent::class)->name('admin.payroll.konfigurasi');
         Route::get('/proses', \App\Livewire\Dashboard\Payroll\PayrollProcessComponent::class)->name('admin.payroll.proses');
         Route::get('/proses/{id}', \App\Livewire\Dashboard\Payroll\PayrollDetailComponent::class)->name('admin.payroll.detail');
+        Route::get('/bank-accounts', \App\Livewire\Dashboard\Payroll\BankAccountManagementComponent::class)->name('admin.payroll.bank-accounts');
         Route::get('/download-slip/{id}', [\App\Http\Controllers\PayrollController::class, 'downloadSlip'])->name('admin.payroll.download-slip');
         Route::get('/stream-slip/{id}', [\App\Http\Controllers\PayrollController::class, 'streamSlip'])->name('admin.payroll.stream-slip');
         Route::get('/export-excel/{id}', [\App\Http\Controllers\PayrollController::class, 'exportExcel'])->name('admin.payroll.export-excel');
