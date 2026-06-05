@@ -315,16 +315,33 @@ class PayrollReportController extends Controller
     }
 
     /**
-     * Export Bank Transfer File (CSV)
+     * Export Bank Transfer File with format selection
      */
     public function exportBankTransfer(Request $request, \App\Services\Payroll\BankTransferService $bankTransferService)
     {
         $penggajianId = $request->input('penggajian_id');
+        $format = $request->input('format', 'generic'); // generic, bri, bsi, bank_riau_kepri
         
         if (!$penggajianId) {
             abort(404, 'Penggajian ID is required');
         }
 
-        return $bankTransferService->generateCsv($penggajianId);
+        return $bankTransferService->generate($penggajianId, $format);
+    }
+
+    /**
+     * Get bank account statistics for a payroll period
+     */
+    public function getBankAccountStats(Request $request, \App\Services\Payroll\BankTransferService $bankTransferService)
+    {
+        $penggajianId = $request->input('penggajian_id');
+        
+        if (!$penggajianId) {
+            return response()->json(['error' => 'Penggajian ID is required'], 400);
+        }
+
+        $stats = $bankTransferService->getBankAccountStats($penggajianId);
+        
+        return response()->json($stats);
     }
 }

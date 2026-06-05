@@ -22,9 +22,23 @@ class PayrollDetailComponent extends Component
     public $showPreviewModal = false;
     public $selectedDetailId = null;
     
+    // Bank Transfer Format Modal
+    public $showBankFormatModal = false;
+    public $selectedBankFormat = 'generic';
+    
+    // Bank Stats
+    public $bankStats = null;
+    
     public function mount($id)
     {
         $this->payrollId = $id;
+        $this->loadBankStats();
+    }
+
+    public function loadBankStats()
+    {
+        $service = app(\App\Services\Payroll\BankTransferService::class);
+        $this->bankStats = $service->getBankAccountStats($this->payrollId);
     }
 
     public function openPreview($id)
@@ -37,6 +51,26 @@ class PayrollDetailComponent extends Component
     {
         $this->showPreviewModal = false;
         $this->selectedDetailId = null;
+    }
+
+    public function openBankFormatModal()
+    {
+        $this->showBankFormatModal = true;
+    }
+
+    public function closeBankFormatModal()
+    {
+        $this->showBankFormatModal = false;
+        $this->selectedBankFormat = 'generic';
+    }
+
+    public function exportBankTransferWithFormat()
+    {
+        $this->closeBankFormatModal();
+        return redirect()->route('admin.payroll.export-bank-transfer', [
+            'penggajian_id' => $this->payrollId,
+            'format' => $this->selectedBankFormat
+        ]);
     }
 
     #[Layout('layouts.dashboard')]
@@ -108,7 +142,7 @@ class PayrollDetailComponent extends Component
 
     public function exportBankTransfer()
     {
-        return redirect()->route('admin.payroll.export-bank-transfer', ['penggajian_id' => $this->payrollId]);
+        $this->openBankFormatModal();
     }
 
     /**

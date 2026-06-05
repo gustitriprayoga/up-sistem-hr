@@ -157,6 +157,52 @@
         </div>
     </div>
 
+    <!-- Bank Account Statistics -->
+    @if($bankStats)
+    <div class="bg-gradient-to-br from-amber-50 to-orange-50 border border-amber-200 rounded-[2rem] p-6 mb-8">
+        <div class="flex items-start justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-black text-amber-900 uppercase tracking-widest flex items-center gap-2">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                    Status Rekening Bank Pegawai
+                </h3>
+                <p class="text-xs text-amber-700 mt-1">Kelengkapan data rekening untuk transfer gaji</p>
+            </div>
+            <div class="px-4 py-2 bg-amber-600 text-white rounded-xl">
+                <span class="text-2xl font-black">{{ number_format($bankStats['completion_percentage'], 1) }}%</span>
+            </div>
+        </div>
+        
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+            <div class="bg-white/60 backdrop-blur rounded-xl p-4">
+                <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-1">Total Pegawai</span>
+                <div class="text-2xl font-black text-slate-800">{{ $bankStats['total'] }}</div>
+            </div>
+            <div class="bg-emerald-100/60 backdrop-blur rounded-xl p-4">
+                <span class="text-[10px] font-black text-emerald-700 uppercase tracking-widest block mb-1">Sudah Ada Rekening</span>
+                <div class="text-2xl font-black text-emerald-700">{{ $bankStats['with_account'] }}</div>
+            </div>
+            <div class="bg-rose-100/60 backdrop-blur rounded-xl p-4">
+                <span class="text-[10px] font-black text-rose-700 uppercase tracking-widest block mb-1">Belum Ada Rekening</span>
+                <div class="text-2xl font-black text-rose-700">{{ $bankStats['without_account'] }}</div>
+            </div>
+        </div>
+
+        @if(!empty($bankStats['bank_breakdown']))
+        <div class="bg-white/60 backdrop-blur rounded-xl p-4">
+            <span class="text-[10px] font-black text-slate-500 uppercase tracking-widest block mb-3">Breakdown Per Bank</span>
+            <div class="flex flex-wrap gap-2">
+                @foreach($bankStats['bank_breakdown'] as $bank => $count)
+                <div class="px-3 py-2 bg-white rounded-lg border border-amber-200 text-xs font-bold text-slate-700">
+                    {{ $bank }}: <span class="text-amber-600">{{ $count }}</span>
+                </div>
+                @endforeach
+            </div>
+        </div>
+        @endif
+    </div>
+    @endif
+
     <!-- Main Content -->
     <div class="bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm shadow-slate-200/50">
         <!-- Table Header / Search -->
@@ -279,6 +325,112 @@
                         <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
                         Download PDF
                     </a>
+                </div>
+            </div>
+        </div>
+        </template>
+    @endif
+
+    <!-- Bank Format Selection Modal -->
+    @if($showBankFormatModal)
+        <template x-teleport="body">
+        <div class="fixed inset-0 z-[100] bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4" wire:keydown.escape="closeBankFormatModal">
+            <div class="bg-white rounded-[2rem] shadow-2xl w-full max-w-2xl overflow-hidden animate-fade-in-up">
+                <!-- Header -->
+                <div class="bg-gradient-to-r from-amber-600 to-orange-600 px-8 py-6">
+                    <div class="flex items-start justify-between">
+                        <div>
+                            <h3 class="text-2xl font-black text-white uppercase tracking-tight flex items-center gap-3">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                                Pilih Format Transfer Bank
+                            </h3>
+                            <p class="text-white/80 text-sm mt-2 font-medium">Pilih format file transfer sesuai dengan bank yang digunakan</p>
+                        </div>
+                        <button wire:click="closeBankFormatModal" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition-all flex-shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Content -->
+                <div class="p-8">
+                    <div class="space-y-3">
+                        <!-- Generic CSV -->
+                        <label class="flex items-start gap-4 p-5 border-2 rounded-2xl cursor-pointer transition-all hover:border-amber-300 hover:bg-amber-50/50 {{ $selectedBankFormat === 'generic' ? 'border-amber-500 bg-amber-50' : 'border-slate-200' }}">
+                            <input type="radio" wire:model="selectedBankFormat" value="generic" class="mt-1 w-5 h-5 text-amber-600 focus:ring-amber-500">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-black text-slate-800 text-base">Generic CSV</span>
+                                    <span class="px-2 py-0.5 bg-slate-100 text-slate-600 text-[9px] font-black uppercase tracking-widest rounded-full">Universal</span>
+                                </div>
+                                <p class="text-sm text-slate-600 font-medium">Format CSV standar yang bisa digunakan untuk semua bank. Cocok untuk import manual atau bank yang tidak memiliki format khusus.</p>
+                                <div class="mt-2 text-xs text-slate-500">
+                                    <span class="font-bold">Format:</span> CSV dengan delimiter standar
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- BRI -->
+                        <label class="flex items-start gap-4 p-5 border-2 rounded-2xl cursor-pointer transition-all hover:border-blue-300 hover:bg-blue-50/50 {{ $selectedBankFormat === 'bri' ? 'border-blue-500 bg-blue-50' : 'border-slate-200' }}">
+                            <input type="radio" wire:model="selectedBankFormat" value="bri" class="mt-1 w-5 h-5 text-blue-600 focus:ring-blue-500">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-black text-slate-800 text-base">BRI (Bank Rakyat Indonesia)</span>
+                                    <span class="px-2 py-0.5 bg-blue-100 text-blue-600 text-[9px] font-black uppercase tracking-widest rounded-full">HOST-TO-HOST</span>
+                                </div>
+                                <p class="text-sm text-slate-600 font-medium">Format khusus BRI HOST-TO-HOST dengan fixed-width text file. Siap upload ke portal BRI Cash Management.</p>
+                                <div class="mt-2 text-xs text-slate-500">
+                                    <span class="font-bold">Format:</span> TXT fixed-width (No.Rek|Nama|Nominal|Keterangan)
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- BSI -->
+                        <label class="flex items-start gap-4 p-5 border-2 rounded-2xl cursor-pointer transition-all hover:border-emerald-300 hover:bg-emerald-50/50 {{ $selectedBankFormat === 'bsi' ? 'border-emerald-500 bg-emerald-50' : 'border-slate-200' }}">
+                            <input type="radio" wire:model="selectedBankFormat" value="bsi" class="mt-1 w-5 h-5 text-emerald-600 focus:ring-emerald-500">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-black text-slate-800 text-base">BSI (Bank Syariah Indonesia)</span>
+                                    <span class="px-2 py-0.5 bg-emerald-100 text-emerald-600 text-[9px] font-black uppercase tracking-widest rounded-full">SYARIAH</span>
+                                </div>
+                                <p class="text-sm text-slate-600 font-medium">Format CSV khusus Bank Syariah Indonesia dengan kolom standar BSI. Include email penerima untuk notifikasi.</p>
+                                <div class="mt-2 text-xs text-slate-500">
+                                    <span class="font-bold">Format:</span> CSV dengan kode bank 451
+                                </div>
+                            </div>
+                        </label>
+
+                        <!-- Bank Riau Kepri -->
+                        <label class="flex items-start gap-4 p-5 border-2 rounded-2xl cursor-pointer transition-all hover:border-purple-300 hover:bg-purple-50/50 {{ $selectedBankFormat === 'bank_riau_kepri' ? 'border-purple-500 bg-purple-50' : 'border-slate-200' }}">
+                            <input type="radio" wire:model="selectedBankFormat" value="bank_riau_kepri" class="mt-1 w-5 h-5 text-purple-600 focus:ring-purple-500">
+                            <div class="flex-1">
+                                <div class="flex items-center gap-2 mb-1">
+                                    <span class="font-black text-slate-800 text-base">Bank Riau Kepri</span>
+                                    <span class="px-2 py-0.5 bg-purple-100 text-purple-600 text-[9px] font-black uppercase tracking-widest rounded-full">REGIONAL</span>
+                                </div>
+                                <p class="text-sm text-slate-600 font-medium">Format CSV khusus Bank Riau Kepri sesuai dengan template yang disediakan bank untuk transfer massal.</p>
+                                <div class="mt-2 text-xs text-slate-500">
+                                    <span class="font-bold">Format:</span> CSV dengan kode bank 119
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Footer -->
+                <div class="bg-slate-50 px-8 py-5 flex items-center justify-between gap-4">
+                    <p class="text-xs text-slate-500 font-medium">
+                        <span class="font-bold text-slate-700">Catatan:</span> File akan didownload sesuai format yang dipilih
+                    </p>
+                    <div class="flex items-center gap-3">
+                        <button wire:click="closeBankFormatModal" class="px-6 py-2.5 bg-white border-2 border-slate-200 hover:border-slate-300 text-slate-700 rounded-xl font-bold text-sm transition-all">
+                            Batal
+                        </button>
+                        <button wire:click="exportBankTransferWithFormat" class="px-6 py-2.5 bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white rounded-xl font-bold text-sm transition-all shadow-lg shadow-amber-600/30 flex items-center gap-2">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a2 2 0 002 2h12a2 2 0 002-2v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+                            Download File Transfer
+                        </button>
+                    </div>
                 </div>
             </div>
         </div>
