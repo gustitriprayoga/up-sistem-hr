@@ -44,78 +44,130 @@
                      x-transition:leave-start="transform opacity-100 scale-100"
                      x-transition:leave-end="transform opacity-0 scale-95"
                      class="absolute right-0 mt-2 w-64 bg-white rounded-2xl shadow-xl border border-slate-100 py-2 z-50"
-                     style="display: none;">
-                    
-                    <div class="px-4 py-2 border-b border-slate-100">
-                        <p class="text-xs font-black text-slate-400 uppercase tracking-widest">Pilih Jenis Laporan</p>
+                     style="display: none;">                    
+                    <!-- Header Section -->
+                    <div class="px-4 py-3 bg-gradient-to-r from-slate-50 to-slate-100 border-b border-slate-200">
+                        <p class="text-xs font-black text-slate-600 uppercase tracking-widest flex items-center gap-2">
+                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            Pilih Jenis Laporan
+                        </p>
                     </div>
                     
-                    <a href="{{ route('admin.payroll.export-excel', $payroll->id) }}"
-                       class="flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
-                        <div class="w-8 h-8 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                    <!-- Export Options -->
+                    <div class="py-1">
+                        <!-- Rekap Gaji -->
+                        <a href="{{ route('admin.payroll.export-excel', $payroll->id) }}"
+                           class="flex items-center gap-3 px-4 py-3 hover:bg-emerald-50/50 transition-all group">
+                            <div class="w-9 h-9 rounded-xl bg-emerald-100 flex items-center justify-center flex-shrink-0 group-hover:bg-emerald-200 transition-all group-hover:scale-110">
+                                <svg class="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <p class="text-sm font-bold text-slate-800 group-hover:text-emerald-700 transition-colors">Rekap Gaji</p>
+                                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                                    <span class="inline-flex px-1.5 py-0.5 bg-emerald-100 text-emerald-700 rounded text-[9px] font-black uppercase">XLSX</span>
+                                    Semua pegawai
+                                </p>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-300 group-hover:text-emerald-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </a>
+                        
+                        <!-- Divider -->
+                        <div class="px-4 py-1.5">
+                            <div class="border-t border-slate-100"></div>
+                            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2">Laporan Pajak & BPJS</p>
                         </div>
-                        <div class="flex-1 min-w-0">
-                            <p class="text-sm font-bold text-slate-800">Rekap Gaji</p>
-                            <p class="text-xs text-slate-500">Excel - Semua pegawai</p>
+                        
+                        <!-- BPJS Kesehatan -->
+                        <button wire:click="exportBpjsKesehatan"
+                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-blue-50/50 transition-all group">
+                            <div class="w-9 h-9 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0 group-hover:bg-blue-200 transition-all group-hover:scale-110">
+                                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div class="flex-1 min-w-0 text-left">
+                                <p class="text-sm font-bold text-slate-800 group-hover:text-blue-700 transition-colors">BPJS Kesehatan</p>
+                                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                                    <span class="inline-flex px-1.5 py-0.5 bg-blue-100 text-blue-700 rounded text-[9px] font-black uppercase">CSV</span>
+                                    Iuran 1% + 4%
+                                </p>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-300 group-hover:text-blue-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        
+                        <!-- BPJS Ketenagakerjaan -->
+                        <button wire:click="exportBpjsKetenagakerjaan"
+                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-purple-50/50 transition-all group">
+                            <div class="w-9 h-9 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0 group-hover:bg-purple-200 transition-all group-hover:scale-110">
+                                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+                            </div>
+                            <div class="flex-1 min-w-0 text-left">
+                                <p class="text-sm font-bold text-slate-800 group-hover:text-purple-700 transition-colors">BPJS Ketenagakerjaan</p>
+                                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                                    <span class="inline-flex px-1.5 py-0.5 bg-purple-100 text-purple-700 rounded text-[9px] font-black uppercase">CSV</span>
+                                    JHT, JKK, JKM, JP
+                                </p>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-300 group-hover:text-purple-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        
+                        <!-- PPh 21 -->
+                        <button wire:click="exportPph21"
+                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-rose-50/50 transition-all group">
+                            <div class="w-9 h-9 rounded-xl bg-rose-100 flex items-center justify-center flex-shrink-0 group-hover:bg-rose-200 transition-all group-hover:scale-110">
+                                <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                            </div>
+                            <div class="flex-1 min-w-0 text-left">
+                                <p class="text-sm font-bold text-slate-800 group-hover:text-rose-700 transition-colors">Laporan PPh 21</p>
+                                <p class="text-xs text-slate-500 flex items-center gap-1.5">
+                                    <span class="inline-flex px-1.5 py-0.5 bg-rose-100 text-rose-700 rounded text-[9px] font-black uppercase">CSV</span>
+                                    Pajak penghasilan
+                                </p>
+                            </div>
+                            <svg class="w-4 h-4 text-slate-300 group-hover:text-rose-500 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                        
+                        <!-- Divider -->
+                        <div class="px-4 py-1.5">
+                            <div class="border-t border-slate-100"></div>
+                            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-2">Transfer Bank</p>
                         </div>
-                    </a>
-                    
-                    <button wire:click="exportBpjsKesehatan"
-                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
-                        <div class="w-8 h-8 rounded-xl bg-blue-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0 text-left">
-                            <p class="text-sm font-bold text-slate-800">BPJS Kesehatan</p>
-                            <p class="text-xs text-slate-500">CSV - Iuran 1% + 4%</p>
-                        </div>
-                    </button>
-                    
-                    <button wire:click="exportBpjsKetenagakerjaan"
-                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
-                        <div class="w-8 h-8 rounded-xl bg-purple-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0 text-left">
-                            <p class="text-sm font-bold text-slate-800">BPJS Ketenagakerjaan</p>
-                            <p class="text-xs text-slate-500">CSV - JHT, JKK, JKM, JP</p>
-                        </div>
-                    </button>
-                    
-                    <button wire:click="exportPph21"
-                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
-                        <div class="w-8 h-8 rounded-xl bg-rose-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-rose-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0 text-left">
-                            <p class="text-sm font-bold text-slate-800">Laporan PPh 21</p>
-                            <p class="text-xs text-slate-500">CSV - Pajak penghasilan</p>
-                        </div>
-                    </button>
-                    
-                    <button wire:click="exportBankTransfer"
-                            class="w-full flex items-center gap-3 px-4 py-3 hover:bg-slate-50 transition-colors">
-                        <div class="w-8 h-8 rounded-xl bg-amber-100 flex items-center justify-center flex-shrink-0">
-                            <svg class="w-4 h-4 text-amber-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
-                        </div>
-                        <div class="flex-1 min-w-0 text-left">
-                            <p class="text-sm font-bold text-slate-800">Transfer Bank</p>
-                            <p class="text-xs text-slate-500">CSV - File transfer massal</p>
-                        </div>
-                    </button>
+                        
+                        <!-- Transfer Bank - HIGHLIGHTED -->
+                        <button wire:click="exportBankTransfer"
+                                class="w-full flex items-center gap-3 px-4 py-3 bg-gradient-to-r from-amber-50 to-orange-50 hover:from-amber-100 hover:to-orange-100 border-y border-amber-200 transition-all group relative overflow-hidden">
+                            <div class="absolute inset-0 bg-gradient-to-r from-amber-400/10 to-orange-400/10 opacity-0 group-hover:opacity-100 transition-opacity"></div>
+                            <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-500 to-orange-500 flex items-center justify-center flex-shrink-0 group-hover:scale-110 transition-all shadow-lg shadow-amber-500/30 relative z-10">
+                                <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h18M7 15h1m4 0h1m-7 4h12a3 3 0 003-3V8a3 3 0 00-3-3H6a3 3 0 00-3 3v8a3 3 0 003 3z"/></svg>
+                            </div>
+                            <div class="flex-1 min-w-0 text-left relative z-10">
+                                <p class="text-sm font-black text-slate-800 group-hover:text-amber-900 transition-colors flex items-center gap-2">
+                                    Transfer Bank
+                                    <span class="inline-flex px-2 py-0.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white rounded-full text-[8px] font-black uppercase tracking-wider shadow-sm animate-pulse">NEW</span>
+                                </p>
+                                <p class="text-xs text-slate-600 font-medium flex items-center gap-1.5">
+                                    <span class="inline-flex px-1.5 py-0.5 bg-amber-200 text-amber-800 rounded text-[9px] font-black uppercase">Multi-Format</span>
+                                    4 format bank tersedia
+                                </p>
+                            </div>
+                            <svg class="w-4 h-4 text-amber-500 group-hover:text-amber-700 transition-colors relative z-10" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+                        </button>
+                    </div>
 
                     @if(in_array($payroll->status, ['disetujui', 'dibayar']))
-                    <div class="mt-2 pt-2 border-t border-slate-100">
+                    <!-- Email Section -->
+                    <div class="border-t-2 border-slate-200">
+                        <div class="px-4 py-2 bg-slate-50">
+                            <p class="text-[9px] font-black text-slate-400 uppercase tracking-widest">Distribusi Slip Gaji</p>
+                        </div>
                         <button wire:click="sendAllSlipEmail" wire:confirm="Kirim slip gaji ke SEMUA pegawai via email?"
-                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-indigo-50 transition-colors">
-                            <div class="w-8 h-8 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0">
+                                class="w-full flex items-center gap-3 px-4 py-3 hover:bg-indigo-50 transition-all group">
+                            <div class="w-9 h-9 rounded-xl bg-indigo-100 flex items-center justify-center flex-shrink-0 group-hover:bg-indigo-200 transition-all group-hover:scale-110">
                                 <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
                             </div>
                             <div class="flex-1 min-w-0 text-left">
-                                <p class="text-sm font-black text-indigo-600">Kirim Semua Slip</p>
-                                <p class="text-[10px] text-indigo-400 font-bold uppercase tracking-wider">Via Email Pegawai</p>
+                                <p class="text-sm font-black text-indigo-600 group-hover:text-indigo-700 transition-colors">Kirim Semua Slip</p>
+                                <p class="text-[10px] text-indigo-500 font-bold uppercase tracking-wider">Via Email Pegawai</p>
                             </div>
+                            <svg class="w-4 h-4 text-indigo-400 group-hover:text-indigo-600 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
                         </button>
                     </div>
                     @endif
