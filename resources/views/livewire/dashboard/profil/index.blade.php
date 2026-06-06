@@ -49,19 +49,106 @@
         </div>
     </div>
 
+    {{-- Profile Status Messages --}}
     @if(!$userDetail)
-        <div class="bg-amber-50 border border-amber-200 p-10 rounded-3xl text-center shadow-sm">
-            <div class="w-16 h-16 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mx-auto mb-6">
-                <svg xmlns="http://www.w3.org/2000/svg" class="w-8 h-8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+        @if(!$isAdmin)
+            {{-- Urgent Alert for Non-Admin Users --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <!-- Card 1: Lengkapi Profil -->
+                <div class="group relative bg-white rounded-[2rem] p-8 shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden transition-all hover:shadow-2xl hover:-translate-y-1">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-amber-500/10 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-amber-100 text-amber-600 rounded-2xl flex items-center justify-center mb-6 shadow-inner">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                        </div>
+                        <h3 class="text-xl font-black text-slate-800 mb-2 uppercase tracking-tight">Lengkapi Profil</h3>
+                        <p class="text-slate-500 text-sm font-medium mb-8 leading-relaxed text-balance">Data personal Anda belum lengkap. Mohon lengkapi untuk mengakses fitur HR secara penuh.</p>
+                        <a href="{{ route('profil.edit') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-amber-600 text-white font-bold rounded-xl shadow-lg shadow-amber-200 hover:bg-amber-700 transition uppercase text-[10px] tracking-widest">
+                            Update Sekarang
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Card 2: Face Recognition Waiting -->
+                <div class="group relative bg-slate-900 rounded-[2rem] p-8 shadow-xl shadow-slate-900/20 border border-slate-800 overflow-hidden transition-all hover:shadow-2xl hover:-translate-y-1 text-white">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-white/10 text-indigo-400 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2z"></path><path d="M8 21v-4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-black mb-2 uppercase tracking-tight">Smart Attendance</h3>
+                        <p class="text-slate-400 text-sm font-medium mb-8 leading-relaxed">Fitur absensi wajah akan tersedia secara otomatis setelah profil Anda diverifikasi.</p>
+                        <div class="inline-flex items-center gap-2 px-6 py-3 bg-white/5 text-slate-500 font-bold rounded-xl border border-white/5 text-[10px] uppercase tracking-widest italic">
+                            Menunggu Verifikasi
+                        </div>
+                    </div>
+                </div>
             </div>
-            <h3 class="text-xl font-black text-amber-900 mb-2 uppercase tracking-tight">Data Profil Belum Lengkap</h3>
-            <p class="text-amber-800/80 mb-8 font-medium">Informasi personal Anda belum tersedia di sistem. Silakan sinkronisasi atau isi secara manual.</p>
-            <a href="{{ route('profil.edit') }}" class="inline-flex items-center gap-2 px-8 py-3 bg-amber-600 text-white font-bold rounded-2xl shadow-lg shadow-amber-200 hover:bg-amber-700 transition uppercase text-xs tracking-widest">
-                Lengkapi Profil Sekarang
-            </a>
+        @else
+            {{-- Optional Info for Admin with Smart Attendance Preview --}}
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10">
+                <!-- Admin Info Card -->
+                <div class="bg-slate-50 border border-slate-200 rounded-3xl p-8 flex flex-col justify-between">
+                    <div>
+                        <div class="w-12 h-12 bg-slate-100 text-slate-400 rounded-2xl flex items-center justify-center mb-4">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                        </div>
+                        <h4 class="text-lg font-bold text-slate-700 mb-2">Profil Belum Diatur</h4>
+                        <p class="text-slate-600 text-sm mb-6">Sebagai admin, Anda dapat menggunakan sistem tanpa mengisi profil lengkap. Namun, Anda dapat mengisi profil jika diperlukan.</p>
+                    </div>
+                    <a href="{{ route('profil.edit') }}" class="inline-flex items-center gap-2 px-5 py-2.5 bg-slate-600 text-white font-bold rounded-xl hover:bg-slate-700 transition text-xs uppercase tracking-widest w-fit">
+                        Atur Profil (Opsional)
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    </a>
+                </div>
+
+                <!-- Smart Attendance Card (Visible for Admin) -->
+                <div class="group relative bg-slate-900 rounded-3xl p-8 shadow-xl shadow-slate-900/20 border border-slate-800 overflow-hidden transition-all hover:shadow-2xl hover:-translate-y-1 text-white">
+                    <div class="absolute top-0 right-0 w-32 h-32 bg-indigo-500/20 rounded-bl-full -mr-10 -mt-10 transition-transform group-hover:scale-110"></div>
+                    <div class="relative z-10">
+                        <div class="w-14 h-14 bg-white/10 text-indigo-400 rounded-2xl flex items-center justify-center mb-6 backdrop-blur-md border border-white/5">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h18a2 2 0 0 1 2 2z"></path><path d="M8 21v-4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v4"></path></svg>
+                        </div>
+                        <h3 class="text-xl font-black mb-2 uppercase tracking-tight">Smart Attendance</h3>
+                        <p class="text-slate-400 text-sm font-medium mb-6 leading-relaxed">Fitur absensi wajah tersedia untuk semua pengguna. Anda dapat mengaktifkan fitur ini kapan saja.</p>
+                        <a href="{{ route('profil.face-enrollment') }}" class="inline-flex items-center gap-2 px-6 py-3 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-900/50 text-xs uppercase tracking-widest">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"></path></svg>
+                            Test Recognition
+                        </a>
+                    </div>
+                </div>
+            </div>
+        @endif
+    @endif
+
+    {{-- Face Enrollment Alert (All Users with Profile) --}}
+    @if($userDetail && $userDetail->getFaceEnrollmentStatus() !== 'active')
+        <div class="mb-10 group relative bg-gradient-to-br from-indigo-600 via-indigo-700 to-purple-800 rounded-[2.5rem] p-1 shadow-2xl shadow-indigo-200 overflow-hidden transition-all hover:shadow-indigo-300">
+            <div class="bg-indigo-600/20 absolute inset-0 backdrop-blur-3xl"></div>
+            <div class="relative z-10 p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-8">
+                <div class="flex flex-col md:flex-row items-center gap-8 text-center md:text-left">
+                    <div class="w-20 h-20 bg-white/20 backdrop-blur-xl text-white rounded-[2rem] flex items-center justify-center flex-shrink-0 shadow-2xl border border-white/30 transition-transform group-hover:rotate-12">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-10 h-10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    </div>
+                    <div class="text-white">
+                        <h4 class="font-black text-3xl tracking-tight mb-2">Aktifkan Face ID Absensi</h4>
+                        <p class="text-indigo-100/80 text-lg font-medium max-w-xl">Tingkatkan keamanan dan kemudahan absensi Anda dengan teknologi pemindaian wajah terbaru.</p>
+                    </div>
+                </div>
+                <a href="{{ route('profil.face-enrollment') }}" class="group/btn relative px-10 py-5 bg-white text-indigo-700 font-black rounded-3xl shadow-2xl hover:bg-slate-50 transition-all flex items-center gap-3 text-sm uppercase tracking-widest whitespace-nowrap overflow-hidden">
+                    <span class="relative z-10">Daftar Sekarang</span>
+                    <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 relative z-10 group-hover/btn:translate-x-1 transition-transform" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><polyline points="9 18 15 12 9 6"></polyline></svg>
+                    <div class="absolute inset-0 bg-indigo-50 translate-y-full group-hover/btn:translate-y-0 transition-transform"></div>
+                </a>
+            </div>
+            <!-- Subtle Pattern Overlay -->
+            <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: url('data:image/svg+xml,%3Csvg width=\"20\" height=\"20\" viewBox=\"0 0 20 20\" xmlns=\"http://www.w3.org/2000/svg\"%3E%3Cg fill=\"%23ffffff\" fill-opacity=\"1\" fill-rule=\"evenodd\"%3E%3Ccircle cx=\"3\" cy=\"3\" r=\"3\"/%3E%3C/g%3E%3C/svg%3E');"></div>
         </div>
-    @else
-        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    @endif
+
+    @if($userDetail)
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
             <!-- Summary Card -->
             <div class="lg:col-span-1">
                 <div class="bg-white p-8 rounded-3xl shadow-xl shadow-slate-200/50 border border-slate-100 text-center relative overflow-hidden group">

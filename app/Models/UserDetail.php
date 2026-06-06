@@ -64,6 +64,21 @@ class UserDetail extends Model
         "foto",
         "tanda_tangan",
         "aktif",
+        "face_descriptor",
+        "face_enrolled_at",
+        "face_recognition_enabled",
+        "face_recognition_consent",
+        "face_consent_at",
+        "face_enrollment_photos",
+    ];
+
+    protected $casts = [
+        'face_descriptor' => 'array',
+        'face_enrolled_at' => 'datetime',
+        'face_consent_at' => 'datetime',
+        'face_recognition_enabled' => 'boolean',
+        'face_recognition_consent' => 'boolean',
+        'face_enrollment_photos' => 'integer',
     ];
 
     public function user()
@@ -169,5 +184,35 @@ class UserDetail extends Model
     public function konfigurasiGaji()
     {
         return $this->hasMany(KonfigurasiGajiPegawai::class, 'user_detail_id');
+    }
+
+    /**
+     * Check if user has enrolled face
+     */
+    public function hasFaceEnrolled(): bool
+    {
+        return $this->face_recognition_enabled 
+            && !empty($this->face_descriptor)
+            && $this->face_recognition_consent;
+    }
+
+    /**
+     * Get face enrollment status
+     */
+    public function getFaceEnrollmentStatus(): string
+    {
+        if (!$this->face_recognition_consent) {
+            return 'not_consented';
+        }
+        
+        if (empty($this->face_descriptor)) {
+            return 'not_enrolled';
+        }
+        
+        if (!$this->face_recognition_enabled) {
+            return 'disabled';
+        }
+        
+        return 'active';
     }
 }

@@ -54,6 +54,7 @@ Route::middleware(['auth'])->group(function () {
     Route::get('/profil/detail', \App\Livewire\Dashboard\Profil\Show::class)->name('profil.detail');
     Route::get('/profil/riwayat', \App\Livewire\Dashboard\Profil\Riwayat::class)->name('profil.riwayat');       
     Route::get('/profil/edit', \App\Livewire\Dashboard\Profil\Edit::class)->name('profil.edit');
+    Route::get('/profil/face-enrollment', \App\Livewire\Dashboard\Profil\FaceEnrollmentComponent::class)->name('profil.face-enrollment');
     
     // Layanan Mandiri
     Route::prefix('presensi')->group(function() {
@@ -101,6 +102,15 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/export-bpjs-ketenagakerjaan', [\App\Http\Controllers\PayrollReportController::class, 'exportBpjsKetenagakerjaan'])->name('admin.payroll.export-bpjs-ketenagakerjaan');
         Route::get('/export-pph21', [\App\Http\Controllers\PayrollReportController::class, 'exportPph21'])->name('admin.payroll.export-pph21');
         Route::get('/export-bank-transfer', [\App\Http\Controllers\PayrollReportController::class, 'exportBankTransfer'])->name('admin.payroll.export-bank-transfer');
+    });
+
+    // Face Recognition API Routes
+    Route::prefix('api/face-recognition')->name('face.')->group(function() {
+        Route::get('/status', [\App\Http\Controllers\FaceRecognitionController::class, 'getStatus'])->name('status');
+        Route::post('/accept-consent', [\App\Http\Controllers\FaceRecognitionController::class, 'acceptConsent'])->name('consent');
+        Route::post('/enroll', [\App\Http\Controllers\FaceRecognitionController::class, 'enroll'])->name('enroll');
+        Route::post('/verify', [\App\Http\Controllers\FaceRecognitionController::class, 'verify'])->name('verify');
+        Route::delete('/delete', [\App\Http\Controllers\FaceRecognitionController::class, 'deleteFaceData'])->name('delete');
     });
 
     // Modul Kinerja (Admin & Pegawai)

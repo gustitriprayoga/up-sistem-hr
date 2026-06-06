@@ -238,55 +238,76 @@
             </div>
 
             <!-- 3. Informasi Finansial & Pajak -->
-            <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
-                <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
-                    <h3 class="font-bold text-slate-800 flex items-center gap-2">
-                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
-                        Informasi Finansial & Legal
-                    </h3>
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="5" width="20" height="14" rx="2"></rect><line x1="2" y1="10" x2="22" y2="10"></line></svg>
+                            Informasi Finansial & Legal
+                        </h3>
+                    </div>
+                    <div class="p-8 grid grid-cols-1 md:grid-cols-2 gap-8">
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Bank</span>
+                            <p class="text-slate-700 font-bold">{{ $userDetail->bank->nama ?? '-' }}</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Nomor Rekening</span>
+                            <p class="text-slate-700 font-bold">{{ $userDetail->no_rekening ?? '-' }}</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Nama di Rekening</span>
+                            <p class="text-slate-700 font-medium">{{ $userDetail->nama_rekening ?? $userDetail->nama_lengkap }}</p>
+                        </div>
+                        <div>
+                            <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">NPWP</span>
+                            <p class="text-slate-700 font-medium">{{ $userDetail->npwp ?? '-' }}</p>
+                            @if($userDetail->file_npwp)
+                                <button type="button" @click="openFile('{{ Storage::url($userDetail->file_npwp) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
+                                    Lihat NPWP
+                                </button>
+                            @endif
+                        </div>
+                    </div>
                 </div>
-                <div class="p-8 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8">
-                    <div>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Bank</span>
-                        <p class="text-slate-700 font-bold">{{ $userDetail->bank->nama ?? '-' }}</p>
+
+                <!-- Biometrik & Keamanan -->
+                <div class="bg-white rounded-3xl shadow-sm border border-slate-100 overflow-hidden">
+                    <div class="bg-slate-50 px-6 py-4 border-b border-slate-100">
+                        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-indigo-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                            Biometrik & Keamanan
+                        </h3>
                     </div>
-                    <div>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Nomor Rekening</span>
-                        <p class="text-slate-700 font-bold">{{ $userDetail->no_rekening ?? '-' }}</p>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Nama di Rekening</span>
-                        <p class="text-slate-700 font-medium">{{ $userDetail->nama_rekening ?? $userDetail->nama_lengkap }}</p>
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">NPWP</span>
-                        <p class="text-slate-700 font-medium">{{ $userDetail->npwp ?? '-' }}</p>
-                        @if($userDetail->file_npwp)
-                            <button type="button" @click="openFile('{{ Storage::url($userDetail->file_npwp) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
-                                Lihat NPWP
-                            </button>
-                        @endif
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">BPJS Kesehatan</span>
-                        <p class="text-slate-700 font-medium">{{ $userDetail->bpjs_kes ?? '-' }}</p>
-                        @if($userDetail->file_bpjs_kes)
-                            <button type="button" @click="openFile('{{ Storage::url($userDetail->file_bpjs_kes) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
-                                Lihat BPJS
-                            </button>
-                        @endif
-                    </div>
-                    <div>
-                        <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">BPJS Ketenagakerjaan</span>
-                        <p class="text-slate-700 font-medium">{{ $userDetail->bpjs_tk ?? '-' }}</p>
-                        @if($userDetail->file_bpjs_tk)
-                            <button type="button" @click="openFile('{{ Storage::url($userDetail->file_bpjs_tk) }}')" class="mt-1 text-indigo-600 hover:text-indigo-800 transition flex items-center gap-1 font-bold text-[10px] uppercase">
-                                <svg xmlns="http://www.w3.org/2000/svg" class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"></path><polyline points="13 2 13 9 20 9"></polyline></svg>
-                                Lihat BPJS-TK
-                            </button>
-                        @endif
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <span class="text-xs font-bold text-slate-400 uppercase tracking-widest block mb-1">Face Recognition</span>
+                                @php
+                                    $status = $userDetail->getFaceEnrollmentStatus();
+                                @endphp
+                                @if($status === 'active')
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-green-100 text-green-700 uppercase">
+                                        Aktif & Terverifikasi
+                                    </span>
+                                @elseif($status === 'not_enrolled')
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-700 uppercase">
+                                        Belum Terdaftar
+                                    </span>
+                                @else
+                                    <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 uppercase">
+                                        Belum Disetujui
+                                    </span>
+                                @endif
+                            </div>
+                            <a href="{{ route('profil.face-enrollment') }}" class="px-4 py-2 bg-indigo-600 text-white font-bold rounded-xl text-xs hover:bg-indigo-700 transition">
+                                {{ $status === 'active' ? 'Kelola Wajah' : 'Daftarkan Wajah' }}
+                            </a>
+                        </div>
+                        <p class="text-xs text-slate-500 leading-relaxed italic">
+                            Gunakan pemindaian wajah untuk absensi yang lebih cepat dan aman melalui perangkat mobile atau kios absensi.
+                        </p>
                     </div>
                 </div>
             </div>

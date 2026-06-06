@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎥 Test Kamera - Simple</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+        h1 {
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 28px;
+        }
+        .subtitle {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 14px;
+        }
+        #video-container {
+            position: relative;
+            background: #000;
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            aspect-ratio: 16/9;
+        }
+        #video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+        #status {
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            font-weight: 600;
+            text-align: center;
+        }
+        .status-info { background: #dbeafe; color: #1e40af; }
+        .status-success { background: #d1fae5; color: #065f46; }
+        .status-error { background: #fee2e2; color: #991b1b; }
+        button {
+            width: 100%;
+            padding: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        #startBtn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 10px;
+        }
+        #startBtn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+        #startBtn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+        #console {
+            background: #1e293b;
+            color: #10b981;
+            padding: 20px;
+            border-radius: 12px;
+            font-family: 'Courier New', monospace;
+            font-size: 12px;
+            max-height: 200px;
+            overflow-y: auto;
+            line-height: 1.6;
+        }
+        .console-line {
+            margin-bottom: 4px;
+        }
+        .emoji { font-size: 14px; margin-right: 8px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎥 Test Kamera Sederhana</h1>
+        <p class="subtitle">Test getUserMedia API tanpa dependency apapun</p>
+        
+        <div id="status" class="status-info">
+            <span class="emoji">⏳</span> Klik tombol untuk memulai...
+        </div>
+        
+        <div id="video-container">
+            <video id="video" autoplay playsinline></video>
+        </div>
+        
+        <button id="startBtn">🎬 Nyalakan Kamera</button>
+        
+        <div id="console">
+            <div class="console-line"><span class="emoji">🖥️</span> Console Output:</div>
+        </div>
+    </div>
+
+    <script>
+        const video = document.getElementById('video');
+        const startBtn = document.getElementById('startBtn');
+        const statusDiv = document.getElementById('status');
+        const consoleDiv = document.getElementById('console');
+        let stream = null;
+
+        function log(message, emoji = '📝') {
+            const line = document.createElement('div');
+            line.className = 'console-line';
+            line.innerHTML = `<span class="emoji">${emoji}</span>${message}`;
+            consoleDiv.appendChild(line);
+            consoleDiv.scrollTop = consoleDiv.scrollHeight;
+            console.log(`${emoji} ${message}`);
+        }
+
+        function updateStatus(message, type = 'info', emoji = '⏳') {
+            statusDiv.className = `status-${type}`;
+            statusDiv.innerHTML = `<span class="emoji">${emoji}</span>${message}`;
+        }
+
+        async function startCamera() {
+            try {
+                log('🚀 Memulai inisialisasi kamera...', '🚀');
+                updateStatus('Meminta akses kamera...', 'info', '🔑');
+
+                // Check if getUserMedia is supported
+                if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                    throw new Error('getUserMedia tidak didukung di browser ini!');
+                }
+
+                log('✅ getUserMedia tersedia', '✅');
+                log('📱 Meminta permission kamera...', '📱');
+
+                // Request camera access
+                stream = await navigator.mediaDevices.getUserMedia({
+                    video: {
+                        width: { ideal: 1280 },
+                        height: { ideal: 720 },
+                        facingMode: 'user'
+                    },
+                    audio: false
+                });
+
+                log('🎉 Permission GRANTED!', '🎉');
+                log(`📹 Stream obtained: ${stream.id}`, '📹');
+                updateStatus('Kamera berhasil diaktifkan!', 'success', '✅');
+
+                // Attach stream to video
+                video.srcObject = stream;
+
+                video.onloadedmetadata = () => {
+                    log('✅ Video metadata loaded', '✅');
+                    log(`📐 Resolution: ${video.videoWidth}x${video.videoHeight}`, '📐');
+                };
+
+                video.onplay = () => {
+                    log('▶️ Video playing!', '▶️');
+                };
+
+                startBtn.textContent = '🛑 Stop Kamera';
+                startBtn.onclick = stopCamera;
+
+            } catch (error) {
+                log(`❌ ERROR: ${error.name}`, '❌');
+                log(`📝 Message: ${error.message}`, '📝');
+                updateStatus(`Error: ${error.message}`, 'error', '❌');
+
+                if (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError') {
+                    log('⚠️ User denied camera permission', '⚠️');
+                } else if (error.name === 'NotFoundError') {
+                    log('⚠️ No camera device found', '⚠️');
+                } else if (error.name === 'NotReadableError') {
+                    log('⚠️ Camera is already in use', '⚠️');
+                }
+            }
+        }
+
+        function stopCamera() {
+            if (stream) {
+                stream.getTracks().forEach(track => {
+                    track.stop();
+                    log(`🛑 Stopped track: ${track.kind}`, '🛑');
+                });
+                stream = null;
+                video.srcObject = null;
+                log('✅ Camera stopped', '✅');
+                updateStatus('Kamera dimatikan', 'info', '🛑');
+                startBtn.textContent = '🎬 Nyalakan Kamera';
+                startBtn.onclick = startCamera;
+            }
+        }
+
+        startBtn.onclick = startCamera;
+
+        // Log browser info
+        log(`🌐 Browser: ${navigator.userAgent.split(' ').slice(-2).join(' ')}`, '🌐');
+        log(`📍 Location: ${window.location.href}`, '📍');
+        log(`🔒 Protocol: ${window.location.protocol}`, '🔒');
+        log(`✅ Ready to test!`, '✅');
+    </script>
+</body>
+</html>

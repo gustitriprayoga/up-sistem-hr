@@ -38,10 +38,13 @@ class Index extends Component
             }
         }
 
+        $isAdmin = $user->hasRole('admin');
+
         return view('livewire.dashboard.profil.index', [
             'userDetail' => $userDetail,
             'roleDetail' => $roleDetail,
             'role' => $user->roles->first()?->name,
+            'isAdmin' => $isAdmin,
         ]);
     }
 }
