@@ -95,6 +95,86 @@ class FaceEnrollmentComponent extends Component
         }
     }
 
+    public function processEnrollment($photoData)
+    {
+        $user = auth()->user()?->userDetail;
+        
+        // Auto-create minimal userDetail for admins if missing
+        if (!$user && auth()->user()->hasRole('admin')) {
+            $user = $this->createMinimalUserDetailForAdmin();
+        }
+        
+        if (!$user) {
+            $this->dispatch('swal', [
+                'title' => 'Error',
+                'text' => 'Profil detail tidak ditemukan.',
+                'icon' => 'error'
+            ]);
+            return;
+        }
+
+        try {
+            // Check if $photoData is array (multi-angle) or single photo
+            $photos = is_array($photoData) ? $photoData : [$photoData];
+            $savedPaths = [];
+            
+            // Photo angle descriptions for multi-angle enrollment
+            $angleDescriptions = [
+                'front',      // Wajah lurus
+                'left',       // Kepala kiri
+                'right',      // Kepala kanan
+                'up',         // Lihat atas
+                'down'        // Lihat bawah
+            ];
+
+            // Process each photo
+            foreach ($photos as $index => $photo) {
+                // Decode base64 photo
+                $photoDecoded = base64_decode(preg_replace('#^data:image/\w+;base64,#i', '', $photo));
+                
+                if (!$photoDecoded) {
+                    throw new \Exception('Invalid photo data at index ' . ($index + 1));
+                }
+
+                // Generate descriptive filename
+                $angle = $angleDescriptions[$index] ?? 'photo_' . ($index + 1);
+                $photoPath = 'faces/' . $user->id . '/enrollment_' . $angle . '_' . time() . '.jpg';
+                
+                // Save photo to storage
+                \Storage::disk('public')->put($photoPath, $photoDecoded);
+                $savedPaths[] = $photoPath;
+                
+                \Log::info("Face enrollment photo saved: {$photoPath}");
+            }
+
+            // Update user enrollment data
+            $user->face_enrollment_photos = count($savedPaths);
+            $user->face_enrolled_at = now();
+            $user->face_recognition_enabled = true;
+            
+            // Store photo paths as JSON for reference
+            $user->face_photo_paths = json_encode($savedPaths);
+            $user->save();
+
+            $this->checkStatus();
+            
+            $this->dispatch('swal', [
+                'title' => 'Berhasil!',
+                'text' => count($savedPaths) . ' foto berhasil disimpan. Enrollment lengkap!',
+                'icon' => 'success'
+            ]);
+
+        } catch (\Exception $e) {
+            \Log::error('Face enrollment error: ' . $e->getMessage());
+            
+            $this->dispatch('swal', [
+                'title' => 'Error',
+                'text' => 'Gagal memproses foto: ' . $e->getMessage(),
+                'icon' => 'error'
+            ]);
+        }
+    }
+
     public function resetEnrollment()
     {
         $user = auth()->user()?->userDetail;

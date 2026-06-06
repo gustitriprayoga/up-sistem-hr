@@ -92,218 +92,248 @@
         </div>
 
     @elseif($step === 'enroll')
-        <!-- Enrollment Step - WORKING CAMERA CODE -->
-        <div class="bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm">
-            <!-- Info Banner -->
-            <div class="bg-gradient-to-r from-emerald-50 to-teal-50 border-b border-emerald-200 p-6">
-                <div class="flex items-start gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-emerald-600 flex items-center justify-center flex-shrink-0">
-                        <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.828 14.828a4 4 0 01-5.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
-                        </svg>
-                    </div>
-                    <div>
-                        <h3 class="font-black text-slate-800 text-lg">Posisikan Wajah Anda</h3>
-                        <p class="text-sm text-slate-600 mt-1">Klik "Nyalakan Kamera" dan pastikan wajah Anda terlihat jelas dengan pencahayaan yang baik.</p>
-                    </div>
+        <!-- 5-STEP MULTI-ANGLE ENROLLMENT -->
+        <div x-data="{
+            currentStep: 1,
+            totalSteps: 5,
+            photos: [],
+            stream: null,
+            status: 'camera_off',
+            message: 'Siapkan wajah Anda',
+            showPreview: false,
+            currentPhoto: null,
+            
+            stepInstructions: [
+                { title: 'Langkah 1: Wajah Lurus', desc: 'Lihat langsung ke kamera dengan wajah lurus ke depan', icon: '😊' },
+                { title: 'Langkah 2: Kepala Kiri', desc: 'Miringkan kepala sedikit ke kiri (20°)', icon: '😏' },
+                { title: 'Langkah 3: Kepala Kanan', desc: 'Miringkan kepala sedikit ke kanan (20°)', icon: '🙂' },
+                { title: 'Langkah 4: Lihat Atas', desc: 'Angkat dagu dan lihat sedikit ke atas', icon: '😌' },
+                { title: 'Langkah 5: Lihat Bawah', desc: 'Tundukkan kepala dan lihat sedikit ke bawah', icon: '🤔' }
+            ],
+            
+            get currentInstruction() {
+                return this.stepInstructions[this.currentStep - 1];
+            },
+            
+            get canCapture() {
+                return this.status === 'camera_on' && !this.showPreview;
+            },
+            
+            get canNext() {
+                return this.showPreview && this.currentStep < this.totalSteps;
+            },
+            
+            get canSubmit() {
+                return this.photos.length === this.totalSteps;
+            },
+            
+            async startCamera() {
+                this.message = 'Mengakses kamera...';
+                try {
+                    this.stream = await navigator.mediaDevices.getUserMedia({ 
+                        video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } } 
+                    });
+                    this.$refs.video.srcObject = this.stream;
+                    this.status = 'camera_on';
+                    this.message = 'Kamera aktif! Ikuti instruksi untuk setiap langkah.';
+                } catch (err) {
+                    this.message = 'Gagal mengakses kamera: ' + err.message;
+                    console.error(err);
+                }
+            },
+            
+            async capturePhoto() {
+                if (!this.canCapture) return;
+                
+                this.status = 'processing';
+                this.message = 'Mengambil foto...';
+                
+                const canvas = document.createElement('canvas');
+                canvas.width = this.$refs.video.videoWidth;
+                canvas.height = this.$refs.video.videoHeight;
+                canvas.getContext('2d').drawImage(this.$refs.video, 0, 0);
+                const dataUrl = canvas.toDataURL('image/jpeg', 0.8);
+                
+                this.currentPhoto = dataUrl;
+                this.photos.push(dataUrl);
+                this.showPreview = true;
+                this.status = 'preview';
+                this.message = 'Foto berhasil! Periksa hasilnya.';
+            },
+            
+            nextStep() {
+                if (!this.canNext) return;
+                
+                this.currentStep++;
+                this.showPreview = false;
+                this.currentPhoto = null;
+                this.status = 'camera_on';
+                this.message = 'Lanjut ke langkah berikutnya!';
+            },
+            
+            retakePhoto() {
+                this.photos.pop();
+                this.showPreview = false;
+                this.currentPhoto = null;
+                this.status = 'camera_on';
+                this.message = 'Ambil foto ulang untuk langkah ini.';
+            },
+            
+            async submitAll() {
+                if (!this.canSubmit) return;
+                
+                this.status = 'uploading';
+                this.message = 'Mengirim ' + this.totalSteps + ' foto ke server...';
+                
+                try {
+                    await @this.processEnrollment(this.photos);
+                    this.message = 'Pendaftaran berhasil!';
+                    this.stopCamera();
+                } catch (err) {
+                    this.message = 'Gagal mengirim: ' + err.message;
+                    this.status = 'error';
+                }
+            },
+            
+            stopCamera() {
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                    this.stream = null;
+                    this.status = 'camera_off';
+                }
+            }
+        }" class="bg-white rounded-[2rem] border border-slate-100 shadow-sm overflow-hidden">
+            
+            <!-- Progress Bar -->
+            <div class="bg-gradient-to-r from-indigo-500 to-purple-600 p-6">
+                <div class="flex items-center justify-between mb-3">
+                    <h3 class="text-white font-black text-lg">Pendaftaran Multi-Sudut</h3>
+                    <span class="bg-white/20 backdrop-blur-sm px-3 py-1 rounded-full text-white text-sm font-bold" x-text="'Langkah ' + currentStep + '/' + totalSteps"></span>
+                </div>
+                
+                <!-- Progress Steps -->
+                <div class="flex gap-2">
+                    <template x-for="step in totalSteps" :key="step">
+                        <div class="flex-1 h-2 rounded-full transition-all"
+                             :class="step <= currentStep ? 'bg-white' : 'bg-white/30'">
+                        </div>
+                    </template>
                 </div>
             </div>
 
-            <!-- Camera Section -->
             <div class="p-8">
-                <!-- Status Display -->
-                <div id="statusDisplay" class="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-xl text-sm font-semibold text-blue-700 text-center">
-                    ⏳ Siap untuk memulai pendaftaran wajah
+                <!-- Current Step Instructions -->
+                <div class="mb-6 p-6 bg-gradient-to-br from-blue-50 to-indigo-50 rounded-2xl border border-indigo-200">
+                    <div class="flex items-start gap-4">
+                        <div class="text-5xl" x-text="currentInstruction.icon"></div>
+                        <div class="flex-1">
+                            <h4 class="font-black text-slate-800 text-lg mb-2" x-text="currentInstruction.title"></h4>
+                            <p class="text-slate-600 text-sm" x-text="currentInstruction.desc"></p>
+                        </div>
+                    </div>
                 </div>
 
-                <!-- Video Container -->
-                <div class="bg-slate-900 rounded-2xl overflow-hidden mb-6 relative">
-                    <div class="relative w-full aspect-video bg-black flex items-center justify-center">
-                        <video id="cameraVideo" 
-                               class="w-full h-full object-cover" 
-                               autoplay
-                               playsinline
-                               style="transform: scaleX(-1);">
-                        </video>
-                        <canvas id="cameraCanvas" 
-                                class="absolute inset-0 w-full h-full"
-                                style="transform: scaleX(-1);">
-                        </canvas>
+                <!-- Status Message -->
+                <div class="mb-4 p-4 rounded-xl text-sm font-semibold text-center transition-all"
+                     :class="{
+                         'bg-blue-50 border border-blue-200 text-blue-700': status === 'camera_off',
+                         'bg-emerald-50 border border-emerald-200 text-emerald-700': status === 'camera_on',
+                         'bg-purple-50 border border-purple-200 text-purple-700': status === 'preview',
+                         'bg-amber-50 border border-amber-200 text-amber-700': status === 'uploading'
+                     }"
+                     x-text="message">
+                </div>
+
+                <!-- Video/Preview Container -->
+                <div class="relative w-full aspect-video bg-slate-900 rounded-2xl overflow-hidden mb-6 shadow-inner">
+                    <!-- Live Camera Feed -->
+                    <video x-ref="video" 
+                           x-show="!showPreview"
+                           autoplay 
+                           playsinline 
+                           class="w-full h-full object-cover scale-x-[-1]">
+                    </video>
+                    
+                    <!-- Photo Preview -->
+                    <div x-show="showPreview" 
+                         class="w-full h-full flex items-center justify-center bg-black">
+                        <img :src="currentPhoto" 
+                             class="max-w-full max-h-full object-contain scale-x-[-1]"
+                             alt="Preview">
+                    </div>
+                    
+                    <!-- Camera Off Overlay -->
+                    <div x-show="status === 'camera_off'" 
+                         class="absolute inset-0 flex items-center justify-center bg-slate-800">
+                        <div class="text-center text-white">
+                            <svg class="w-16 h-16 mx-auto mb-4 opacity-50" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                            </svg>
+                            <p class="text-sm opacity-75">Kamera belum aktif</p>
+                        </div>
                     </div>
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <button id="startCameraBtn" 
-                            class="bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold py-3 px-6 transition-all flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <div class="grid grid-cols-2 gap-4">
+                    <!-- Start Camera Button -->
+                    <button @click="startCamera" 
+                            x-show="status === 'camera_off'" 
+                            class="col-span-2 bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg text-sm">
+                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                         </svg>
                         Nyalakan Kamera
                     </button>
-                    <button id="captureFaceBtn" 
-                            disabled
-                            class="bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white rounded-xl font-bold py-3 px-6 transition-all flex items-center justify-center gap-2">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    
+                    <!-- Capture Button -->
+                    <button @click="capturePhoto" 
+                            x-show="status === 'camera_on'" 
+                            class="col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg text-sm">
+                        <svg class="w-5 h-5 inline mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 13a3 3 0 11-6 0 3 3 0 016 0z"/>
                         </svg>
-                        Tangkap & Kirim
+                        Ambil Foto
+                    </button>
+                    
+                    <!-- Retake Button (Preview Mode) -->
+                    <button @click="retakePhoto" 
+                            x-show="status === 'preview'" 
+                            class="bg-slate-600 hover:bg-slate-700 text-white font-bold py-4 rounded-xl transition-all text-sm">
+                        🔄 Foto Ulang
+                    </button>
+                    
+                    <!-- Next Button (Steps 1-4) -->
+                    <button @click="nextStep" 
+                            x-show="status === 'preview' && currentStep < totalSteps" 
+                            class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 rounded-xl transition-all text-sm">
+                        Lanjut ➡️
+                    </button>
+                    
+                    <!-- Submit Button (Step 5 or all photos ready) -->
+                    <button @click="submitAll" 
+                            x-show="status === 'preview' && currentStep === totalSteps" 
+                            class="bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-700 hover:to-indigo-700 text-white font-bold py-4 rounded-xl transition-all shadow-lg text-sm">
+                        ✅ Kirim Semua Foto
                     </button>
                 </div>
 
-                <!-- Console Log -->
-                <div id="consoleLog" class="mt-6 p-4 bg-slate-900 rounded-xl text-xs text-green-400 font-mono max-h-40 overflow-y-auto hidden">
-                    <div class="font-bold text-white mb-2">📋 Console Log:</div>
+                <!-- Captured Photos Thumbnails -->
+                <div x-show="photos.length > 0" class="mt-6">
+                    <h5 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3">Foto yang Sudah Diambil:</h5>
+                    <div class="grid grid-cols-5 gap-2">
+                        <template x-for="(photo, index) in photos" :key="index">
+                            <div class="relative aspect-square bg-slate-100 rounded-lg overflow-hidden border-2 border-emerald-500">
+                                <img :src="photo" class="w-full h-full object-cover scale-x-[-1]" alt="">
+                                <div class="absolute top-1 right-1 bg-emerald-500 text-white text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center" x-text="index + 1"></div>
+                            </div>
+                        </template>
+                    </div>
                 </div>
             </div>
         </div>
-
-        <!-- Working Camera Script -->
-        <script>
-            (function() {
-                console.log('🎬 SIMPLE CAMERA SCRIPT LOADING...');
-                
-                const video = document.getElementById('cameraVideo');
-                const canvas = document.getElementById('cameraCanvas');
-                const startBtn = document.getElementById('startCameraBtn');
-                const captureBtn = document.getElementById('captureFaceBtn');
-                const statusDisplay = document.getElementById('statusDisplay');
-                const consoleLog = document.getElementById('consoleLog');
-                
-                let stream = null;
-                let cameraActive = false;
-
-                function log(message, emoji = '📝') {
-                    console.log(`${emoji} ${message}`);
-                    if (consoleLog) {
-                        consoleLog.classList.remove('hidden');
-                        const line = document.createElement('div');
-                        line.textContent = `${emoji} ${message}`;
-                        line.className = 'mb-1';
-                        consoleLog.appendChild(line);
-                        consoleLog.scrollTop = consoleLog.scrollHeight;
-                    }
-                }
-
-                function updateStatus(message, type = 'info') {
-                    const colors = {
-                        info: 'bg-blue-50 border-blue-200 text-blue-700',
-                        success: 'bg-emerald-50 border-emerald-200 text-emerald-700',
-                        error: 'bg-rose-50 border-rose-200 text-rose-700'
-                    };
-                    statusDisplay.className = `mb-4 p-4 border rounded-xl text-sm font-semibold text-center ${colors[type]}`;
-                    statusDisplay.textContent = message;
-                }
-
-                async function startCamera() {
-                    try {
-                        log('🚀 Starting camera...', '🚀');
-                        updateStatus('⏳ Meminta akses kamera...', 'info');
-
-                        if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-                            throw new Error('Browser tidak support getUserMedia');
-                        }
-
-                        log('✅ getUserMedia available', '✅');
-
-                        stream = await navigator.mediaDevices.getUserMedia({
-                            video: {
-                                width: { ideal: 1280 },
-                                height: { ideal: 720 },
-                                facingMode: 'user'
-                            },
-                            audio: false
-                        });
-
-                        log('🎉 Camera permission GRANTED!', '🎉');
-                        video.srcObject = stream;
-                        cameraActive = true;
-
-                        video.onloadedmetadata = () => {
-                            log(`📐 Resolution: ${video.videoWidth}x${video.videoHeight}`, '📐');
-                            updateStatus('✅ Kamera aktif! Posisikan wajah Anda.', 'success');
-                            captureBtn.disabled = false;
-                            startBtn.textContent = '🛑 Matikan Kamera';
-                        };
-
-                        video.onplay = () => {
-                            log('▶️ Video playing', '▶️');
-                        };
-
-                    } catch (error) {
-                        log(`❌ ERROR: ${error.message}`, '❌');
-                        updateStatus(`❌ Error: ${error.message}`, 'error');
-                        
-                        if (error.name === 'NotAllowedError') {
-                            alert('Akses kamera ditolak. Silakan izinkan akses kamera di browser Anda.');
-                        }
-                    }
-                }
-
-                function stopCamera() {
-                    if (stream) {
-                        stream.getTracks().forEach(track => track.stop());
-                        stream = null;
-                        video.srcObject = null;
-                        cameraActive = false;
-                        log('🛑 Camera stopped', '🛑');
-                        updateStatus('⏹️ Kamera dimatikan', 'info');
-                        captureBtn.disabled = true;
-                        startBtn.textContent = '🎬 Nyalakan Kamera';
-                    }
-                }
-
-                function captureAndSend() {
-                    if (!cameraActive) {
-                        alert('Kamera belum aktif!');
-                        return;
-                    }
-
-                    try {
-                        log('📸 Capturing frame...', '📸');
-                        updateStatus('📸 Mengambil gambar...', 'info');
-
-                        // Capture frame
-                        canvas.width = video.videoWidth;
-                        canvas.height = video.videoHeight;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(video, 0, 0);
-                        const photoData = canvas.toDataURL('image/jpeg', 0.8);
-
-                        log('✅ Photo captured', '✅');
-                        log('📤 Sending to server...', '📤');
-                        updateStatus('📤 Mengirim ke server...', 'info');
-
-                        // TODO: Send to server with face-api.js integration
-                        // For now, just show success
-                        setTimeout(() => {
-                            log('✅ SUCCESS! (Mock)', '✅');
-                            updateStatus('✅ Berhasil! Wajah terdaftar.', 'success');
-                            alert('Foto berhasil ditangkap! (Test mode - belum terintegrasi dengan face-api.js)');
-                        }, 1000);
-
-                    } catch (error) {
-                        log(`❌ Capture error: ${error.message}`, '❌');
-                        updateStatus(`❌ Error: ${error.message}`, 'error');
-                    }
-                }
-
-                // Event Listeners
-                startBtn.addEventListener('click', () => {
-                    if (cameraActive) {
-                        stopCamera();
-                    } else {
-                        startCamera();
-                    }
-                });
-
-                captureBtn.addEventListener('click', captureAndSend);
-
-                log('✅ Camera script ready', '✅');
-            })();
-        </script>
 
     @elseif($step === 'success')
         <div class="bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm">
