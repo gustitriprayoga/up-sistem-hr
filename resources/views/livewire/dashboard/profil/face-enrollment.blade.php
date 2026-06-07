@@ -335,7 +335,8 @@
             </div>
         </div>
 
-    @elseif($step === 'success')
+    @elseif(false)
+        {{-- LEGACY/DEAD camera markup kept inert. Real success UI is the @elseif($step === 'success') block below. --}}
         <div class="bg-white rounded-[2rem] border border-slate-100 overflow-hidden shadow-sm">
             <!-- Info Card -->
             <div class="bg-gradient-to-r from-amber-50 to-orange-50 border-b border-amber-200 p-6">
@@ -402,25 +403,76 @@
         </div>
 
     @elseif($step === 'success')
-        <!-- Success Step -->
-        <div class="bg-gradient-to-br from-emerald-50 to-green-50 border border-emerald-200 rounded-[2rem] p-8 mb-8">
-            <div class="text-center">
-                <div class="w-20 h-20 rounded-full bg-emerald-600 flex items-center justify-center mx-auto mb-6">
-                    <svg class="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <!-- Success Step: Enrolled Face Gallery + Re-enrollment -->
+        <div class="bg-white border border-slate-100 rounded-[2rem] p-8 mb-8 shadow-sm">
+            <!-- Header -->
+            <div class="flex items-center gap-4 mb-8">
+                <div class="w-14 h-14 rounded-2xl bg-emerald-600 flex items-center justify-center flex-shrink-0">
+                    <svg class="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>
                     </svg>
                 </div>
-                <h2 class="text-2xl font-black text-emerald-900 mb-2">Pendaftaran Wajah Selesai!</h2>
-                <p class="text-emerald-700 mb-6">Wajah Anda telah berhasil didaftarkan. Sekarang Anda dapat menggunakan pengenalan wajah untuk absensi.</p>
-                
-                <div class="bg-white/60 rounded-lg p-4 mb-6">
-                    <p class="text-sm text-slate-600"><span class="font-bold">Foto Pendaftaran:</span> {{ $enrollmentPhotos }}</p>
+                <div>
+                    <h2 class="text-xl font-black text-slate-800">Wajah Sudah Terdaftar</h2>
+                    <p class="text-sm text-slate-500">{{ $enrollmentPhotos }} foto biometrik tersimpan untuk verifikasi absensi.</p>
                 </div>
+            </div>
 
-                <button wire:click="resetEnrollment" 
-                        class="text-emerald-600 hover:text-emerald-700 font-bold text-sm underline">
-                    Atur Ulang & Daftar Lagi →
-                </button>
+            <!-- Photo Gallery -->
+            @if(count($enrolledPhotos) > 0)
+            <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 mb-8">
+                @foreach($enrolledPhotos as $index => $photo)
+                <div class="relative aspect-square rounded-2xl overflow-hidden border border-slate-200">
+                    <img src="{{ $photo }}" alt="Foto wajah {{ $index + 1 }}"
+                         class="w-full h-full object-cover" style="transform: scaleX(-1);">
+                    <div class="absolute top-2 left-2 bg-slate-900/70 text-white text-xs font-bold rounded-lg px-2 py-0.5">
+                        {{ $index + 1 }}
+                    </div>
+                </div>
+                @endforeach
+            </div>
+            @else
+            <div class="bg-slate-50 rounded-2xl p-6 text-center text-slate-500 text-sm mb-8">
+                Foto tersimpan namun tidak dapat ditampilkan. Hubungi admin jika ini keliru.
+            </div>
+            @endif
+
+            <!-- Re-enrollment Actions -->
+            <div class="border-t border-slate-100 pt-6">
+                @if($isAdmin)
+                    <div class="flex flex-col sm:flex-row gap-3">
+                        <button wire:click="startReenrollment"
+                                class="flex-1 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-bold py-3 px-6 transition-all">
+                            Ambil Ulang Foto (Admin)
+                        </button>
+                        <button wire:click="resetEnrollment"
+                                wire:confirm="Yakin ingin menghapus semua data wajah?"
+                                class="flex-1 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-xl font-bold py-3 px-6 transition-all">
+                            Hapus Data Wajah
+                        </button>
+                    </div>
+                @elseif($lastRequestStatus === 'approved')
+                    <div class="bg-emerald-50 border border-emerald-200 rounded-xl p-4 mb-4 text-sm text-emerald-700 font-semibold text-center">
+                        Permintaan disetujui admin. Anda dapat mendaftar ulang sekarang.
+                    </div>
+                    <button wire:click="startReenrollment"
+                            class="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold py-3 px-6 transition-all">
+                        Mulai Pendaftaran Ulang
+                    </button>
+                @elseif($hasPendingRequest)
+                    <div class="bg-amber-50 border border-amber-200 rounded-xl p-4 text-sm text-amber-700 font-semibold text-center">
+                        ⏳ Permintaan pendaftaran ulang Anda sedang menunggu persetujuan admin.
+                    </div>
+                @else
+                    <div class="text-center" x-data
+                         x-on:prompt-reenrollment-reason.window="Swal.fire({ title: 'Alasan Pendaftaran Ulang', input: 'textarea', inputPlaceholder: 'Jelaskan alasan Anda...', showCancelButton: true, confirmButtonText: 'Kirim', cancelButtonText: 'Batal' }).then(function(result){ if (result.isConfirmed) { $wire.submitReenrollmentRequest(result.value || ''); } })">
+                        <p class="text-sm text-slate-500 mb-4">Ingin memperbarui data wajah? Ajukan permintaan ke admin terlebih dahulu.</p>
+                        <button wire:click="requestReenrollment"
+                                class="bg-slate-800 hover:bg-slate-900 text-white rounded-xl font-bold py-3 px-6 transition-all">
+                            Ajukan Pendaftaran Ulang
+                        </button>
+                    </div>
+                @endif
             </div>
         </div>
     @endif
@@ -428,7 +480,7 @@
 
 <script>
     // Only initialize if we're on enrollment step
-    @if($step === 'enroll')
+    @if(false) {{-- Legacy enroll script disabled: enroll step now uses Alpine.js --}}
     console.log('🔍 DEBUG: Step is enroll, initializing JavaScript...');
     
     // Fix timing issue: DOM might already be loaded

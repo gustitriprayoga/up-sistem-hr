@@ -59,6 +59,7 @@ Route::middleware(['auth'])->group(function () {
     // Layanan Mandiri
     Route::prefix('presensi')->group(function() {
         Route::get('/', PresensiPage::class)->name('presensi');
+        Route::get('/wajah', \App\Livewire\Dashboard\Presensi\FacePresensi::class)->name('presensi.wajah');
         Route::get('/riwayat', \App\Livewire\Dashboard\Presensi\Riwayat::class)->name('presensi.riwayat');
         Route::get('/izin', \App\Livewire\Dashboard\Presensi\Izin::class)->name('presensi.izin');
     });
@@ -71,6 +72,7 @@ Route::middleware(['auth'])->group(function () {
     Route::middleware(['role:admin|pimpinan_hr'])->prefix('admin/presensi')->group(function() {
         Route::get('/monitoring', \App\Livewire\Dashboard\Presensi\Monitoring::class)->name('admin.presensi.monitoring');
         Route::get('/approval', \App\Livewire\Dashboard\Presensi\Approval::class)->name('admin.presensi.approval');
+        Route::get('/approval-wajah', \App\Livewire\Dashboard\Presensi\FaceEnrollmentApproval::class)->name('admin.presensi.face-approval');
         Route::get('/rekap-unit', \App\Livewire\Dashboard\Presensi\RekapPerUnit::class)->name('admin.presensi.rekap-unit');
         Route::get('/laporan-keterlambatan', \App\Livewire\Dashboard\Presensi\LaporanKeterlambatan::class)->name('admin.presensi.laporan-keterlambatan');
         

@@ -108,6 +108,18 @@
                     Approval Izin/Cuti
                 </a>
 
+                @php($pendingFaceRequests = \App\Models\FaceEnrollmentRequest::where('status', 'pending')->count())
+                <a href="{{ route('admin.presensi.face-approval') }}" @click="isLocked ? checkLock($event) : ''"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.face-approval*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.face-approval*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
+                    </svg>
+                    <span class="flex-1">Approval Wajah</span>
+                    @if($pendingFaceRequests > 0)
+                        <span class="ml-2 bg-amber-400 text-amber-900 text-xs font-black rounded-full px-2 py-0.5">{{ $pendingFaceRequests }}</span>
+                    @endif
+                </a>
+
                 <a href="{{ route('admin.presensi.rekap-unit') }}" @click="isLocked ? checkLock($event) : ''"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('admin.presensi.rekap-unit*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('admin.presensi.rekap-unit*') ? 'text-indigo-500' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -445,6 +457,18 @@
                      x-transition:leave-end="opacity-0 -translate-y-2"
                      class="space-y-1">
 
+                @if(\App\Models\Pengaturan::getValue('presensi_mode', 'manual') === 'face')
+                <a href="{{ route('presensi.wajah') }}" @click="isLocked ? checkLock($event) : ''"
+                    class="flex items-center px-4 py-3 {{ request()->routeIs('presensi.wajah') ? 'bg-indigo-50 text-indigo-700 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
+                    <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi.wajah') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
+                        stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 9h.01M15 9h.01M8 13a4 4 0 008 0M3 12a9 9 0 1118 0 9 9 0 01-18 0z"></path>
+                    </svg>
+                    Presensi Wajah
+                    <span class="ml-auto text-[9px] bg-indigo-100 text-indigo-600 px-2 py-0.5 rounded-full font-black">FACE</span>
+                </a>
+                @else
                 <a href="{{ route('presensi') }}" @click="isLocked ? checkLock($event) : ''"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('presensi') ? 'bg-indigo-50 text-indigo-700 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
                     <svg class="w-5 h-5 mr-3 {{ request()->routeIs('presensi') ? 'text-indigo-600' : 'text-slate-400 group-hover:text-indigo-500' }}" fill="none"
@@ -455,6 +479,7 @@
                     </svg>
                     Presensi Mandiri
                 </a>
+                @endif
 
                 <a href="{{ route('presensi.riwayat') }}" @click="isLocked ? checkLock($event) : ''"
                     class="flex items-center px-4 py-3 {{ request()->routeIs('presensi.riwayat*') ? 'bg-indigo-50 text-indigo-600 shadow-sm shadow-indigo-100' : 'text-slate-600 hover:bg-slate-50 hover:text-indigo-600' }} rounded-xl font-bold transition-all group">
