@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\LokasiAbsensi;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\DB;
 
 class LokasiAbsensiSeeder extends Seeder
 {
@@ -13,14 +12,10 @@ class LokasiAbsensiSeeder extends Seeder
      */
     public function run(): void
     {
-        // Disable foreign key checks
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
-        // Hapus data lama jika ada
-        LokasiAbsensi::truncate();
-        
-        // Enable foreign key checks
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        // Idempotent seeding: updateOrCreate by name below, so re-running
+        // this seeder does not duplicate rows or break existing references.
+        // (The previous MySQL-only SET FOREIGN_KEY_CHECKS + truncate broke
+        // on PostgreSQL.)
 
         $lokasi = [
             [
@@ -53,7 +48,7 @@ class LokasiAbsensiSeeder extends Seeder
         ];
 
         foreach ($lokasi as $item) {
-            LokasiAbsensi::create($item);
+            LokasiAbsensi::updateOrCreate(['nama' => $item['nama']], $item);
         }
 
         $this->command->info('✅ Lokasi absensi berhasil dibuat: ' . count($lokasi) . ' lokasi');
