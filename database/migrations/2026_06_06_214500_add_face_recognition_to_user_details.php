@@ -34,7 +34,13 @@ return new class extends Migration
         });
 
         // Update presensi table - add face_recognition to metode enum
-        DB::statement("ALTER TABLE presensi MODIFY COLUMN metode ENUM('fingerprint', 'rfid', 'face_recognition', 'manual', 'mobile') DEFAULT 'manual'");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE presensi DROP CONSTRAINT IF EXISTS presensi_metode_check");
+            DB::statement("ALTER TABLE presensi ADD CONSTRAINT presensi_metode_check CHECK (metode IN ('fingerprint', 'rfid', 'face_recognition', 'manual', 'mobile'))");
+            DB::statement("ALTER TABLE presensi ALTER COLUMN metode SET DEFAULT 'manual'");
+        } elseif (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("ALTER TABLE presensi MODIFY COLUMN metode ENUM('fingerprint', 'rfid', 'face_recognition', 'manual', 'mobile') DEFAULT 'manual'");
+        }
         
         Schema::table('presensi', function (Blueprint $table) {
             $table->decimal('face_confidence', 5, 2)->nullable()
@@ -62,7 +68,13 @@ return new class extends Migration
         });
 
         // Revert presensi metode enum
-        DB::statement("ALTER TABLE presensi MODIFY COLUMN metode ENUM('fingerprint', 'rfid', 'manual', 'mobile') DEFAULT 'manual'");
+        if (DB::getDriverName() === 'pgsql') {
+            DB::statement("ALTER TABLE presensi DROP CONSTRAINT IF EXISTS presensi_metode_check");
+            DB::statement("ALTER TABLE presensi ADD CONSTRAINT presensi_metode_check CHECK (metode IN ('fingerprint', 'rfid', 'manual', 'mobile'))");
+            DB::statement("ALTER TABLE presensi ALTER COLUMN metode SET DEFAULT 'manual'");
+        } elseif (in_array(DB::getDriverName(), ['mysql', 'mariadb'], true)) {
+            DB::statement("ALTER TABLE presensi MODIFY COLUMN metode ENUM('fingerprint', 'rfid', 'manual', 'mobile') DEFAULT 'manual'");
+        }
         
         Schema::table('presensi', function (Blueprint $table) {
             $table->dropColumn([

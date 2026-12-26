@@ -23,7 +23,12 @@ return new class extends Migration
             $table->text('alamat')->nullable();
             $table->boolean('aktif')->default(true);
             $table->timestamps();
+        });
 
+        // Foreign keys are added after the table exists: PostgreSQL rejects a
+        // self-referencing FK inside the CREATE TABLE because the primary key
+        // constraint is not in place yet when the FK is compiled.
+        Schema::table('unit_kerja', function (Blueprint $table) {
             $table->foreign('parent_id')->references('id')->on('unit_kerja')->nullOnDelete();
             $table->foreign('kepala_unit_id')->references('id')->on('user_details')->nullOnDelete();
         });
