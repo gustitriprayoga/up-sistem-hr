@@ -15,7 +15,7 @@ return new class extends Migration
             $table->uuid('id')->primary();
             
             // User requesting re-enrollment
-            $table->string('user_detail_id');
+            $table->uuid('user_detail_id'); // user_details.id is a UUID; PostgreSQL requires matching FK types
             $table->foreign('user_detail_id')
                   ->references('id')
                   ->on('user_details')
