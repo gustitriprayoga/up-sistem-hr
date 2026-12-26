@@ -8,8 +8,15 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-$frequency = cache()->get('backup_schedule_frequency', 'daily');
-$time = cache()->get('backup_schedule_time', '01:00');
+// Cache may be unavailable while building/deploying (database not migrated
+// yet), so fall back to defaults instead of breaking every artisan command.
+try {
+    $frequency = cache()->get('backup_schedule_frequency', 'daily');
+    $time = cache()->get('backup_schedule_time', '01:00');
+} catch (\Throwable) {
+    $frequency = 'daily';
+    $time = '01:00';
+}
 
 $event = Schedule::command('backup:run');
 
